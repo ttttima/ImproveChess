@@ -1,5 +1,7 @@
 package com.improvechess
 
+import kotlinx.coroutines.flow.first
+import com.improvechess.update.Updater
 import android.app.Application
 import android.content.Context
 import com.improvechess.analysis.AnalysisWorker
@@ -31,6 +33,19 @@ class AppContainer(context: Context) {
     val feedback: Feedback by lazy { Feedback(app) }
 
     fun enqueueAnalysis(gameId: Long) = AnalysisWorker.enqueue(app, gameId)
+
+    val updater: Updater by lazy { Updater(app, appScope) }
+
+    /** Checks GitHub for a newer release at most once a day, if the user left it switched on. */
+    fun autoCheckForUpdate() = appScope.launch {
+        runCatching {
+            val now = System.currentTimeMillis()
+            if (!settings.settings.first().autoUpdateCheck) return@launch
+            if (now - settings.lastUpdateCheck() < 24 * 60 * 60 * 1000L) return@launch
+            settings.setLastUpdateCheck(now)
+            updater.check()
+        }
+    }
 }
 
 class ImproveChessApp : Application() {
@@ -57,3 +72,6 @@ class ImproveChessApp : Application() {
 }
 
 val Context.appContainer: AppContainer get() = (applicationContext as ImproveChessApp).container
+
+/** The container, or null if the application object is not ours (e.g. in a test process). */
+fun appContainerOrNull(context: Context): AppContainer? = (context.applicationContext as? ImproveChessApp)?.container

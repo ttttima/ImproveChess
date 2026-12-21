@@ -1,5 +1,6 @@
 package com.improvechess.ui.screens
 
+import androidx.compose.material.icons.filled.Refresh
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.platform.LocalContext
@@ -93,6 +94,7 @@ fun HomeScreen(
 ) {
     val unfinished by vm.unfinished.collectAsStateWithLifecycle()
     val advice by vm.levelAdvice.collectAsStateWithLifecycle()
+    val update by vm.update.collectAsStateWithLifecycle()
     Scaffold { padding ->
         Column(
             Modifier.fillMaxSize().padding(padding).padding(24.dp).verticalScroll(rememberScrollState()),
@@ -129,6 +131,7 @@ fun HomeScreen(
                     Icon(Icons.Filled.School, null); Spacer(Modifier.width(8.dp)); Text("Coach")
                 }
             }
+            UpdateCard(update, showIdle = false, modifier = Modifier.padding(top = 24.dp))
             advice?.takeIf { it.change != 0 }?.let { a ->
                 Spacer(Modifier.height(24.dp))
                 Card(Modifier.fillMaxWidth()) {
@@ -346,6 +349,7 @@ fun SettingsScreen(
 ) {
     val s by vm.settings.collectAsStateWithLifecycle()
     val message by vm.message.collectAsStateWithLifecycle()
+    val update by vm.update.collectAsStateWithLifecycle()
     val resolver = LocalContext.current.contentResolver
     val snackbar = remember { SnackbarHostState() }
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/x-chess-pgn")) { uri ->
@@ -388,6 +392,21 @@ fun SettingsScreen(
                 }
             }
             HorizontalDivider(Modifier.padding(top = 8.dp))
+            Text("Updates", Modifier.padding(16.dp), style = MaterialTheme.typography.titleSmall)
+            SwitchRow(
+                "Check automatically",
+                "Look for a new version on GitHub when the app starts, once a day",
+                s.autoUpdateCheck,
+                vm::setAutoUpdateCheck,
+            )
+            ListItem(
+                modifier = Modifier.clickable { vm.checkForUpdate() },
+                leadingContent = { Icon(Icons.Filled.Refresh, null) },
+                headlineContent = { Text("Check for updates") },
+                supportingContent = { Text("Installed: ${BuildConfig.VERSION_NAME}") },
+            )
+            UpdateCard(update, showIdle = true, modifier = Modifier.padding(horizontal = 16.dp))
+            HorizontalDivider(Modifier.padding(top = 16.dp))
             Text("Your games", Modifier.padding(16.dp), style = MaterialTheme.typography.titleSmall)
             ListItem(
                 modifier = Modifier.clickable {

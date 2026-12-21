@@ -44,6 +44,12 @@ when the game is over.
 - Every game is stored in Room: PGN, your colour, bot level, result, end reason, date, and
   think time per move (also written into the PGN as `[%emt]` comments).
 - History screen with replay move by move.
+- **In-app updates** (Home and Settings → Updates): the app checks this repository's latest
+  GitHub release (once a day at start-up, or on demand), shows its notes, downloads the APK and
+  hands it to Android's installer, which asks you to confirm and restarts the app on the new
+  version. The first time, Android asks you to allow ImproveChess to install apps. Android only
+  accepts an update signed with the same key as the installed app, so a tampered APK cannot
+  install. The check can be turned off in Settings; it is the app's only network use.
 - **Export and import** (Settings → Your games): all games as one PGN file with every header
   needed to rebuild them; imported games are analysed again. Uninstalling the app deletes its
   data, so keep an export as a backup.
@@ -68,7 +74,7 @@ when the game is over.
   It suggests raising the bot level when you keep winning and lowering it when you keep losing.
 - Text generation sits behind `CoachSummaryProvider`; v1 ships an offline rule-based
   implementation, so an LLM-written summary can be added later without touching the analysis.
-  No network or API keys are needed.
+  No network or API keys are needed for analysis (the only network use is the optional update check).
 
 ## Build
 

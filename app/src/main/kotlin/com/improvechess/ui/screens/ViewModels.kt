@@ -53,6 +53,12 @@ object AppViewModels {
 }
 
 class HomeViewModel(private val c: AppContainer) : ViewModel() {
+    val update = c.updater.state
+
+    init {
+        c.autoCheckForUpdate()
+    }
+
     val unfinished: StateFlow<GameEntity?> = c.games.observeUnfinished()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
@@ -147,6 +153,10 @@ class SettingsViewModel(private val c: AppContainer) : ViewModel() {
     fun setSound(v: Boolean) = viewModelScope.launch { c.settings.setSound(v) }
     fun setHaptics(v: Boolean) = viewModelScope.launch { c.settings.setHaptics(v) }
     fun setTheme(v: ThemeMode) = viewModelScope.launch { c.settings.setTheme(v) }
+    fun setAutoUpdateCheck(v: Boolean) = viewModelScope.launch { c.settings.setAutoUpdateCheck(v) }
+
+    val update = c.updater.state
+    fun checkForUpdate() = c.updater.check()
 
     private val _message = MutableStateFlow<String?>(null)
     /** Result of the last export or import, shown once. */

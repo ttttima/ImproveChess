@@ -1,5 +1,6 @@
 package com.improvechess.data
 
+import androidx.datastore.preferences.core.longPreferencesKey
 import kotlinx.coroutines.flow.first
 import android.content.Context
 import androidx.datastore.preferences.core.Preferences
@@ -21,6 +22,8 @@ data class AppSettings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val lastColor: ColorChoice = ColorChoice.WHITE,
     val lastLevel: Int = 3,
+    /** Look for a new version on GitHub when the app starts (at most once a day). */
+    val autoUpdateCheck: Boolean = true,
 )
 
 private val Context.dataStore by preferencesDataStore(name = "settings")
@@ -34,7 +37,13 @@ class SettingsRepository(private val context: Context) {
         val lastColor = stringPreferencesKey("last_color")
         val lastLevel = intPreferencesKey("last_level")
         val analysisVersion = intPreferencesKey("analysis_version")
+        val autoUpdateCheck = booleanPreferencesKey("auto_update_check")
+        val lastUpdateCheck = longPreferencesKey("last_update_check")
     }
+
+    suspend fun lastUpdateCheck(): Long = context.dataStore.data.first()[Keys.lastUpdateCheck] ?: 0L
+    suspend fun setLastUpdateCheck(v: Long) = context.dataStore.edit { it[Keys.lastUpdateCheck] = v }
+    suspend fun setAutoUpdateCheck(v: Boolean) = context.dataStore.edit { it[Keys.autoUpdateCheck] = v }
 
     /** Version of the analysis rules the stored analyses were made with (0 = before versioning). */
     suspend fun analysisVersion(): Int = context.dataStore.data.first()[Keys.analysisVersion] ?: 0
@@ -49,6 +58,7 @@ class SettingsRepository(private val context: Context) {
         themeMode = this[Keys.theme]?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() } ?: ThemeMode.SYSTEM,
         lastColor = this[Keys.lastColor]?.let { runCatching { ColorChoice.valueOf(it) }.getOrNull() } ?: ColorChoice.WHITE,
         lastLevel = this[Keys.lastLevel] ?: 3,
+        autoUpdateCheck = this[Keys.autoUpdateCheck] ?: true,
     )
 
     suspend fun setTakebacks(v: Boolean) = context.dataStore.edit { it[Keys.takebacks] = v }

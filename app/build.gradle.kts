@@ -83,6 +83,8 @@ android {
         versionCode = appVersionCode
         versionName = appVersionName
         buildConfigField("String", "NNUE_NAME", "\"$nnueName\"")
+        // GitHub repository whose releases the in-app updater checks.
+        buildConfigField("String", "UPDATE_REPO", "\"ttttima/ImproveChess\"")
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
         externalNativeBuild {
             cmake {
@@ -184,5 +186,6 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
 
     testImplementation(libs.junit)
+    testImplementation(libs.json)
     testImplementation(libs.kotlinx.coroutines.test)
 }
