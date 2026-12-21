@@ -1,12 +1,31 @@
 import java.io.File
 import java.net.URI
 import java.security.MessageDigest
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
 }
+
+/**
+ * Release signing. Every release must be signed with the same key, or Android refuses to
+ * update the app and users would have to uninstall (losing their games). The key comes from
+ * environment variables in CI, or from a git-ignored keystore.properties file locally.
+ */
+val keystoreProps = Properties().apply {
+    val f = rootProject.file("keystore.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+fun signingValue(env: String, prop: String): String? =
+    providers.environmentVariable(env).orNull?.takeIf { it.isNotBlank() } ?: keystoreProps.getProperty(prop)
+val releaseStoreFile = signingValue("RELEASE_KEYSTORE_FILE", "storeFile")
+val hasReleaseKey = releaseStoreFile != null && file(releaseStoreFile).exists()
+
+/** CI passes these from the tag (v1.2.3 → 10203); local builds use the defaults. */
+val appVersionCode = providers.environmentVariable("VERSION_CODE").orNull?.toIntOrNull() ?: 1
+val appVersionName = providers.environmentVariable("VERSION_NAME").orNull ?: "1.0.0-dev"
 
 /** Stockfish network that matches the vendored source (see src/main/cpp/stockfish/src/evaluate.h). */
 val nnueName = "nn-1a298aa575a0.nnue"
@@ -61,8 +80,8 @@ android {
         applicationId = "com.improvechess"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = appVersionCode
+        versionName = appVersionName
         buildConfigField("String", "NNUE_NAME", "\"$nnueName\"")
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
         externalNativeBuild {
@@ -73,14 +92,25 @@ android {
         }
     }
 
+    signingConfigs {
+        if (hasReleaseKey) {
+            create("release") {
+                storeFile = file(releaseStoreFile!!)
+                storePassword = signingValue("RELEASE_KEYSTORE_PASSWORD", "storePassword")
+                keyAlias = signingValue("RELEASE_KEY_ALIAS", "keyAlias")
+                keyPassword = signingValue("RELEASE_KEY_PASSWORD", "keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // Unsigned-by-default builds are hard to install; CI signs release with the debug key
-            // unless a real keystore is configured. See README.
-            signingConfig = signingConfigs.getByName("debug")
+            // Without the release key (local builds), fall back to the debug key so the APK still
+            // installs for testing. CI refuses to publish a release without the real key.
+            signingConfig = signingConfigs.getByName(if (hasReleaseKey) "release" else "debug")
         }
     }
 
