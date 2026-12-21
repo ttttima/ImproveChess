@@ -1,0 +1,137 @@
+package com.improvechess.ui.screens
+
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.createSavedStateHandle
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.improvechess.AppContainer
+import com.improvechess.ImproveChessApp
+import com.improvechess.analysis.AnalysisWorker
+import com.improvechess.analysis.CoachAggregator
+import com.improvechess.analysis.CoachReport
+import com.improvechess.analysis.CoachSummary
+import com.improvechess.analysis.LevelAdvice
+import com.improvechess.analysis.LevelAdvisor
+import com.improvechess.chess.Color
+import com.improvechess.chess.GameSession
+import com.improvechess.data.AppSettings
+import com.improvechess.data.ColorChoice
+import com.improvechess.data.GameEntity
+import com.improvechess.data.MoveAnalysisEntity
+import com.improvechess.data.ThemeMode
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import kotlin.random.Random
+
+object AppViewModels {
+    val Factory: ViewModelProvider.Factory = viewModelFactory {
+        initializer { GameViewModel(createSavedStateHandle(), container()) }
+        initializer { HomeViewModel(container()) }
+        initializer { HistoryViewModel(container()) }
+        initializer { ReviewViewModel(createSavedStateHandle(), container()) }
+        initializer { CoachViewModel(container()) }
+        initializer { SettingsViewModel(container()) }
+    }
+
+    private fun androidx.lifecycle.viewmodel.CreationExtras.container(): AppContainer =
+        (this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as ImproveChessApp).container
+}
+
+class HomeViewModel(private val c: AppContainer) : ViewModel() {
+    val unfinished: StateFlow<GameEntity?> = c.games.observeUnfinished()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
+    val levelAdvice: StateFlow<LevelAdvice?> = c.games.observeHistory()
+        .map { LevelAdvisor.advise(it.sortedBy { g -> g.startedAt }) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
+    val settings: StateFlow<AppSettings> = c.settings.settings
+        .stateIn(viewModelScope, SharingStarted.Eagerly, AppSettings())
+
+    /** Creates a game and reports its id. */
+    fun startGame(choice: ColorChoice, level: Int, onCreated: (Long) -> Unit) {
+        viewModelScope.launch {
+            c.settings.setNewGameDefaults(choice, level)
+            val color = when (choice) {
+                ColorChoice.WHITE -> Color.WHITE
+                ColorChoice.BLACK -> Color.BLACK
+                ColorChoice.RANDOM -> if (Random.nextBoolean()) Color.WHITE else Color.BLACK
+            }
+            c.appScope.launch { runCatching { c.botEngine.newGame() } }
+            onCreated(c.games.createGame(color, level))
+        }
+    }
+}
+
+class HistoryViewModel(c: AppContainer) : ViewModel() {
+    val games: StateFlow<List<GameEntity>?> = c.games.observeHistory()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+}
+
+data class ReviewState(
+    val game: GameEntity? = null,
+    val fens: List<String> = emptyList(),
+    val sans: List<String> = emptyList(),
+    val moves: List<String> = emptyList(),
+    val rows: List<MoveAnalysisEntity> = emptyList(),
+    val summary: CoachSummary? = null,
+)
+
+class ReviewViewModel(savedState: SavedStateHandle, private val c: AppContainer) : ViewModel() {
+    val gameId: Long = checkNotNull(savedState.get<Long>("id"))
+    val initialPly: Int = savedState.get<Int>("ply") ?: -1
+
+    val state: StateFlow<ReviewState> = combine(
+        c.games.observeGame(gameId).filterNotNull(),
+        c.games.observeAnalysis(gameId),
+    ) { game, rows ->
+        val session = runCatching { GameSession.fromMoves(game.startFen, game.moves) }.getOrNull()
+        ReviewState(
+            game = game,
+            fens = session?.fens?.toList() ?: listOf(game.startFen),
+            sans = session?.sanMoves?.toList() ?: emptyList(),
+            moves = session?.movesUci?.toList() ?: emptyList(),
+            rows = rows,
+            summary = if (rows.isNotEmpty()) c.summaries.summarizeGame(game, rows) else null,
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ReviewState())
+
+    fun reanalyse(context: android.content.Context) = AnalysisWorker.enqueue(context, gameId, replace = true)
+
+    fun delete(onDone: () -> Unit) {
+        viewModelScope.launch {
+            c.games.delete(gameId)
+            onDone()
+        }
+    }
+}
+
+data class CoachState(val report: CoachReport? = null, val summary: CoachSummary? = null)
+
+class CoachViewModel(private val c: AppContainer) : ViewModel() {
+    val state: StateFlow<CoachState> = combine(
+        c.games.observeHistory(),
+        c.games.observeAllUserMoves(),
+    ) { games, moves ->
+        val report = CoachAggregator.build(games, moves)
+        CoachState(report, c.summaries.summarize(report))
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), CoachState())
+}
+
+class SettingsViewModel(private val c: AppContainer) : ViewModel() {
+    val settings: StateFlow<AppSettings> = c.settings.settings
+        .stateIn(viewModelScope, SharingStarted.Eagerly, AppSettings())
+
+    fun setTakebacks(v: Boolean) = viewModelScope.launch { c.settings.setTakebacks(v) }
+    fun setSound(v: Boolean) = viewModelScope.launch { c.settings.setSound(v) }
+    fun setHaptics(v: Boolean) = viewModelScope.launch { c.settings.setHaptics(v) }
+    fun setTheme(v: ThemeMode) = viewModelScope.launch { c.settings.setTheme(v) }
+}
