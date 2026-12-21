@@ -175,9 +175,14 @@ class SettingsViewModel(private val c: AppContainer) : ViewModel() {
     fun checkForUpdate() = c.updater.check()
 
     private val _message = MutableStateFlow<Msg?>(null)
-    /** Result of the last export or import, shown once. */
+    /** Result of the last export, import or reset, shown once. */
     val message: StateFlow<Msg?> = _message.asStateFlow()
     fun messageShown() { _message.value = null }
+
+    fun resetData() = viewModelScope.launch {
+        _message.value = runCatching { c.resetData(); Msg.of(R.string.reset_done) }
+            .getOrElse { Msg.of(R.string.reset_failed, it.message ?: it.javaClass.simpleName) }
+    }
 
     fun exportGames(resolver: ContentResolver, uri: Uri) = viewModelScope.launch {
         _message.value = runCatching {

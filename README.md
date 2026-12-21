@@ -62,6 +62,8 @@ when the game is over.
 - **Export and import** (Settings → Your games): all games as one PGN file with every header
   needed to rebuild them; imported games are analysed again. Uninstalling the app deletes its
   data, so keep an export as a backup.
+- **Reset data** (same place, after a confirmation) deletes every game, its analysis and the
+  statistics built on them. Settings and the downloaded engine network stay.
 
 **Analysis and coaching**
 - After each game a WorkManager job analyses it offline with Stockfish at full strength

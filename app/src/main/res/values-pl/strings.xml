@@ -393,4 +393,11 @@
     <string name="trail_newer">Nowszy ruch</string>
     <string name="trail_hide">Ukryj ruch</string>
     <string name="trail_captured">zbito: %1$s</string>
+    <string name="settings_reset">Wyzeruj dane</string>
+    <string name="settings_reset_sub">Usuń wszystkie partie, analizy i statystyki</string>
+    <string name="reset_title">Wyzerować wszystkie dane?</string>
+    <string name="reset_text">Znikną wszystkie partie, ich analizy, statystyki i porady trenera, także niedokończona partia. Tego nie da się cofnąć.\n\nJeśli chcesz mieć kopię, najpierw wyeksportuj partie. Ustawienia zostaną bez zmian.</string>
+    <string name="reset_confirm">Wyzeruj</string>
+    <string name="reset_done">Dane wyzerowane. Zaczynasz od nowa.</string>
+    <string name="reset_failed">Nie udało się wyzerować danych: %1$s</string>
 </resources>

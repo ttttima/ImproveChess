@@ -378,4 +378,11 @@
     <string name="trail_newer">Newer move</string>
     <string name="trail_hide">Hide the move</string>
     <string name="trail_captured">captured: %1$s</string>
+    <string name="settings_reset">Reset data</string>
+    <string name="settings_reset_sub">Delete all games, analysis and statistics</string>
+    <string name="reset_title">Reset all data?</string>
+    <string name="reset_text">All games, their analysis, your statistics and the coach\'s advice will be deleted, including an unfinished game. This cannot be undone.\n\nTo keep a copy, export your games first. Your settings stay as they are.</string>
+    <string name="reset_confirm">Reset</string>
+    <string name="reset_done">Data reset. You start from scratch.</string>
+    <string name="reset_failed">Reset failed: %1$s</string>
 </resources>

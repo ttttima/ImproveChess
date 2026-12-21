@@ -61,11 +61,16 @@ class AnalysisWorker(context: Context, params: WorkerParameters) : CoroutineWork
         /** Bump when detectors, classification or accuracy rules change: stored games are re-analysed. */
         const val ANALYSIS_VERSION = 2
         private const val KEY_GAME_ID = "gameId"
+        private const val TAG_ALL = "analysis"
+
+        fun cancelAll(context: Context) {
+            WorkManager.getInstance(context).cancelAllWorkByTag(TAG_ALL)
+        }
 
         fun enqueue(context: Context, gameId: Long, replace: Boolean = false) {
             val request = OneTimeWorkRequestBuilder<AnalysisWorker>()
                 .setInputData(workDataOf(KEY_GAME_ID to gameId))
-                .addTag("analysis")
+                .addTag(TAG_ALL)
                 .build()
             WorkManager.getInstance(context).enqueueUniqueWork(
                 "analyze-$gameId",

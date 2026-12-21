@@ -393,4 +393,11 @@
     <string name="trail_newer">Следующий ход</string>
     <string name="trail_hide">Скрыть ход</string>
     <string name="trail_captured">взято: %1$s</string>
+    <string name="settings_reset">Сбросить данные</string>
+    <string name="settings_reset_sub">Удалить все партии, анализ и статистику</string>
+    <string name="reset_title">Сбросить все данные?</string>
+    <string name="reset_text">Будут удалены все партии, их анализ, статистика и советы тренера, включая незаконченную партию. Это нельзя отменить.\n\nЧтобы сохранить копию, сначала экспортируйте партии. Настройки не изменятся.</string>
+    <string name="reset_confirm">Сбросить</string>
+    <string name="reset_done">Данные сброшены. Вы начинаете с нуля.</string>
+    <string name="reset_failed">Не удалось сбросить данные: %1$s</string>
 </resources>

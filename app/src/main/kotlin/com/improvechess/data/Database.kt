@@ -49,6 +49,10 @@ interface GameDao {
 
     @Query("DELETE FROM games WHERE id = :id")
     suspend fun delete(id: Long)
+
+    /** Every game, finished or not; their analysis goes with them (foreign key). */
+    @Query("DELETE FROM games")
+    suspend fun deleteAll()
 }
 
 @Dao

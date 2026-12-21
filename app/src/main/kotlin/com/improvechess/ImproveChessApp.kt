@@ -38,6 +38,12 @@ class AppContainer(context: Context) {
 
     fun enqueueAnalysis(gameId: Long) = AnalysisWorker.enqueue(app, gameId)
 
+    /** Deletes every game and all that is learned from them; settings and the engine stay. */
+    suspend fun resetData() {
+        AnalysisWorker.cancelAll(app)
+        games.deleteAll()
+    }
+
     val updater: Updater by lazy { Updater(app, appScope) }
 
     /** Checks GitHub for a newer release at most once a day, if the user left it switched on. */

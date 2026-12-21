@@ -29,6 +29,7 @@ class GameRepository(private val db: AppDatabase) {
     suspend fun needingAnalysis() = games.needingAnalysis()
     suspend fun setAnalysisState(id: Long, state: AnalysisState) = games.setAnalysisState(id, state)
     suspend fun delete(id: Long) = games.delete(id)
+    suspend fun deleteAll() = games.deleteAll()
 
     suspend fun markAllForReanalysis() = games.markAllForReanalysis()
 

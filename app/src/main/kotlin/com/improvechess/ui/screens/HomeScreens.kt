@@ -1,5 +1,9 @@
 package com.improvechess.ui.screens
 
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material.icons.filled.DeleteForever
 import com.improvechess.ui.pressScale
 import com.improvechess.ui.appear
 import com.improvechess.ui.Motion
@@ -513,6 +517,7 @@ fun SettingsScreen(
     val context = LocalContext.current
     val resolver = context.contentResolver
     val snackbar = remember { SnackbarHostState() }
+    var confirmReset by rememberSaveable { mutableStateOf(false) }
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/x-chess-pgn")) { uri ->
         if (uri != null) vm.exportGames(resolver, uri)
     }
@@ -587,6 +592,12 @@ fun SettingsScreen(
                 headlineContent = { Text(stringResource(R.string.settings_import)) },
                 supportingContent = { Text(stringResource(R.string.settings_import_sub)) },
             )
+            ListItem(
+                modifier = Modifier.clickable { confirmReset = true },
+                leadingContent = { Icon(Icons.Filled.DeleteForever, null, tint = MaterialTheme.colorScheme.error) },
+                headlineContent = { Text(stringResource(R.string.settings_reset), color = MaterialTheme.colorScheme.error) },
+                supportingContent = { Text(stringResource(R.string.settings_reset_sub)) },
+            )
             HorizontalDivider(Modifier.padding(top = 8.dp))
             ListItem(
                 modifier = Modifier.clickable(onClick = onAbout),
@@ -595,6 +606,22 @@ fun SettingsScreen(
                 supportingContent = { Text(stringResource(R.string.settings_version, BuildConfig.VERSION_NAME)) },
             )
         }
+    }
+
+    if (confirmReset) {
+        AlertDialog(
+            onDismissRequest = { confirmReset = false },
+            icon = { Icon(Icons.Filled.DeleteForever, null, tint = MaterialTheme.colorScheme.error) },
+            title = { Text(stringResource(R.string.reset_title)) },
+            text = { Text(stringResource(R.string.reset_text)) },
+            confirmButton = {
+                TextButton(
+                    onClick = { confirmReset = false; vm.resetData() },
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                ) { Text(stringResource(R.string.reset_confirm)) }
+            },
+            dismissButton = { TextButton(onClick = { confirmReset = false }) { Text(stringResource(R.string.cancel)) } },
+        )
     }
 }
 
