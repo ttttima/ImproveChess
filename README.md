@@ -90,22 +90,30 @@ The first build downloads the Stockfish neural network (`nn-1a298aa575a0.nnue`, 
 `tests.stockfishchess.org`, checks its SHA-256 and caches it in `.nnue-cache/` (git-ignored).
 
 CI (`.github/workflows/android.yml`) runs the unit tests and builds a debug APK on every push
-(downloadable as a workflow artifact). Pushing a tag like `v1.2.3` also builds a release APK
-(versionCode 10203, versionName 1.2.3), signed with the release key, and attaches it to a GitHub
-release.
+(downloadable as a workflow artifact).
 
-### Release signing
+### Releases
 
-Every release must be signed with the same key, otherwise Android refuses to install an update
-over the previous version. The key is never committed. CI reads it from four repository secrets:
-`RELEASE_KEYSTORE_BASE64` (the keystore file, base64), `RELEASE_KEYSTORE_PASSWORD`,
-`RELEASE_KEY_ALIAS` and `RELEASE_KEY_PASSWORD`. A tag build fails rather than publish an APK
-without them. Locally, put the same values in a git-ignored `keystore.properties`
-(`storeFile`, `storePassword`, `keyAlias`, `keyPassword`); without it, local release builds
+Releases are built and signed on the maintainer's PC, not in CI, so the signing key never
+leaves that machine:
+
+```bash
+scripts/release.sh v1.2.3 notes.md   # notes optional; GitHub generates them if omitted
+```
+
+The script checks that the working tree is clean and pushed, runs the tests, builds the release
+APK (versionCode 10203, versionName 1.2.3), refuses a debug-signed APK, tags the commit, and
+creates the GitHub release with the APK attached, using the GitHub login stored in Git's
+credential manager. The in-app updater then offers it to every installed copy.
+
+Every release must be signed with the same key, otherwise Android refuses to install an update.
+The key lives outside the repo, and a git-ignored `keystore.properties` points to it
+(`storeFile`, `storePassword`, `keyAlias`, `keyPassword`). Back up both: if the key is lost,
+installed copies can no longer be updated. Without `keystore.properties`, local release builds
 fall back to the debug key for testing.
 
-v1.0.0 was signed with a temporary CI debug key, so installing a later version needs one
-uninstall first. Export your games before, and import them after.
+v1.0.0 was signed with a temporary CI key and has no updater, so moving from v1.0.0 needs one
+manual reinstall: export your games first, install the new version, then import them.
 
 ## Project layout
 
