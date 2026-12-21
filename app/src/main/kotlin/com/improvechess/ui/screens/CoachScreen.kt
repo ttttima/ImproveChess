@@ -76,7 +76,11 @@ fun CoachScreen(
                         s.paragraphs.forEach { Spacer(Modifier.height(6.dp)); Text(it, style = MaterialTheme.typography.bodyMedium) }
                         Spacer(Modifier.height(6.dp))
                         Text(
-                            "${report.gamesAnalyzed} of ${report.gamesPlayed} games analysed · ${s.source}",
+                            if (report.gamesAnalyzed == report.gamesPlayed) {
+                                "${report.gamesPlayed} game${if (report.gamesPlayed == 1) "" else "s"} analysed"
+                            } else {
+                                "${report.gamesAnalyzed} of ${report.gamesPlayed} games analysed"
+                            },
                             style = MaterialTheme.typography.labelSmall,
                         )
                     }
@@ -100,10 +104,11 @@ fun CoachScreen(
             }
             report.topWeaknesses.forEachIndexed { i, w -> WeaknessCard(i + 1, w, onOpenExample) }
 
-            Section("Accuracy by phase") { PhaseBars(report) }
+            if (report.phaseAccuracy.values.any { it != null }) Section("Accuracy by phase") { PhaseBars(report) }
             Section("Results by colour") {
                 listOf(Color.WHITE, Color.BLACK).forEach { c ->
-                    WdlRow(if (c == Color.WHITE) "White" else "Black", report.resultsByColor[c] ?: Wdl())
+                    val wdl = report.resultsByColor[c] ?: Wdl()
+                    if (wdl.total > 0) WdlRow(if (c == Color.WHITE) "White" else "Black", wdl)
                 }
             }
             report.adaptive?.let { a ->
@@ -114,7 +119,7 @@ fun CoachScreen(
                 }
             }
             Section("Results by bot level") {
-                report.resultsByLevel.forEach { (lvl, wdl) -> WdlRow(com.improvechess.engine.BotLevels.name(lvl).replaceFirstChar { it.uppercase() }, wdl) }
+                report.resultsByLevel.filter { it.value.total > 0 }.forEach { (lvl, wdl) -> WdlRow(com.improvechess.engine.BotLevels.name(lvl).replaceFirstChar { it.uppercase() }, wdl) }
             }
             Section("Accuracy trend") {
                 if (report.trend.size >= 2) TrendChart(report.trend.map { it.accuracy })
@@ -188,7 +193,7 @@ private fun WeaknessCard(rank: Int, w: WeaknessStat, onOpenExample: (Long, Int) 
 @Composable
 private fun PhaseBars(report: CoachReport) {
     Phase.entries.forEach { p ->
-        val acc = report.phaseAccuracy[p]
+        val acc = report.phaseAccuracy[p] ?: return@forEach
         Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(p.label, Modifier.width(96.dp), style = MaterialTheme.typography.bodyMedium)
             Box(
@@ -196,10 +201,10 @@ private fun PhaseBars(report: CoachReport) {
             ) {
                 Canvas(Modifier.fillMaxSize()) {
                     drawRect(QualityColors.Good.copy(alpha = 0.15f))
-                    if (acc != null) drawRect(QualityColors.Good, size = size.copy(width = size.width * (acc / 100).toFloat()))
+                    drawRect(QualityColors.Good, size = size.copy(width = size.width * (acc / 100).toFloat()))
                 }
             }
-            Text(acc?.let { "${it.roundToInt()}%" } ?: "—", Modifier.width(48.dp).padding(start = 8.dp), style = MaterialTheme.typography.bodyMedium)
+            Text("${acc.roundToInt()}%", Modifier.width(48.dp).padding(start = 8.dp), style = MaterialTheme.typography.bodyMedium)
         }
     }
 }

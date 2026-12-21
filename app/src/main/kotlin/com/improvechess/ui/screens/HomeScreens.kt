@@ -1,5 +1,11 @@
 package com.improvechess.ui.screens
 
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.material.icons.filled.Refresh
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -92,7 +98,7 @@ fun HomeScreen(
     onSettings: () -> Unit,
     vm: HomeViewModel = viewModel(factory = AppViewModels.Factory),
 ) {
-    val unfinished by vm.unfinished.collectAsStateWithLifecycle()
+    val home by vm.unfinished.collectAsStateWithLifecycle()
     val advice by vm.levelAdvice.collectAsStateWithLifecycle()
     val update by vm.update.collectAsStateWithLifecycle()
     Scaffold { padding ->
@@ -110,17 +116,24 @@ fun HomeScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(36.dp))
-            unfinished?.let { g ->
-                Button(onClick = { onContinue(g.id) }, modifier = Modifier.fillMaxWidth().height(56.dp)) {
-                    Text("Continue game · move ${g.moves.size / 2 + 1}")
+            // Wait for the database before drawing the play buttons, so they never jump.
+            val loaded = home as? HomeGame.Loaded
+            AnimatedVisibility(loaded != null, enter = fadeIn(tween(200))) {
+                Column {
+                    val unfinished = loaded?.game
+                    unfinished?.let { g ->
+                        Button(onClick = { onContinue(g.id) }, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+                            Text("Continue game · move ${g.moves.size / 2 + 1}")
+                        }
+                        Spacer(Modifier.height(12.dp))
+                    }
+                    val newGameButton: @Composable () -> Unit = { Text("New game") }
+                    if (unfinished == null) {
+                        Button(onClick = onNewGame, modifier = Modifier.fillMaxWidth().height(56.dp)) { newGameButton() }
+                    } else {
+                        OutlinedButton(onClick = onNewGame, modifier = Modifier.fillMaxWidth().height(56.dp)) { newGameButton() }
+                    }
                 }
-                Spacer(Modifier.height(12.dp))
-            }
-            val newGameButton: @Composable () -> Unit = { Text("New game") }
-            if (unfinished == null) {
-                Button(onClick = onNewGame, modifier = Modifier.fillMaxWidth().height(56.dp)) { newGameButton() }
-            } else {
-                OutlinedButton(onClick = onNewGame, modifier = Modifier.fillMaxWidth().height(56.dp)) { newGameButton() }
             }
             Spacer(Modifier.height(24.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -132,9 +145,10 @@ fun HomeScreen(
                 }
             }
             UpdateCard(update, showIdle = false, modifier = Modifier.padding(top = 24.dp))
-            advice?.takeIf { it.change != 0 }?.let { a ->
-                Spacer(Modifier.height(24.dp))
-                Card(Modifier.fillMaxWidth()) {
+            val shownAdvice = advice?.takeIf { it.change != 0 }
+            AnimatedVisibility(shownAdvice != null, enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) {
+                val a = shownAdvice ?: return@AnimatedVisibility
+                Card(Modifier.fillMaxWidth().padding(top = 24.dp)) {
                     Column(Modifier.padding(16.dp)) {
                         Text(
                             if (a.change > 0) "Ready for level ${a.suggestedLevel}?" else "Try level ${a.suggestedLevel}",
@@ -305,7 +319,7 @@ fun HistoryScreen(
 
 @Composable
 private fun GameRow(g: GameEntity, onClick: () -> Unit) {
-    val date = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(g.startedAt))
+    val date = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(g.startedAt))
     val (label, color) = when (g.outcome) {
         Outcome.WIN -> "Won" to QualityColors.Best
         Outcome.LOSS -> "Lost" to QualityColors.Blunder
@@ -323,7 +337,11 @@ private fun GameRow(g: GameEntity, onClick: () -> Unit) {
                 AnalysisState.FAILED -> "Analysis failed"
                 else -> "Analysing…"
             }
-            Text("$date · ${g.moves.size / 2 + g.moves.size % 2} moves · $analysis")
+            val moves = g.moves.size / 2 + g.moves.size % 2
+            Text(
+                listOf(date, "$moves move${if (moves == 1) "" else "s"}", analysis).filter { it.isNotEmpty() }.joinToString(" · "),
+                maxLines = 2,
+            )
         },
         trailingContent = {
             Column(horizontalAlignment = Alignment.End) {
@@ -406,8 +424,8 @@ fun SettingsScreen(
                 headlineContent = { Text("Check for updates") },
                 supportingContent = { Text("Installed: ${BuildConfig.VERSION_NAME}") },
             )
-            UpdateCard(update, showIdle = true, modifier = Modifier.padding(horizontal = 16.dp))
-            HorizontalDivider(Modifier.padding(top = 16.dp))
+            UpdateCard(update, showIdle = true, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp))
+            HorizontalDivider(Modifier.padding(top = 8.dp))
             Text("Your games", Modifier.padding(16.dp), style = MaterialTheme.typography.titleSmall)
             ListItem(
                 modifier = Modifier.clickable {

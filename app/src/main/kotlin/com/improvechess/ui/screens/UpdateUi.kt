@@ -1,5 +1,15 @@
 package com.improvechess.ui.screens
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -44,16 +54,31 @@ fun UpdateCard(state: UpdateState, showIdle: Boolean, modifier: Modifier = Modif
     val actionable = state is UpdateState.Available || state is UpdateState.Downloading ||
         state is UpdateState.Installing || state is UpdateState.NeedsInstallPermission ||
         (state is UpdateState.Failed && state.release != null)
-    if (!showIdle && !actionable) return
+    val visible = state !is UpdateState.Idle && (showIdle || actionable)
+    // Keep drawing the last state while the card fades out.
+    var shown by remember { mutableStateOf(state) }
+    if (visible) shown = state
+    AnimatedVisibility(
+        visible = visible,
+        modifier = modifier,
+        enter = fadeIn() + expandVertically(),
+        exit = fadeOut() + shrinkVertically(),
+    ) { UpdateCardContent(shown, updater, context) }
+}
 
+@Composable
+private fun UpdateCardContent(state: UpdateState, updater: com.improvechess.update.Updater, context: android.content.Context) {
+    val actionable = state is UpdateState.Available || state is UpdateState.Downloading ||
+        state is UpdateState.Installing || state is UpdateState.NeedsInstallPermission ||
+        (state is UpdateState.Failed && state.release != null)
     Card(
-        modifier.fillMaxWidth(),
+        Modifier.fillMaxWidth().animateContentSize(),
         colors = if (actionable) CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
         else CardDefaults.cardColors(),
     ) {
         Column(Modifier.padding(16.dp)) {
             when (state) {
-                UpdateState.Idle -> Text("Updates come from the project's GitHub releases.", style = MaterialTheme.typography.bodyMedium)
+                UpdateState.Idle -> Unit
                 UpdateState.Checking -> Row(verticalAlignment = Alignment.CenterVertically) {
                     CircularProgressIndicator(Modifier.padding(end = 12.dp).width(20.dp).height(20.dp), strokeWidth = 2.dp)
                     Text("Checking GitHub…")

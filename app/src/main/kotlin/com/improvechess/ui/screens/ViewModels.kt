@@ -59,8 +59,10 @@ class HomeViewModel(private val c: AppContainer) : ViewModel() {
         c.autoCheckForUpdate()
     }
 
-    val unfinished: StateFlow<GameEntity?> = c.games.observeUnfinished()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+    /** The unfinished game; [Loading] until the database has answered. */
+    val unfinished: StateFlow<HomeGame> = c.games.observeUnfinished()
+        .map { HomeGame.Loaded(it) as HomeGame }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), HomeGame.Loading)
 
     val levelAdvice: StateFlow<LevelAdvice?> = c.games.observeHistory()
         .map { LevelAdvisor.advise(it.sortedBy { g -> g.startedAt }) }
@@ -190,4 +192,9 @@ class SettingsViewModel(private val c: AppContainer) : ViewModel() {
             }
         }.getOrElse { "Import failed: ${it.message}" }
     }
+}
+
+sealed interface HomeGame {
+    data object Loading : HomeGame
+    data class Loaded(val game: GameEntity?) : HomeGame
 }

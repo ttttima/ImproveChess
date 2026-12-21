@@ -4,7 +4,14 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.unit.IntOffset
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -38,7 +45,17 @@ class MainActivity : ComponentActivity() {
 private fun AppNavigation() {
     val nav = rememberNavController()
     fun back() { if (!nav.popBackStack()) Unit }
-    NavHost(navController = nav, startDestination = "home") {
+    // Short slide-and-fade between screens: quick enough to feel instant, soft enough not to jar.
+    val ease = tween<Float>(220, easing = FastOutSlowInEasing)
+    val slide = tween<IntOffset>(260, easing = FastOutSlowInEasing)
+    NavHost(
+        navController = nav,
+        startDestination = "home",
+        enterTransition = { fadeIn(ease) + slideInHorizontally(slide) { it / 10 } },
+        exitTransition = { fadeOut(ease) + slideOutHorizontally(slide) { -it / 20 } },
+        popEnterTransition = { fadeIn(ease) + slideInHorizontally(slide) { -it / 20 } },
+        popExitTransition = { fadeOut(ease) + slideOutHorizontally(slide) { it / 10 } },
+    ) {
         composable("home") {
             HomeScreen(
                 onContinue = { nav.navigate("game/$it") },

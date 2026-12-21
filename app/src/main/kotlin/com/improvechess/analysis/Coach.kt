@@ -246,7 +246,6 @@ class RuleBasedSummaryProvider : CoachSummaryProvider {
         val tagCounts = user.flatMap { it.tagList }.groupingBy { it }.eachCount()
         val topTag = tagCounts.maxByOrNull { it.value }?.key?.let { runCatching { Weakness.valueOf(it) }.getOrNull() }
         val paragraphs = buildList {
-            if (acc != null) add("Your accuracy was $acc%.")
             if (topTag != null) add("Main theme this game: ${topTag.title.lowercase()}. ${topTag.study}")
         }
         return CoachSummary(headline, paragraphs, SOURCE)
