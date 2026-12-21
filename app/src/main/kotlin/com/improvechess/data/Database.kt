@@ -1,0 +1,81 @@
+package com.improvechess.data
+
+import android.content.Context
+import androidx.room.Dao
+import androidx.room.Database
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import androidx.room.Room
+import androidx.room.RoomDatabase
+import androidx.room.Transaction
+import androidx.room.Update
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface GameDao {
+    @Insert
+    suspend fun insert(game: GameEntity): Long
+
+    @Update
+    suspend fun update(game: GameEntity)
+
+    @Query("SELECT * FROM games WHERE id = :id")
+    suspend fun get(id: Long): GameEntity?
+
+    @Query("SELECT * FROM games WHERE id = :id")
+    fun observe(id: Long): Flow<GameEntity?>
+
+    @Query("SELECT * FROM games WHERE finished = 1 ORDER BY startedAt DESC")
+    fun observeFinished(): Flow<List<GameEntity>>
+
+    @Query("SELECT * FROM games WHERE finished = 1 ORDER BY startedAt ASC")
+    suspend fun finishedChronological(): List<GameEntity>
+
+    @Query("SELECT * FROM games WHERE finished = 0 ORDER BY startedAt DESC LIMIT 1")
+    fun observeUnfinished(): Flow<GameEntity?>
+
+    @Query("SELECT * FROM games WHERE finished = 1 AND analysisState != 'DONE'")
+    suspend fun needingAnalysis(): List<GameEntity>
+
+    @Query("UPDATE games SET analysisState = :state WHERE id = :id")
+    suspend fun setAnalysisState(id: Long, state: AnalysisState)
+
+    @Query("DELETE FROM games WHERE finished = 0 AND id != :keepId")
+    suspend fun deleteOtherUnfinished(keepId: Long)
+
+    @Query("DELETE FROM games WHERE id = :id")
+    suspend fun delete(id: Long)
+}
+
+@Dao
+interface AnalysisDao {
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAll(rows: List<MoveAnalysisEntity>)
+
+    @Query("DELETE FROM move_analysis WHERE gameId = :gameId")
+    suspend fun deleteForGame(gameId: Long)
+
+    @Query("SELECT * FROM move_analysis WHERE gameId = :gameId ORDER BY ply")
+    fun observeForGame(gameId: Long): Flow<List<MoveAnalysisEntity>>
+
+    @Query("SELECT * FROM move_analysis WHERE isUser = 1")
+    fun observeAllUserMoves(): Flow<List<MoveAnalysisEntity>>
+
+    @Transaction
+    suspend fun replace(gameId: Long, rows: List<MoveAnalysisEntity>) {
+        deleteForGame(gameId)
+        insertAll(rows)
+    }
+}
+
+@Database(entities = [GameEntity::class, MoveAnalysisEntity::class], version = 1, exportSchema = true)
+abstract class AppDatabase : RoomDatabase() {
+    abstract fun games(): GameDao
+    abstract fun analysis(): AnalysisDao
+
+    companion object {
+        fun create(context: Context): AppDatabase =
+            Room.databaseBuilder(context, AppDatabase::class.java, "improvechess.db").build()
+    }
+}
