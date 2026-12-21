@@ -4,6 +4,7 @@ import com.improvechess.chess.Color
 import com.improvechess.data.GameEntity
 import com.improvechess.data.MoveAnalysisEntity
 import com.improvechess.data.Outcome
+import com.improvechess.engine.AdaptiveTuner
 import com.improvechess.engine.BotLevels
 import kotlin.math.ceil
 
@@ -18,13 +19,25 @@ data class Wdl(val wins: Int = 0, val draws: Int = 0, val losses: Int = 0) {
 
 data class WeaknessStat(
     val weakness: Weakness,
-    /** Total centipawns lost on moves with this tag. */
+    /** Centipawns this tag is responsible for; a move with several tags is shared, never double-counted. */
     val totalCost: Int,
     val occurrences: Int,
     val gamesAffected: Int,
     /** (gameId, ply) of the costliest examples, for "show me" links. */
     val examples: List<Pair<Long, Int>>,
 )
+
+/** How even adaptive games are: results and both sides' accuracy (moves before the game was decided). */
+data class AdaptiveStats(
+    val games: Int,
+    val results: Wdl,
+    val userAccuracy: Double?,
+    val botAccuracy: Double?,
+    /** Current correction applied to the bot's mistakes (1.0 = none, >1 weaker, <1 stronger). */
+    val scale: Double,
+) {
+    val userScore: Double get() = if (results.total == 0) 0.0 else (results.wins + 0.5 * results.draws) / results.total
+}
 
 data class TrendPoint(val gameId: Long, val date: Long, val accuracy: Double)
 
@@ -45,23 +58,34 @@ data class CoachReport(
     val trend: List<TrendPoint>,
     val trendDirection: Trend,
     val levelAdvice: LevelAdvice?,
+    val adaptive: AdaptiveStats? = null,
 )
 
 object CoachAggregator {
-    fun build(games: List<GameEntity>, userMoves: List<MoveAnalysisEntity>): CoachReport {
+    fun build(
+        games: List<GameEntity>,
+        userMoves: List<MoveAnalysisEntity>,
+        botAccuracy: Map<Long, Double> = emptyMap(),
+    ): CoachReport {
         val finished = games.filter { it.finished }.sortedBy { it.startedAt }
         val analysedIds = finished.filter { it.accuracy != null }.map { it.id }.toSet()
-        val moves = userMoves.filter { it.isUser && it.gameId in analysedIds }
+        // Moves made after the game was decided say little about skill (see MoveClassifier.isDecided).
+        val moves = userMoves.filter { it.isUser && it.gameId in analysedIds && !it.decided }
 
         val byTag = HashMap<Weakness, MutableList<MoveAnalysisEntity>>()
-        for (m in moves) for (t in m.tagList) {
-            val w = runCatching { Weakness.valueOf(t) }.getOrNull() ?: continue
-            byTag.getOrPut(w) { mutableListOf() } += m
+        val cost = HashMap<Weakness, Double>()
+        for (m in moves) {
+            val tags = m.tagList.mapNotNull { t -> runCatching { Weakness.valueOf(t) }.getOrNull() }
+            for (w in tags) byTag.getOrPut(w) { mutableListOf() } += m
+            // Each move's cost is counted once: shared by its tactical tags if it has any
+            // (the cause), otherwise by its situational tags.
+            val owners = tags.filter { it.tactical }.ifEmpty { tags }
+            for (w in owners) cost[w] = (cost[w] ?: 0.0) + m.cpLoss.toDouble() / owners.size
         }
         val stats = byTag.map { (w, list) ->
             WeaknessStat(
                 weakness = w,
-                totalCost = list.sumOf { it.cpLoss },
+                totalCost = kotlin.math.round(cost[w] ?: 0.0).toInt(),
                 occurrences = list.size,
                 gamesAffected = list.map { it.gameId }.distinct().size,
                 examples = list.sortedByDescending { it.cpLoss }.take(3).map { it.gameId to it.ply },
@@ -99,6 +123,22 @@ object CoachAggregator {
             trend = trend,
             trendDirection = trendOf(trend.map { it.accuracy }),
             levelAdvice = LevelAdvisor.advise(finished),
+            adaptive = adaptiveStats(finished, botAccuracy),
+        )
+    }
+
+    fun adaptiveStats(finished: List<GameEntity>, botAccuracy: Map<Long, Double>): AdaptiveStats? {
+        val adaptive = finished.filter { BotLevels.isAdaptive(it.botLevel) }
+        if (adaptive.isEmpty()) return null
+        var wdl = Wdl()
+        adaptive.forEach { g -> g.outcome?.let { wdl += it } }
+        val analysed = adaptive.filter { it.accuracy != null && botAccuracy[it.id] != null }
+        return AdaptiveStats(
+            games = adaptive.size,
+            results = wdl,
+            userAccuracy = analysed.map { it.accuracy!! }.takeIf { it.isNotEmpty() }?.average(),
+            botAccuracy = analysed.map { botAccuracy.getValue(it.id) }.takeIf { it.isNotEmpty() }?.average(),
+            scale = AdaptiveTuner.scaleFor(adaptive.mapNotNull { it.outcome?.score }),
         )
     }
 

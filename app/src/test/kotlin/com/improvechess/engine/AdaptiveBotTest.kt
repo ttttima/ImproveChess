@@ -73,3 +73,24 @@ class BotLevelNamesTest {
         assertFalse(BotLevels.isAdaptive(1))
     }
 }
+
+class AdaptiveTunerTest {
+    @Test fun fewGamesNoCorrection() = assertEquals(1.0, AdaptiveTuner.scaleFor(listOf(0.0, 0.0)), 1e-9)
+
+    @Test fun evenResultsNoCorrection() =
+        assertEquals(1.0, AdaptiveTuner.scaleFor(listOf(1.0, 0.0, 0.5, 1.0, 0.0)), 1e-9)
+
+    @Test fun losingMakesTheBotWeaker() {
+        assertEquals(1.5, AdaptiveTuner.scaleFor(List(10) { 0.0 }), 1e-9)
+        assertTrue(AdaptiveTuner.scaleFor(listOf(0.0, 0.0, 1.0, 0.0, 0.5)) > 1.0)
+    }
+
+    @Test fun winningMakesTheBotStronger() =
+        assertEquals(0.76, AdaptiveTuner.scaleFor(List(10) { 1.0 }), 1e-9)
+
+    @Test fun onlyTheLastTenGamesCount() =
+        assertEquals(1.0, AdaptiveTuner.scaleFor(List(20) { 0.0 } + List(5) { 1.0 } + List(5) { 0.0 }), 1e-9)
+
+    @Test fun scaleAppliesToSampledLosses() =
+        assertEquals(150, AdaptiveProfile(List(30) { 100 }, scale = 1.5).sampleTarget(Random(1)))
+}

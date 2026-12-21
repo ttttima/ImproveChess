@@ -1,11 +1,19 @@
 package com.improvechess.analysis
 
+import org.junit.Assert.assertFalse
 import com.improvechess.chess.Pos
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MoveClassifierTest {
+    @Test fun decidedPositions() {
+        assertTrue(MoveClassifier.isDecided(-700, -900))   // already lost
+        assertTrue(MoveClassifier.isDecided(800, 650))     // winning and still winning
+        assertFalse(MoveClassifier.isDecided(800, 100))    // threw the win away: counts
+        assertFalse(MoveClassifier.isDecided(200, -700))   // blundered into a lost position: counts
+    }
+
     @Test fun bestMoveOrNoLoss() {
         assertEquals(MoveClass.BEST, MoveClassifier.classify(30, 30, playedBest = true))
         assertEquals(MoveClass.BEST, MoveClassifier.classify(30, 25, playedBest = false))

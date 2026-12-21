@@ -16,10 +16,13 @@ when the game is over.
   insufficient material, resign, offer draw.
 - Choose White, Black or Random, and a bot level from 1 to 10.
 - **Adaptive bot** (switch on the New game screen): it reads the centipawn loss of your last
-  300 analysed moves and, for each of its own moves, draws one of those losses and plays the
-  Stockfish candidate (out of 8) that loses about that much. It slips and blunders about as
-  often as you do, and gets stronger as you improve. Until 20 of your moves are analysed it
-  uses a casual-player default.
+  300 analysed moves (leaving out moves made once the game was already decided) and, for each
+  of its own moves, draws one of those losses and plays the Stockfish candidate that loses about
+  that much (6 candidates for precise moves, 16 when copying a big mistake). It slips and
+  blunders about as often as you do, and gets stronger as you improve. If you score under 40%
+  over your last 10 adaptive games it makes its mistakes bigger (up to 1.5×); over 60%, smaller.
+  The Coach screen shows your score and both sides' accuracy in adaptive games. Until 20 of your
+  moves are analysed it uses a casual-player default.
 - Tap-to-move and drag-to-move, legal-move dots, last-move and check highlights, board flips
   when you play Black, captured pieces with material difference, SAN move list, piece
   animation, optional sounds and haptics.
@@ -41,6 +44,9 @@ when the game is over.
 - Every game is stored in Room: PGN, your colour, bot level, result, end reason, date, and
   think time per move (also written into the PGN as `[%emt]` comments).
 - History screen with replay move by move.
+- **Export and import** (Settings → Your games): all games as one PGN file with every header
+  needed to rebuild them; imported games are analysed again. Uninstalling the app deletes its
+  data, so keep an export as a backup.
 
 **Analysis and coaching**
 - After each game a WorkManager job analyses it offline with Stockfish at full strength
@@ -52,7 +58,8 @@ when the game is over.
   the opening, late or no castling, undeveloped pieces after move 12, early queen sortie, bad
   trade when behind, pawn-structure damage, failed to convert a winning position, passive king
   in the endgame, moved too fast on a critical move. Serious mistakes that no rule explains are
-  tagged as calculation slips.
+  tagged as calculation slips. "Left a piece undefended" also catches material lost a few
+  moves later along the engine's line (for example after a check), and undefended pawns.
 - Review screen: accuracy, evaluation graph, and key moments you can step through with what
   you played, what was better and the reason.
 - Coach screen across all games: top 3 weaknesses ranked by how much evaluation they cost,
@@ -77,8 +84,22 @@ The first build downloads the Stockfish neural network (`nn-1a298aa575a0.nnue`, 
 `tests.stockfishchess.org`, checks its SHA-256 and caches it in `.nnue-cache/` (git-ignored).
 
 CI (`.github/workflows/android.yml`) runs the unit tests and builds a debug APK on every push
-(downloadable as a workflow artifact). Pushing a tag like `v1.0.0` also builds a release APK and
-attaches it to a GitHub release.
+(downloadable as a workflow artifact). Pushing a tag like `v1.2.3` also builds a release APK
+(versionCode 10203, versionName 1.2.3), signed with the release key, and attaches it to a GitHub
+release.
+
+### Release signing
+
+Every release must be signed with the same key, otherwise Android refuses to install an update
+over the previous version. The key is never committed. CI reads it from four repository secrets:
+`RELEASE_KEYSTORE_BASE64` (the keystore file, base64), `RELEASE_KEYSTORE_PASSWORD`,
+`RELEASE_KEY_ALIAS` and `RELEASE_KEY_PASSWORD`. A tag build fails rather than publish an APK
+without them. Locally, put the same values in a git-ignored `keystore.properties`
+(`storeFile`, `storePassword`, `keyAlias`, `keyPassword`); without it, local release builds
+fall back to the debug key for testing.
+
+v1.0.0 was signed with a temporary CI debug key, so installing a later version needs one
+uninstall first. Export your games before, and import them after.
 
 ## Project layout
 
@@ -109,13 +130,21 @@ app/src/test/                unit tests (fixed FEN positions, no engine needed)
   for inaccuracy / mistake / blunder.
 - **Phases.** Endgame when little non-pawn material is left (≤ 13 pawns' worth in total, or
   ≤ 20 with queens off); otherwise moves 1-12 are the opening and the rest is middlegame.
-- **Weakness cost** is the sum of centipawn loss (evaluations clamped to ±10 pawns) of every
-  move carrying that tag; a move with two tags counts for both.
+- **Weakness cost** is the centipawn loss (evaluations clamped to ±10 pawns) of the moves
+  carrying that tag, and each move is counted once: if it has tactical tags (hung piece,
+  missed capture / fork / pin / skewer / mate, allowed mate, calculation) they share its cost;
+  otherwise its situational tags (castling, development, pawn structure, ...) share it.
+- **Decided games.** Moves made when you were already lost (−6 pawns or worse), or winning by 6+
+  and still winning after the move, are left out of accuracy, weakness cost and the adaptive
+  profile, because clamped evaluations would make them look perfect. Throwing away a win still
+  counts. When these rules change, existing games are re-analysed automatically.
 - **Level suggestions** look at your last 5 games at your current level (minimum 3):
   winning 80% suggests one level up, losing 80% one level down.
 - **One game at a time.** Starting a new game discards an unfinished one.
-- **Release signing.** Tagged CI builds are signed with the Android debug key so the APK
-  installs directly. For a store release, add a real signing config.
+- **Distribution: GitHub releases only.** The APK is ~120 MB, mostly the Stockfish network.
+  Google Play would need an app bundle with Play Asset Delivery for the network (plain APKs over
+  100 MB are rejected), and F-Droid does not accept a build that downloads a binary blob. Neither
+  is set up.
 - **Dependency injection** is a small hand-written container instead of Hilt, to keep the build
   simple.
 

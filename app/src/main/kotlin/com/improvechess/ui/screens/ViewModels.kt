@@ -1,5 +1,11 @@
 package com.improvechess.ui.screens
 
+import android.content.ContentResolver
+import android.net.Uri
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import com.improvechess.engine.AdaptiveProfile
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -126,8 +132,9 @@ class CoachViewModel(private val c: AppContainer) : ViewModel() {
     val state: StateFlow<CoachState> = combine(
         c.games.observeHistory(),
         c.games.observeAllUserMoves(),
-    ) { games, moves ->
-        val report = CoachAggregator.build(games, moves)
+        c.games.observeBotAccuracy(),
+    ) { games, moves, bot ->
+        val report = CoachAggregator.build(games, moves, bot.associate { it.gameId to it.accuracy })
         CoachState(report, c.summaries.summarize(report))
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), CoachState())
 }
@@ -140,4 +147,36 @@ class SettingsViewModel(private val c: AppContainer) : ViewModel() {
     fun setSound(v: Boolean) = viewModelScope.launch { c.settings.setSound(v) }
     fun setHaptics(v: Boolean) = viewModelScope.launch { c.settings.setHaptics(v) }
     fun setTheme(v: ThemeMode) = viewModelScope.launch { c.settings.setTheme(v) }
+
+    private val _message = MutableStateFlow<String?>(null)
+    /** Result of the last export or import, shown once. */
+    val message: StateFlow<String?> = _message.asStateFlow()
+    fun messageShown() { _message.value = null }
+
+    fun exportGames(resolver: ContentResolver, uri: Uri) = viewModelScope.launch {
+        _message.value = runCatching {
+            val text = c.games.exportPgn()
+            withContext(Dispatchers.IO) {
+                requireNotNull(resolver.openOutputStream(uri)) { "cannot open file" }.use { it.write(text.toByteArray()) }
+            }
+            val n = Regex("""(?m)^\[Event """).findAll(text).count()
+            if (n == 1) "Exported 1 game." else "Exported $n games."
+        }.getOrElse { "Export failed: ${it.message}" }
+    }
+
+    fun importGames(resolver: ContentResolver, uri: Uri) = viewModelScope.launch {
+        _message.value = runCatching {
+            val text = withContext(Dispatchers.IO) {
+                requireNotNull(resolver.openInputStream(uri)) { "cannot open file" }.use { it.readBytes().decodeToString() }
+            }
+            val r = c.games.importPgn(text)
+            r.games.forEach { c.enqueueAnalysis(it.id) }
+            buildString {
+                append("Imported ${r.games.size} game${if (r.games.size == 1) "" else "s"}")
+                if (r.duplicates > 0) append(", ${r.duplicates} already here")
+                if (r.skipped > 0) append(", ${r.skipped} not readable")
+                append(". Analysis runs in the background.")
+            }
+        }.getOrElse { "Import failed: ${it.message}" }
+    }
 }

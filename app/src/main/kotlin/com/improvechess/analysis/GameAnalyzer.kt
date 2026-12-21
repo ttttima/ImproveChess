@@ -18,7 +18,7 @@ data class AnalysisOutput(
 )
 
 /** Engine facts for one position, side-to-move POV. */
-private data class PositionEval(val cp: Int, val bestMove: String?, val secondBestGap: Int?)
+private data class PositionEval(val cp: Int, val bestMove: String?, val secondBestGap: Int?, val pv: List<String> = emptyList())
 
 class GameAnalyzer(
     private val evaluator: Evaluator,
@@ -41,7 +41,7 @@ class GameAnalyzer(
                 val r = evaluator.search(fens[k], limits, multiPv)
                 val best = r.lines.getOrNull(0)?.score?.toCp() ?: 0
                 val second = r.lines.getOrNull(1)?.score?.toCp()
-                PositionEval(best, r.bestMove ?: r.lines.firstOrNull()?.move, second?.let { best - it })
+                PositionEval(best, r.bestMove ?: r.lines.firstOrNull()?.move, second?.let { best - it }, r.lines.firstOrNull()?.pv.orEmpty())
             }
             onProgress(k + 1, n + 1)
         }
@@ -75,6 +75,7 @@ class GameAnalyzer(
                         evalAfter = after,
                         bestMove = best,
                         opponentBestReply = evals[i + 1].bestMove,
+                        opponentLine = evals[i + 1].pv,
                         classification = cls,
                         phase = phase,
                         thinkMs = times.getOrNull(i) ?: 0L,
@@ -108,7 +109,9 @@ class GameAnalyzer(
         }
 
         val userRows = rows.filter { it.isUser }
-        val accuracy = if (userRows.isEmpty()) null else userRows.map { it.accuracy }.average()
+        // Moves made once the game was decided would score ~100 % (see MoveClassifier.isDecided).
+        val counted = userRows.filterNot { it.decided }.ifEmpty { userRows }
+        val accuracy = if (counted.isEmpty()) null else counted.map { it.accuracy }.average()
         val series = evals.mapIndexed { k, e ->
             val whitePov = if ((k % 2 == 0) == startsWhite) e.cp else -e.cp
             whitePov.coerceIn(-WinProbability.CP_CLAMP, WinProbability.CP_CLAMP)

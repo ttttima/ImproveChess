@@ -129,4 +129,18 @@ enum class Weakness(
             "\"if I play this, what is their most forcing answer?\"",
         practice = "Solve puzzles without moving the pieces until you have seen the whole line. Start with 2-3 move combinations.",
     );
+
+    /**
+     * Tactical tags explain why a move lost material or the game. Situational tags (late
+     * castling, development, pawn structure, ...) describe the circumstances; when a move has a
+     * tactical tag its cost goes to the tactical tags only, so each move is counted once.
+     */
+    val tactical: Boolean get() = this in TACTICAL
+
+    companion object {
+        val TACTICAL = setOf(
+            HUNG_PIECE, MISSED_FREE_CAPTURE, MISSED_FORK, MISSED_PIN, MISSED_SKEWER,
+            MISSED_MATE, ALLOWED_MATE, CALCULATION,
+        )
+    }
 }

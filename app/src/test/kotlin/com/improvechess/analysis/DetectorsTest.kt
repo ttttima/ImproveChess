@@ -24,6 +24,7 @@ class DetectorsTest {
         median: Long = 0,
         gap: Int? = null,
         previous: List<String> = emptyList(),
+        line: List<String> = emptyList(),
     ): MoveContext {
         val pos = Pos.fromFen(fen)
         return MoveContext(
@@ -40,6 +41,7 @@ class DetectorsTest {
             medianThinkMs = median,
             secondBestGapCp = gap,
             previousUserMoves = previous,
+            opponentLine = line,
         )
     }
 
@@ -72,6 +74,26 @@ class DetectorsTest {
     @Test fun hungPieceDefendedButTakenByCheaperPiece() {
         val fen = "4k3/8/8/3p4/8/1P6/8/4KB2 w - - 0 1"
         assertTrue(Detectors.hungPiece.detect(ctx(fen, "f1c4", reply = "d5c4")))
+    }
+
+    @Test fun hungPieceLostAfterACheckInTheEngineLine() {
+        // Rb4?? is not attacked yet, but Qd4+ wins it after the king moves.
+        val fen = "3q2k1/8/8/8/8/8/8/1R4K1 w - - 0 1"
+        val c = ctx(fen, "b1b4", reply = "d8d4", line = listOf("d8d4", "g1h1", "d4b4"))
+        assertEquals(5, Detectors.lineMaterialLoss(c))
+        assertTrue(Detectors.hungPiece.detect(c))
+    }
+
+    @Test fun hungPawnWhenUndefended() {
+        val fen = "4k3/8/8/3p4/8/8/8/3QK3 b - - 0 1"
+        // Black makes a king move; the d5 pawn is undefended and the queen takes it.
+        assertTrue(Detectors.hungPiece.detect(ctx(fen, "e8e7", reply = "d1d5")))
+    }
+
+    @Test fun equalTradeInTheLineIsNotAHang() {
+        val fen = "4k3/8/8/3r4/8/8/8/3RK3 w - - 0 1"
+        val c = ctx(fen, "e1e2", reply = "d5d1", line = listOf("d5d1", "e2d1"))
+        assertEquals(0, Detectors.lineMaterialLoss(c))
     }
 
     @Test fun hungPieceNotWhenReplyIsQuiet() {

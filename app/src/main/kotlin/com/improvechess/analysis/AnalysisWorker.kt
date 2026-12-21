@@ -51,6 +51,9 @@ class AnalysisWorker(context: Context, params: WorkerParameters) : CoroutineWork
 
     companion object {
         private const val TAG = "AnalysisWorker"
+
+        /** Bump when detectors, classification or accuracy rules change: stored games are re-analysed. */
+        const val ANALYSIS_VERSION = 2
         private const val KEY_GAME_ID = "gameId"
 
         fun enqueue(context: Context, gameId: Long, replace: Boolean = false) {

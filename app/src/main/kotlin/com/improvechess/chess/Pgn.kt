@@ -61,6 +61,23 @@ object Pgn {
         return sb.toString()
     }
 
+    /** Splits a file of several games (a header block starts each game) and reads each one. */
+    fun readAll(text: String): List<PgnGame> {
+        val chunks = mutableListOf<StringBuilder>()
+        var current: StringBuilder? = null
+        var inMoves = false
+        for (line in text.lines()) {
+            val isHeader = line.trimStart().startsWith("[")
+            if (isHeader && (current == null || inMoves)) {
+                current = StringBuilder().also { chunks += it }
+                inMoves = false
+            }
+            if (!isHeader && line.isNotBlank()) inMoves = true
+            current?.append(line)?.append('\n')
+        }
+        return chunks.map { read(it.toString()) }
+    }
+
     fun read(text: String): PgnGame {
         val headers = LinkedHashMap<String, String>()
         val headerRegex = Regex("""^\s*\[(\w+)\s+"((?:[^"\\]|\\.)*)"\s*]\s*$""")

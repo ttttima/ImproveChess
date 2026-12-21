@@ -1,5 +1,13 @@
 package com.improvechess.ui.screens
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.remember
+import androidx.compose.material.icons.filled.Upload
+import androidx.compose.material.icons.filled.Download
 import com.improvechess.engine.AdaptiveProfile
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -249,7 +257,12 @@ private fun adaptiveDescription(p: AdaptiveProfile?): String = when {
     else -> "Copies your last ${p.losses.size} analysed moves: you lose about " +
         String.format(java.util.Locale.ROOT, "%.1f", p.averageLoss / 100.0) + " pawns per move, and " +
         "${kotlin.math.round(p.seriousShare * 100).toInt()}% of your moves are mistakes or blunders. " +
-        "The bot plays the same way, and gets stronger as you improve."
+        "The bot plays the same way, and gets stronger as you improve." +
+        when {
+            p.scale > 1.0 -> " You have been losing most adaptive games, so it currently plays a little weaker."
+            p.scale < 1.0 -> " You have been winning most adaptive games, so it currently plays a little stronger."
+            else -> ""
+        }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -332,7 +345,19 @@ fun SettingsScreen(
     vm: SettingsViewModel = viewModel(factory = AppViewModels.Factory),
 ) {
     val s by vm.settings.collectAsStateWithLifecycle()
-    Scaffold(topBar = {
+    val message by vm.message.collectAsStateWithLifecycle()
+    val resolver = LocalContext.current.contentResolver
+    val snackbar = remember { SnackbarHostState() }
+    val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/x-chess-pgn")) { uri ->
+        if (uri != null) vm.exportGames(resolver, uri)
+    }
+    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) vm.importGames(resolver, uri)
+    }
+    LaunchedEffect(message) {
+        message?.let { snackbar.showSnackbar(it); vm.messageShown() }
+    }
+    Scaffold(snackbarHost = { SnackbarHost(snackbar) }, topBar = {
         TopAppBar(
             title = { Text("Settings") },
             navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
@@ -362,6 +387,23 @@ fun SettingsScreen(
                     )
                 }
             }
+            HorizontalDivider(Modifier.padding(top = 8.dp))
+            Text("Your games", Modifier.padding(16.dp), style = MaterialTheme.typography.titleSmall)
+            ListItem(
+                modifier = Modifier.clickable {
+                    val day = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.ROOT).format(java.util.Date())
+                    exportLauncher.launch("improvechess-games-$day.pgn")
+                },
+                leadingContent = { Icon(Icons.Filled.Upload, null) },
+                headlineContent = { Text("Export games") },
+                supportingContent = { Text("Save all games as a PGN file. Keep it as a backup: uninstalling deletes your history.") },
+            )
+            ListItem(
+                modifier = Modifier.clickable { importLauncher.launch(arrayOf("*/*")) },
+                leadingContent = { Icon(Icons.Filled.Download, null) },
+                headlineContent = { Text("Import games") },
+                supportingContent = { Text("Restore games from an exported PGN file. They are analysed again.") },
+            )
             HorizontalDivider(Modifier.padding(top = 8.dp))
             ListItem(
                 modifier = Modifier.clickable(onClick = onAbout),

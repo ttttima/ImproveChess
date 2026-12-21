@@ -27,10 +27,13 @@ class BotPlayer(private val engine: StockfishEngine, private val random: Random 
     /** Adaptive bot: full-strength ranking, then a move as good (or as bad) as the user tends to play. */
     suspend fun chooseAdaptiveMove(fen: String, profile: AdaptiveProfile): String {
         engine.configure(mapOf("Skill Level" to "20"))
-        val result = engine.search(fen, BotLevels.ADAPTIVE_LIMITS, BotLevels.ADAPTIVE_MULTIPV)
+        val target = profile.sampleTarget(random)
+        val multiPv = if (target >= BotLevels.ADAPTIVE_WIDE_FROM_CP) BotLevels.ADAPTIVE_MULTIPV_WIDE
+        else BotLevels.ADAPTIVE_MULTIPV_PRECISE
+        val result = engine.search(fen, BotLevels.ADAPTIVE_LIMITS, multiPv)
         val engineMove = result.bestMove ?: result.lines.firstOrNull()?.move
             ?: throw EngineException("Engine returned no move")
-        return AdaptivePicker.pick(fen, result.lines, engineMove, profile.sampleTarget(random), random)
+        return AdaptivePicker.pick(fen, result.lines, engineMove, target, random)
     }
 
     /** Bot accepts a draw when it is clearly worse, or when a long game is dead equal. */

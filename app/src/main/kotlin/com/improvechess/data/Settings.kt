@@ -1,5 +1,6 @@
 package com.improvechess.data
 
+import kotlinx.coroutines.flow.first
 import android.content.Context
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
@@ -32,7 +33,12 @@ class SettingsRepository(private val context: Context) {
         val theme = stringPreferencesKey("theme")
         val lastColor = stringPreferencesKey("last_color")
         val lastLevel = intPreferencesKey("last_level")
+        val analysisVersion = intPreferencesKey("analysis_version")
     }
+
+    /** Version of the analysis rules the stored analyses were made with (0 = before versioning). */
+    suspend fun analysisVersion(): Int = context.dataStore.data.first()[Keys.analysisVersion] ?: 0
+    suspend fun setAnalysisVersion(v: Int) = context.dataStore.edit { it[Keys.analysisVersion] = v }
 
     val settings: Flow<AppSettings> = context.dataStore.data.map { p -> p.toSettings() }
 

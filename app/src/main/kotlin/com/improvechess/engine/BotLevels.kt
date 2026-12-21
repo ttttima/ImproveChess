@@ -49,7 +49,10 @@ object BotLevels {
 
     /** Search settings for the adaptive bot: strong enough to rank candidates, many lines to choose from. */
     val ADAPTIVE_LIMITS = SearchLimits(depth = 10, moveTimeMs = 400)
-    const val ADAPTIVE_MULTIPV = 8
+    /** Candidate lines: few for precise moves (deeper search), many when copying a big mistake. */
+    const val ADAPTIVE_MULTIPV_PRECISE = 6
+    const val ADAPTIVE_MULTIPV_WIDE = 16
+    const val ADAPTIVE_WIDE_FROM_CP = 150
 
     fun isAdaptive(level: Int) = level == ADAPTIVE
 

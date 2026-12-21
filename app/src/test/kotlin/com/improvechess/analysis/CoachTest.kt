@@ -106,9 +106,13 @@ class CoachAggregatorTest {
         assertEquals(3, r.gamesPlayed)
         assertEquals(2, r.gamesAnalyzed)
         assertEquals(
-            listOf(Weakness.HUNG_PIECE, Weakness.PASSIVE_KING_ENDGAME, Weakness.TOO_FAST),
+            listOf(Weakness.HUNG_PIECE, Weakness.PASSIVE_KING_ENDGAME, Weakness.EARLY_QUEEN),
             r.topWeaknesses.map { it.weakness },
         )
+        // TOO_FAST only appeared next to a tactical tag, which takes the cost: counted once.
+        val tooFast = r.allWeaknesses.first { it.weakness == Weakness.TOO_FAST }
+        assertEquals(0, tooFast.totalCost)
+        assertEquals(1, tooFast.occurrences)
         val hung = r.topWeaknesses.first()
         assertEquals(550, hung.totalCost)
         assertEquals(2, hung.gamesAffected)
@@ -117,6 +121,35 @@ class CoachAggregatorTest {
         assertEquals(1, r.resultsByColor.getValue(Color.WHITE).losses)
         assertEquals(1, r.resultsByColor.getValue(Color.BLACK).losses)
         assertEquals(1, r.resultsByLevel.getValue(4).draws)
+    }
+
+    @Test fun situationalTagsShareCostWhenNoTacticalTag() {
+        val g = game("0-1")
+        val moves = listOf(move(g.id, 30, 300, Phase.MIDDLEGAME, 40.0, Weakness.LATE_CASTLING, Weakness.UNDEVELOPED_PIECES))
+        val r = CoachAggregator.build(listOf(g), moves)
+        assertEquals(setOf(150), r.allWeaknesses.map { it.totalCost }.toSet())
+    }
+
+    @Test fun movesAfterTheGameIsDecidedAreIgnored() {
+        val g = game("0-1")
+        val lost = move(g.id, 50, 300, Phase.ENDGAME, 10.0, Weakness.HUNG_PIECE).copy(evalBefore = -800, evalAfter = -1100)
+        val live = move(g.id, 20, 100, Phase.MIDDLEGAME, 60.0, Weakness.PAWN_STRUCTURE)
+        val r = CoachAggregator.build(listOf(g), listOf(lost, live))
+        assertEquals(listOf(Weakness.PAWN_STRUCTURE), r.allWeaknesses.map { it.weakness })
+        assertNull(r.phaseAccuracy[Phase.ENDGAME])
+    }
+
+    @Test fun adaptiveStatsCompareBothSides() {
+        val a1 = game("0-1", level = com.improvechess.engine.BotLevels.ADAPTIVE, accuracy = 70.0)
+        val a2 = game("1-0", level = com.improvechess.engine.BotLevels.ADAPTIVE, accuracy = 80.0)
+        val fixed = game("1-0", level = 5)
+        val r = CoachAggregator.build(listOf(a1, a2, fixed), emptyList(), mapOf(a1.id to 90.0, a2.id to 70.0))
+        val s = r.adaptive!!
+        assertEquals(2, s.games)
+        assertEquals(0.5, s.userScore, 1e-9)
+        assertEquals(75.0, s.userAccuracy!!, 1e-9)
+        assertEquals(80.0, s.botAccuracy!!, 1e-9)
+        assertNull(CoachAggregator.build(listOf(fixed), emptyList()).adaptive)
     }
 
     @Test fun trendNeedsSixGames() {

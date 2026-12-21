@@ -9,7 +9,7 @@ import com.improvechess.chess.GameResult
 
 enum class AnalysisState { NONE, PENDING, RUNNING, DONE, FAILED }
 
-enum class Outcome { WIN, DRAW, LOSS }
+enum class Outcome(val score: Double) { WIN(1.0), DRAW(0.5), LOSS(0.0) }
 
 @Entity(tableName = "games", indices = [Index("finished"), Index("startedAt")])
 data class GameEntity(
@@ -82,4 +82,7 @@ data class MoveAnalysisEntity(
     val thinkMs: Long,
 ) {
     val tagList: List<String> get() = if (tags.isBlank()) emptyList() else tags.split(',')
+
+    /** See [com.improvechess.analysis.MoveClassifier.isDecided]. */
+    val decided: Boolean get() = com.improvechess.analysis.MoveClassifier.isDecided(evalBefore, evalAfter)
 }

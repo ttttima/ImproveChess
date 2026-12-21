@@ -7,6 +7,7 @@ import com.improvechess.chess.Pgn
 import com.improvechess.chess.PgnGame
 import com.improvechess.chess.Pos
 import com.improvechess.engine.AdaptiveProfile
+import com.improvechess.engine.AdaptiveTuner
 import com.improvechess.engine.BotLevels
 import kotlinx.coroutines.flow.Flow
 import java.text.SimpleDateFormat
@@ -29,7 +30,25 @@ class GameRepository(private val db: AppDatabase) {
     suspend fun setAnalysisState(id: Long, state: AnalysisState) = games.setAnalysisState(id, state)
     suspend fun delete(id: Long) = games.delete(id)
 
-    suspend fun adaptiveProfile() = AdaptiveProfile(analysis.recentUserLosses(AdaptiveProfile.RECENT_MOVES))
+    suspend fun markAllForReanalysis() = games.markAllForReanalysis()
+
+    suspend fun exportPgn(): String = GameArchive.export(games.finishedChronological())
+
+    /** Adds the games in a PGN backup; returns them (inserted, with ids) and the counts skipped. */
+    suspend fun importPgn(text: String): GameArchive.ImportResult {
+        val parsed = GameArchive.import(text, games.finishedChronological())
+        val inserted = parsed.games.map { it.copy(id = games.insert(it)) }
+        return parsed.copy(games = inserted)
+    }
+
+    fun observeBotAccuracy() = analysis.observeBotAccuracy()
+
+    suspend fun adaptiveProfile(): AdaptiveProfile {
+        val scores = games.finishedChronological()
+            .filter { BotLevels.isAdaptive(it.botLevel) }
+            .mapNotNull { it.outcome?.score }
+        return AdaptiveProfile(analysis.recentUserLosses(AdaptiveProfile.RECENT_MOVES), AdaptiveTuner.scaleFor(scores))
+    }
 
     /** Starts a game; any other unfinished game is discarded (one game at a time). */
     suspend fun createGame(userColor: Color, level: Int, startedAt: Long = System.currentTimeMillis()): Long {
@@ -99,6 +118,8 @@ class GameRepository(private val db: AppDatabase) {
                 "UserColor" to g.userColor,
             )
             if (reason != null) headers["Termination"] = reason.label
+            headers[GameArchive.STARTED] = g.startedAt.toString()
+            g.endedAt?.let { headers[GameArchive.ENDED] = it.toString() }
             if (g.startFen != Pos.START_FEN) headers["FEN"] = g.startFen
             return Pgn.write(PgnGame(headers, sans, result, g.times.map { it }))
         }

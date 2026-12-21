@@ -29,6 +29,8 @@ data class MoveContext(
     val secondBestGapCp: Int? = null,
     /** The user's earlier moves in this game, UCI, oldest first. */
     val previousUserMoves: List<String> = emptyList(),
+    /** Engine's principal line after the move played (opponent first), UCI. */
+    val opponentLine: List<String> = emptyList(),
 ) {
     val before: Pos by lazy { Pos.fromFen(fenBefore) }
     val after: Pos by lazy { before.play(uci) }
@@ -67,11 +69,26 @@ object Detectors {
         val rFrom = Pos.squareOf(reply.substring(0, 2))
         val rTo = Pos.squareOf(reply.substring(2, 4))
         val victim = pos[rTo]
-        if (pos.colorAt(rTo) != c.user || pos.colorAt(rFrom) != c.opponent) return@Detector false
-        val value = Pos.pieceValue(victim)
-        if (value < 3) return@Detector false
-        val defended = pos.attackers(rTo, c.user).isNotEmpty()
-        !defended || Pos.pieceValue(pos[rFrom]) < value
+        val directHang = pos.colorAt(rTo) == c.user && pos.colorAt(rFrom) == c.opponent && run {
+            val value = Pos.pieceValue(victim)
+            val defended = pos.attackers(rTo, c.user).isNotEmpty()
+            // An undefended pawn counts too; a defended piece only if taken by something cheaper.
+            value >= 1 && (!defended || Pos.pieceValue(pos[rFrom]) < value)
+        }
+        directHang || lineMaterialLoss(c) >= HUNG_LINE_LOSS
+    }
+
+    /** Net material the engine's line wins from the user within [HUNG_LINE_PLIES] plies (pawns). */
+    const val HUNG_LINE_PLIES = 3
+    const val HUNG_LINE_LOSS = 2
+
+    fun lineMaterialLoss(c: MoveContext): Int {
+        val line = c.opponentLine.take(HUNG_LINE_PLIES)
+        if (line.isEmpty()) return 0
+        var pos = c.after
+        val start = pos.materialBalance(c.user)
+        for (m in line) pos = runCatching { pos.play(m) }.getOrNull() ?: break
+        return start - pos.materialBalance(c.user)
     }
 
     val missedFreeCapture = Detector { c ->

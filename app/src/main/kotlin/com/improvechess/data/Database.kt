@@ -38,6 +38,9 @@ interface GameDao {
     @Query("SELECT * FROM games WHERE finished = 1 AND analysisState != 'DONE'")
     suspend fun needingAnalysis(): List<GameEntity>
 
+    @Query("UPDATE games SET analysisState = 'PENDING' WHERE finished = 1")
+    suspend fun markAllForReanalysis()
+
     @Query("UPDATE games SET analysisState = :state WHERE id = :id")
     suspend fun setAnalysisState(id: Long, state: AnalysisState)
 
@@ -65,9 +68,19 @@ interface AnalysisDao {
     /** Centipawn losses of the user's most recent analysed moves, newest first. */
     @Query(
         "SELECT m.cpLoss FROM move_analysis m JOIN games g ON g.id = m.gameId " +
-            "WHERE m.isUser = 1 ORDER BY g.startedAt DESC, m.ply DESC LIMIT :limit"
+            "WHERE m.isUser = 1 " +
+            // Leave out moves made once the game was decided (MoveClassifier.isDecided).
+            "AND NOT (m.evalBefore <= -600 OR (m.evalBefore >= 600 AND m.evalAfter >= 600)) " +
+            "ORDER BY g.startedAt DESC, m.ply DESC LIMIT :limit"
     )
     suspend fun recentUserLosses(limit: Int): List<Int>
+
+    /** The bot's accuracy per analysed game, over moves made before the game was decided. */
+    @Query(
+        "SELECT gameId, AVG(accuracy) AS accuracy FROM move_analysis WHERE isUser = 0 " +
+            "AND NOT (evalBefore <= -600 OR (evalBefore >= 600 AND evalAfter >= 600)) GROUP BY gameId"
+    )
+    fun observeBotAccuracy(): Flow<List<GameAccuracy>>
 
     @Transaction
     suspend fun replace(gameId: Long, rows: List<MoveAnalysisEntity>) {
@@ -75,6 +88,8 @@ interface AnalysisDao {
         insertAll(rows)
     }
 }
+
+data class GameAccuracy(val gameId: Long, val accuracy: Double)
 
 @Database(entities = [GameEntity::class, MoveAnalysisEntity::class], version = 1, exportSchema = true)
 abstract class AppDatabase : RoomDatabase() {

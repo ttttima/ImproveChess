@@ -106,6 +106,13 @@ fun CoachScreen(
                     WdlRow(if (c == Color.WHITE) "White" else "Black", report.resultsByColor[c] ?: Wdl())
                 }
             }
+            report.adaptive?.let { a ->
+                Section("Adaptive bot") {
+                    WdlRow("${a.games} game${if (a.games == 1) "" else "s"}", a.results)
+                    Spacer(Modifier.height(6.dp))
+                    Text(adaptiveSummary(a), style = MaterialTheme.typography.bodyMedium)
+                }
+            }
             Section("Results by bot level") {
                 report.resultsByLevel.forEach { (lvl, wdl) -> WdlRow(com.improvechess.engine.BotLevels.name(lvl).replaceFirstChar { it.uppercase() }, wdl) }
             }
@@ -238,4 +245,22 @@ private fun TrendChart(values: List<Double>) {
             drawPath(ma, avg, style = Stroke(width = 2f))
         }
     }
+}
+
+
+private fun adaptiveSummary(a: com.improvechess.analysis.AdaptiveStats): String = buildString {
+    val pct = kotlin.math.round(a.userScore * 100).toInt()
+    append("You scored $pct%. ")
+    if (a.userAccuracy != null && a.botAccuracy != null) {
+        val you = kotlin.math.round(a.userAccuracy).toInt()
+        val bot = kotlin.math.round(a.botAccuracy).toInt()
+        append("Accuracy: you $you%, bot $bot%. ")
+    }
+    append(
+        when {
+            a.scale > 1.0 -> "You have been losing more than half, so the bot now makes its mistakes about ${kotlin.math.round((a.scale - 1) * 100).toInt()}% bigger."
+            a.scale < 1.0 -> "You have been winning most games, so the bot now plays about ${kotlin.math.round((1 - a.scale) * 100).toInt()}% more precisely than your profile."
+            else -> "Results are even, so the bot copies your move quality as it is."
+        }
+    )
 }

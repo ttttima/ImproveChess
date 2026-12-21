@@ -43,6 +43,11 @@ class ImproveChessApp : Application() {
         // Re-queue analysis that was interrupted (process death, reboot, crash).
         container.appScope.launch {
             runCatching {
+                // Analysis rules changed since these games were analysed: analyse them again.
+                if (container.settings.analysisVersion() < AnalysisWorker.ANALYSIS_VERSION) {
+                    container.games.markAllForReanalysis()
+                    container.settings.setAnalysisVersion(AnalysisWorker.ANALYSIS_VERSION)
+                }
                 container.games.needingAnalysis()
                     .filter { it.analysisState != AnalysisState.FAILED }
                     .forEach { container.enqueueAnalysis(it.id) }
