@@ -21,6 +21,8 @@ class AnalysisWorker(context: Context, params: WorkerParameters) : CoroutineWork
         val repo = (applicationContext as ImproveChessApp).container.games
         val game = repo.get(gameId) ?: return Result.success()
         if (!game.finished) return Result.success()
+        // On a fresh install the engine's network may still be downloading.
+        if (!(applicationContext as ImproveChessApp).container.network.awaitReady()) return Result.retry()
         repo.setAnalysisState(gameId, AnalysisState.RUNNING)
         val cores = Runtime.getRuntime().availableProcessors()
         val engine = StockfishEngine(applicationContext, threads = (cores / 2).coerceIn(1, 4), hashMb = 64)

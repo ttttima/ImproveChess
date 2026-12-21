@@ -1,5 +1,9 @@
 package com.improvechess.ui.screens
 
+import com.improvechess.engine.NetworkState
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.animateContentSize
 import com.improvechess.text.AppLanguage
 import com.improvechess.text.text
 import com.improvechess.text.Msg
@@ -95,6 +99,43 @@ import com.improvechess.ui.theme.QualityColors
 import java.text.DateFormat
 import java.util.Date
 
+/** Shown until Stockfish's network has been downloaded (once, on a fresh install). */
+@Composable
+private fun EngineDownloadCard(state: NetworkState, onRetry: () -> Unit) {
+    AnimatedVisibility(state !is NetworkState.Ready, enter = fadeIn(), exit = fadeOut() + shrinkVertically()) {
+        Card(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
+            Column(Modifier.padding(16.dp).animateContentSize()) {
+                Text(stringResource(R.string.net_title), style = MaterialTheme.typography.titleMedium)
+                Spacer(Modifier.height(4.dp))
+                when (state) {
+                    is NetworkState.Failed -> {
+                        Text(state.message.text(), style = MaterialTheme.typography.bodyMedium)
+                        Spacer(Modifier.height(8.dp))
+                        Button(onClick = onRetry) { Text(stringResource(R.string.net_retry)) }
+                    }
+                    else -> {
+                        Text(stringResource(R.string.net_body), style = MaterialTheme.typography.bodyMedium)
+                        Spacer(Modifier.height(12.dp))
+                        val p = (state as? NetworkState.Downloading)?.progress
+                        if (p == null) {
+                            LinearProgressIndicator(Modifier.fillMaxWidth())
+                        } else {
+                            val shown by animateFloatAsState(p, label = "net")
+                            LinearProgressIndicator({ shown }, Modifier.fillMaxWidth())
+                            Spacer(Modifier.height(4.dp))
+                            Text(
+                                stringResource(R.string.net_progress, (p * 100).toInt()),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 @Composable
 fun HomeScreen(
     onContinue: (Long) -> Unit,
@@ -107,6 +148,8 @@ fun HomeScreen(
     val home by vm.unfinished.collectAsStateWithLifecycle()
     val advice by vm.levelAdvice.collectAsStateWithLifecycle()
     val update by vm.update.collectAsStateWithLifecycle()
+    val network by vm.network.collectAsStateWithLifecycle()
+    val engineReady = network is NetworkState.Ready
     Scaffold { padding ->
         Column(
             Modifier.fillMaxSize().padding(padding).padding(24.dp).verticalScroll(rememberScrollState()),
@@ -122,22 +165,23 @@ fun HomeScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(36.dp))
+            EngineDownloadCard(network, vm::retryNetwork)
             // Wait for the database before drawing the play buttons, so they never jump.
             val loaded = home as? HomeGame.Loaded
             AnimatedVisibility(loaded != null, enter = fadeIn(tween(200))) {
                 Column {
                     val unfinished = loaded?.game
                     unfinished?.let { g ->
-                        Button(onClick = { onContinue(g.id) }, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+                        Button(onClick = { onContinue(g.id) }, enabled = engineReady, modifier = Modifier.fillMaxWidth().height(56.dp)) {
                             Text(stringResource(R.string.home_continue, g.moves.size / 2 + 1))
                         }
                         Spacer(Modifier.height(12.dp))
                     }
                     val newGameButton: @Composable () -> Unit = { Text(stringResource(R.string.new_game)) }
                     if (unfinished == null) {
-                        Button(onClick = onNewGame, modifier = Modifier.fillMaxWidth().height(56.dp)) { newGameButton() }
+                        Button(onClick = onNewGame, enabled = engineReady, modifier = Modifier.fillMaxWidth().height(56.dp)) { newGameButton() }
                     } else {
-                        OutlinedButton(onClick = onNewGame, modifier = Modifier.fillMaxWidth().height(56.dp)) { newGameButton() }
+                        OutlinedButton(onClick = onNewGame, enabled = engineReady, modifier = Modifier.fillMaxWidth().height(56.dp)) { newGameButton() }
                     }
                 }
             }

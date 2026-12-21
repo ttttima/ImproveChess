@@ -383,4 +383,9 @@
     <string name="w_calculation_skill">Расчёт и визуализация</string>
     <string name="w_calculation_study">Часть ошибок возникает, когда не видишь лучший ответ соперника. Приучайте себя смотреть на ход глубже: «если я сыграю так, какой у него самый форсированный ответ?»</string>
     <string name="w_calculation_practice">Решайте задачи, не передвигая фигуры, пока не увидите весь вариант. Начните с комбинаций в 2–3 хода.</string>
+    <string name="net_title">Подготовка шахматного движка</string>
+    <string name="net_body">Однократная загрузка, около 99 МБ. После этого приложение работает без интернета.</string>
+    <string name="net_progress">Загружено %1$d%%</string>
+    <string name="net_retry">Повторить</string>
+    <string name="net_failed">Не удалось загрузить шахматный движок. Проверьте подключение к интернету и попробуйте снова.</string>
 </resources>

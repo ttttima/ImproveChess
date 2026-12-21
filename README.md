@@ -56,7 +56,7 @@ when the game is over.
   hands it to Android's installer, which asks you to confirm and restarts the app on the new
   version. The first time, Android asks you to allow ImproveChess to install apps. Android only
   accepts an update signed with the same key as the installed app, so a tampered APK cannot
-  install. The check can be turned off in Settings; it is the app's only network use.
+  install. The check can be turned off in Settings.
 - **Export and import** (Settings → Your games): all games as one PGN file with every header
   needed to rebuild them; imported games are analysed again. Uninstalling the app deletes its
   data, so keep an export as a backup.
@@ -81,7 +81,7 @@ when the game is over.
   It suggests raising the bot level when you keep winning and lowering it when you keep losing.
 - Text generation sits behind `CoachSummaryProvider`; v1 ships an offline rule-based
   implementation, so an LLM-written summary can be added later without touching the analysis.
-  No network or API keys are needed for analysis (the only network use is the optional update check).
+  No API keys are needed, and analysis runs offline.
 
 ## Build
 
@@ -93,8 +93,9 @@ Requirements: JDK 17+ (21 recommended), Android SDK with platform **37.2**, NDK
 ./gradlew assembleDebug       # app/build/outputs/apk/debug/app-debug.apk
 ```
 
-The first build downloads the Stockfish neural network (`nn-1a298aa575a0.nnue`, ~98 MB) from
-`tests.stockfishchess.org`, checks its SHA-256 and caches it in `.nnue-cache/` (git-ignored).
+The APK does not contain the Stockfish neural network (`nn-1a298aa575a0.nnue`, ~98 MB); the app
+downloads it once on first launch (see Engine packaging). `./gradlew :app:fetchNnue` caches a
+copy in `.nnue-cache/` (git-ignored) for `scripts/host-network.sh`, which `scripts/release.sh` runs.
 
 CI (`.github/workflows/android.yml`) runs the unit tests and builds a debug APK on every push
 (downloadable as a workflow artifact).
@@ -139,9 +140,15 @@ app/src/test/                unit tests (fixed FEN positions, no engine needed)
 
 - **Engine packaging.** Stockfish is compiled by CMake as an executable named
   `libstockfish.so`, so Android extracts it to the native library directory, the only place an
-  app may execute files from. The NNUE network is not embedded in the binary (that would ship
-  it twice, once per ABI); it ships once as an asset and is copied to internal storage on first
-  use. The APK is therefore ~120 MB. Other ABIs (32-bit ARM) are not built.
+  app may execute files from. Other ABIs (32-bit ARM) are not built.
+- **Engine network downloaded once, not shipped.** The NNUE network is 98.5 of the old 101 MB
+  APK and almost never changes, so every update re-downloaded it. Now the APK is ~3 MB: on first
+  launch the app downloads the network from this repository's `net-<hash>` pre-release (falling
+  back to `tests.stockfishchess.org`), checks size and SHA-256, and keeps it in internal storage,
+  where it survives updates. Home shows the progress and keeps Play disabled until it is there;
+  analysis waits for it. After that the app is fully offline. Installs that had 1.2.0 or older
+  already have the file and download nothing. A new network gets a new name, so the next
+  release script run hosts it and the app fetches it once.
 - **Draw rules.** Threefold repetition and the 50-move rule end the game automatically
   (no claim button), like most casual apps.
 - **Time per move** is the time the game screen was visible while it was your turn; time
@@ -162,10 +169,8 @@ app/src/test/                unit tests (fixed FEN positions, no engine needed)
 - **Level suggestions** look at your last 5 games at your current level (minimum 3):
   winning 80% suggests one level up, losing 80% one level down.
 - **One game at a time.** Starting a new game discards an unfinished one.
-- **Distribution: GitHub releases only.** The APK is ~120 MB, mostly the Stockfish network.
-  Google Play would need an app bundle with Play Asset Delivery for the network (plain APKs over
-  100 MB are rejected), and F-Droid does not accept a build that downloads a binary blob. Neither
-  is set up.
+- **Distribution: GitHub releases only.** F-Droid does not accept an app that downloads a
+  binary blob; Google Play is not set up.
 - **Dependency injection** is a small hand-written container instead of Hilt, to keep the build
   simple.
 

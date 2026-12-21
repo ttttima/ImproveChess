@@ -368,4 +368,9 @@
     <string name="w_calculation_skill">Calculation and visualisation</string>
     <string name="w_calculation_study">Some mistakes come from not seeing your opponent\'s best reply. Train yourself to look one move deeper: \"if I play this, what is their most forcing answer?\"</string>
     <string name="w_calculation_practice">Solve puzzles without moving the pieces until you have seen the whole line. Start with 2-3 move combinations.</string>
+    <string name="net_title">Getting the chess engine ready</string>
+    <string name="net_body">A one-time download of about 99 MB. After that the app works offline.</string>
+    <string name="net_progress">%1$d%% downloaded</string>
+    <string name="net_retry">Try again</string>
+    <string name="net_failed">Couldn’t download the chess engine. Check your internet connection and try again.</string>
 </resources>

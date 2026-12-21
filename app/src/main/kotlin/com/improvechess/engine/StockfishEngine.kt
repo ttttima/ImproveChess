@@ -17,29 +17,16 @@ import java.io.File
 import java.util.concurrent.Executors
 import kotlinx.coroutines.currentCoroutineContext
 
-/** Locates the bundled Stockfish binary and installs the NNUE network from assets. */
+/** Locates the bundled Stockfish binary and the downloaded NNUE network. */
 object EngineFiles {
-    private val lock = Any()
-
     fun executable(context: Context): File =
         File(context.applicationInfo.nativeLibraryDir, "libstockfish.so")
 
-    /** Copies the network asset to internal storage once; returns its path. */
-    fun network(context: Context): File = synchronized(lock) {
-        val name = BuildConfig.NNUE_NAME
-        val dir = File(context.filesDir, "nnue").apply { mkdirs() }
-        val target = File(dir, name)
-        val expected = runCatching { context.assets.openFd(name).use { it.length } }.getOrDefault(-1L)
-        if (!target.isFile || (expected > 0 && target.length() != expected)) {
-            val tmp = File(dir, "$name.tmp")
-            context.assets.open(name).use { input -> tmp.outputStream().use { input.copyTo(it, 1 shl 16) } }
-            if (!tmp.renameTo(target)) {
-                tmp.copyTo(target, overwrite = true)
-                tmp.delete()
-            }
-            dir.listFiles()?.filter { it.name != name }?.forEach { it.delete() }
-        }
-        target
+    /** The network [EngineNetwork] downloaded; throws if it is not there yet. */
+    fun network(context: Context): File {
+        val f = File(File(context.filesDir, "nnue"), BuildConfig.NNUE_NAME)
+        if (!f.isFile || f.length() != BuildConfig.NNUE_SIZE) throw EngineException("Engine network not downloaded yet")
+        return f
     }
 }
 

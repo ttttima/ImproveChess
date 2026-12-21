@@ -56,6 +56,9 @@ object AppViewModels {
 
 class HomeViewModel(private val c: AppContainer) : ViewModel() {
     val update = c.updater.state
+    val network = c.network.state
+
+    fun retryNetwork() = c.network.ensure()
 
     init {
         c.autoCheckForUpdate()

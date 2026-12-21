@@ -29,6 +29,10 @@ val appVersionName = providers.environmentVariable("VERSION_NAME").orNull ?: "1.
 
 /** Stockfish network that matches the vendored source (see src/main/cpp/stockfish/src/evaluate.h). */
 val nnueName = "nn-1a298aa575a0.nnue"
+val nnueSha256 = "1a298aa575a085434d29027978dc36867fe9c5bcea9376654b7a8eba1e52dfc2"
+val nnueSize = 98511183L
+/** The GitHub pre-release that hosts the network; the app downloads it from there once. */
+val nnueTag = "net-${nnueName.removePrefix("nn-").removeSuffix(".nnue")}"
 
 abstract class FetchNnueTask : DefaultTask() {
     @get:Input abstract val netName: Property<String>
@@ -67,6 +71,7 @@ abstract class FetchNnueTask : DefaultTask() {
 val fetchNnue = tasks.register<FetchNnueTask>("fetchNnue") {
     netName.set(nnueName)
     cacheDir.set(rootProject.layout.projectDirectory.dir(".nnue-cache"))
+    outputDir.set(layout.buildDirectory.dir("nnue"))
 }
 
 android {
@@ -83,6 +88,9 @@ android {
         versionCode = appVersionCode
         versionName = appVersionName
         buildConfigField("String", "NNUE_NAME", "\"$nnueName\"")
+        buildConfigField("String", "NNUE_SHA256", "\"$nnueSha256\"")
+        buildConfigField("long", "NNUE_SIZE", "${nnueSize}L")
+        buildConfigField("String", "NNUE_TAG", "\"$nnueTag\"")
         // GitHub repository whose releases the in-app updater checks.
         buildConfigField("String", "UPDATE_REPO", "\"ttttima/ImproveChess\"")
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
@@ -149,10 +157,11 @@ android {
     }
 }
 
-androidComponents {
-    onVariants { variant ->
-        variant.sources.assets?.addGeneratedSourceDirectory(fetchNnue, FetchNnueTask::outputDir)
-    }
+// The network is not packed into the APK (it would make every update ~100 MB); the app
+// downloads it once. `fetchNnue` still caches it locally so scripts/release.sh can host it.
+tasks.register("printNnue") {
+    val line = "$nnueName $nnueTag $nnueSize"
+    doLast { println(line) }
 }
 
 kotlin {

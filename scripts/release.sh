@@ -27,6 +27,7 @@ git fetch -q origin main --tags
 [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] || die "HEAD is not origin/main: push first"
 ! git rev-parse -q --verify "refs/tags/$tag" >/dev/null || die "tag $tag already exists"
 
+bash scripts/host-network.sh
 echo "Building $tag (versionCode $code)..."
 VERSION_CODE=$code VERSION_NAME=$name ./gradlew --console=plain -q testDebugUnitTest assembleRelease
 
@@ -38,6 +39,8 @@ apksigner=$(ls "$sdk"/build-tools/*/apksigner* 2>/dev/null | grep -E 'apksigner(
 certs=$("$apksigner" verify --print-certs "$apk")
 echo "$certs" | grep -q "CN=Android Debug" && die "APK is debug-signed: check keystore.properties"
 echo "$certs" | grep -m1 "certificate DN"
+size=$(stat -c %s "$apk")
+(( size < 30000000 )) || die "APK is $size bytes: the engine network must not be inside it"
 
 # GitHub token from Git's credential manager; it is never printed.
 token=$(printf 'protocol=https\nhost=github.com\nusername=%s\n\n' "${REPO%%/*}" | git credential fill | sed -n 's/^password=//p')

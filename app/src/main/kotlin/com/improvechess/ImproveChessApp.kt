@@ -17,6 +17,7 @@ import com.improvechess.ui.Feedback
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import com.improvechess.engine.EngineNetwork
 import kotlinx.coroutines.launch
 
 /** Hand-written dependency container; one per process. */
@@ -31,6 +32,8 @@ class AppContainer(context: Context) {
     val bot: BotPlayer by lazy { BotPlayer(botEngine) }
     val summaries: CoachSummaryProvider = RuleBasedSummaryProvider()
     val feedback: Feedback by lazy { Feedback(app) }
+    /** Stockfish's network, downloaded once instead of shipped in the APK. */
+    val network = EngineNetwork(app, appScope)
 
     fun enqueueAnalysis(gameId: Long) = AnalysisWorker.enqueue(app, gameId)
 
@@ -55,6 +58,7 @@ class ImproveChessApp : Application() {
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this)
+        container.network.ensure()
         // Re-queue analysis that was interrupted (process death, reboot, crash).
         container.appScope.launch {
             runCatching {

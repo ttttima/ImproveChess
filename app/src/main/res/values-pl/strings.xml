@@ -383,4 +383,9 @@
     <string name="w_calculation_skill">Liczenie wariantów i wizualizacja</string>
     <string name="w_calculation_study">Część błędów wynika z niedostrzeżenia najlepszej odpowiedzi przeciwnika. Ćwicz patrzenie o ruch głębiej: „jeśli tak zagram, jaka jest jego najbardziej forsująca odpowiedź?”</string>
     <string name="w_calculation_practice">Rozwiązuj zadania bez ruszania bierek, dopóki nie zobaczysz całego wariantu. Zacznij od kombinacji na 2–3 ruchy.</string>
+    <string name="net_title">Przygotowanie silnika szachowego</string>
+    <string name="net_body">Jednorazowe pobieranie, ok. 99 MB. Potem aplikacja działa offline.</string>
+    <string name="net_progress">Pobrano %1$d%%</string>
+    <string name="net_retry">Spróbuj ponownie</string>
+    <string name="net_failed">Nie udało się pobrać silnika szachowego. Sprawdź połączenie z internetem i spróbuj ponownie.</string>
 </resources>
