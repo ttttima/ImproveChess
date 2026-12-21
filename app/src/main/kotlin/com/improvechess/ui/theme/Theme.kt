@@ -28,9 +28,11 @@ object BoardColors {
     val Check = Color(0xFFE53935)
     val Hint = Color(0xCC2E7D32)
     val Played = Color(0xCCC62828)
-    /** Last-moves trail during a game: your moves blue, the bot's orange. */
+    /** A recent move shown during a game: yours blue, the bot's orange. */
     val TrailUser = Color(0xFF1E6FD9)
     val TrailBot = Color(0xFFE8710A)
+    /** Behind a captured piece's badge; light enough for black pieces, dark enough for white. */
+    val Captured = Color(0xFFEF9A9A)
 }
 
 object QualityColors {

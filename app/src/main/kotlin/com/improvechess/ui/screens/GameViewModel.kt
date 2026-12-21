@@ -41,7 +41,7 @@ data class GameUiState(
     val fen: String = Pos.START_FEN,
     val sanMoves: List<String> = emptyList(),
     val lastMove: String? = null,
-    /** The last few moves, for the optional arrow trail. */
+    /** The last few moves, newest first, for looking back one at a time. */
     val trail: List<TrailMove> = emptyList(),
     val selected: Int? = null,
     val legalTargets: Set<Int> = emptySet(),
@@ -127,7 +127,7 @@ class GameViewModel(
                 fen = s.fen,
                 sanMoves = s.sanMoves.toList(),
                 lastMove = s.lastMoveUci,
-                trail = MoveTrail.of(s.movesUci, userMovedFirst = moverOf(0) == userColor),
+                trail = MoveTrail.of(s.movesUci, s.fens, userMovedFirst = moverOf(0) == userColor),
                 checkSquare = check,
                 userTurn = userTurn && !it.botThinking,
                 material = Material.of(s.fen),

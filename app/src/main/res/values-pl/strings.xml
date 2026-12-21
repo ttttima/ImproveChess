@@ -111,7 +111,7 @@
     <string name="settings_takebacks">Cofanie ruchów</string>
     <string name="settings_takebacks_sub">Cofnij swój ostatni ruch w trakcie partii</string>
     <string name="settings_arrows">Pokazuj ostatnie ruchy</string>
-    <string name="settings_arrows_sub">Strzałki dla 5 ostatnich ruchów w partii, Twoich i bota</string>
+    <string name="settings_arrows_sub">Strzałkami pod szachownicą obejrzysz 5 ostatnich ruchów, po jednym naraz</string>
     <string name="settings_sounds">Dźwięki</string>
     <string name="settings_sounds_sub">Dźwięki ruchów i bicia</string>
     <string name="settings_haptics">Wibracje</string>
@@ -388,4 +388,9 @@
     <string name="net_progress">Pobrano %1$d%%</string>
     <string name="net_retry">Spróbuj ponownie</string>
     <string name="net_failed">Nie udało się pobrać silnika szachowego. Sprawdź połączenie z internetem i spróbuj ponownie.</string>
+    <string name="trail_title">Ostatnie ruchy</string>
+    <string name="trail_older">Starszy ruch</string>
+    <string name="trail_newer">Nowszy ruch</string>
+    <string name="trail_hide">Ukryj ruch</string>
+    <string name="trail_captured">zbito: %1$s</string>
 </resources>

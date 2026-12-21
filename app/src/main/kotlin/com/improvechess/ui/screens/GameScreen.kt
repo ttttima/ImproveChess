@@ -1,5 +1,11 @@
 package com.improvechess.ui.screens
 
+import com.improvechess.chess.Pos
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideInHorizontally
 import com.improvechess.ui.pressScale
 import com.improvechess.ui.popIn
 import com.improvechess.ui.Motion
@@ -81,7 +87,7 @@ import com.improvechess.chess.Color
 import com.improvechess.chess.GameResult
 import com.improvechess.engine.BotLevels
 import com.improvechess.ui.board.ChessBoard
-import com.improvechess.ui.board.MoveTrail
+import com.improvechess.ui.board.TrailMove
 import com.improvechess.ui.theme.BoardColors
 import com.improvechess.ui.board.pieceDrawable
 
@@ -140,6 +146,10 @@ fun GameScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             val botColor = st.userColor.opposite
+            // Which recent move is being looked at (0 = the last one); any new move puts it away.
+            var back by remember(st.sanMoves.size) { mutableStateOf<Int?>(null) }
+            val lookBack = settings?.moveArrows == true
+            val viewed = if (lookBack) back?.let { st.trail.getOrNull(it) } else null
             PlayerStrip(
                 name = stringResource(R.string.bot),
                 captured = if (botColor == Color.WHITE) st.material.capturedByWhite else st.material.capturedByBlack,
@@ -150,14 +160,12 @@ fun GameScreen(
                 fen = st.fen,
                 flipped = st.userColor == Color.BLACK,
                 modifier = Modifier.fillMaxWidth(),
-                lastMove = st.lastMove,
-                arrows = if (settings?.moveArrows == true) {
-                    st.trail.map { m ->
-                        m.uci to (if (m.byUser) BoardColors.TrailUser else BoardColors.TrailBot)
-                            .copy(alpha = MoveTrail.alpha(m.age))
-                    }
-                } else emptyList(),
-                arrowWidth = 0.55f,
+                lastMove = viewed?.uci ?: st.lastMove,
+                arrows = listOfNotNull(
+                    viewed?.let { it.uci to (if (it.byUser) BoardColors.TrailUser else BoardColors.TrailBot).copy(alpha = 0.85f) },
+                ),
+                captured = viewed?.let { m -> m.captured?.let { Pos.squareOf(m.uci.substring(2, 4)) to it } },
+                arrowWidth = 0.75f,
                 animate = !st.loading,
                 selected = st.selected,
                 legalTargets = st.legalTargets,
@@ -175,6 +183,14 @@ fun GameScreen(
                 thinking = false,
             )
             MoveList(st.sanMoves, Modifier.fillMaxWidth().padding(horizontal = 12.dp))
+            if (lookBack) {
+                LookBackBar(
+                    viewed = viewed,
+                    count = st.trail.size,
+                    onOlder = { back = ((back ?: -1) + 1).coerceAtMost(st.trail.size - 1) },
+                    onNewer = { back = back?.let { if (it > 0) it - 1 else null } },
+                )
+            }
             Spacer(Modifier.weight(1f))
             AnimatedContent(
                 st.status.isOver,
@@ -280,6 +296,70 @@ private fun PlayerStrip(name: String, captured: List<Char>, advantage: Int, thin
                 )
                 Text(stringResource(R.string.game_thinking), Modifier.graphicsLayer { alpha = breath.value }, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
+        }
+    }
+}
+
+/**
+ * Looks back at the last moves one at a time: the left arrow shows the last move on the board,
+ * then the one before it; the right arrow comes forward again and finally clears the board.
+ */
+@Composable
+private fun LookBackBar(viewed: TrailMove?, count: Int, onOlder: () -> Unit, onNewer: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val canGoBack = count > 0 && (viewed == null || viewed.age < count - 1)
+        FilledTonalIconButton(onClick = onOlder, enabled = canGoBack, modifier = Modifier.pressScale(canGoBack, pressed = 0.85f)) {
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.trail_older))
+        }
+        AnimatedContent(
+            viewed,
+            transitionSpec = {
+                val older = (targetState?.age ?: -1) > (initialState?.age ?: -1)
+                val dir = if (older) -1 else 1
+                (slideInHorizontally(tween(220, easing = Motion.Arrive)) { dir * it / 5 } + fadeIn(tween(180)))
+                    .togetherWith(slideOutHorizontally(tween(180)) { -dir * it / 5 } + fadeOut(tween(110)))
+            },
+            modifier = Modifier.width(230.dp),
+            contentAlignment = Alignment.Center,
+            label = "lookBack",
+        ) { m ->
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (m == null) {
+                    Text(
+                        stringResource(R.string.trail_title),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                } else {
+                    Text(
+                        stringResource(if (m.byUser) R.string.you else R.string.bot),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = if (m.byUser) BoardColors.TrailUser else BoardColors.TrailBot,
+                    )
+                    Text("${m.uci.substring(0, 2)} → ${m.uci.substring(2, 4)}", style = MaterialTheme.typography.titleSmall)
+                    m.captured?.let {
+                        Text("×", style = MaterialTheme.typography.titleSmall)
+                        Image(painterResource(pieceDrawable(it)), stringResource(R.string.trail_captured, pieceName(it)), Modifier.size(22.dp))
+                    }
+                    Text(
+                        "${m.age + 1}/$count",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+        FilledTonalIconButton(onClick = onNewer, enabled = viewed != null, modifier = Modifier.pressScale(viewed != null, pressed = 0.85f)) {
+            if (viewed?.age == 0) Icon(Icons.Filled.Close, stringResource(R.string.trail_hide))
+            else Icon(Icons.AutoMirrored.Filled.ArrowForward, stringResource(R.string.trail_newer))
         }
     }
 }

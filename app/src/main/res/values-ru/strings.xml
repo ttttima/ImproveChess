@@ -111,7 +111,7 @@
     <string name="settings_takebacks">Разрешить отмену хода</string>
     <string name="settings_takebacks_sub">Отменить свой последний ход во время партии</string>
     <string name="settings_arrows">Показывать последние ходы</string>
-    <string name="settings_arrows_sub">Стрелки для 5 последних ходов в партии, ваших и бота</string>
+    <string name="settings_arrows_sub">Стрелками под доской можно просмотреть 5 последних ходов, по одному</string>
     <string name="settings_sounds">Звуки</string>
     <string name="settings_sounds_sub">Звуки ходов и взятий</string>
     <string name="settings_haptics">Вибрация</string>
@@ -388,4 +388,9 @@
     <string name="net_progress">Загружено %1$d%%</string>
     <string name="net_retry">Повторить</string>
     <string name="net_failed">Не удалось загрузить шахматный движок. Проверьте подключение к интернету и попробуйте снова.</string>
+    <string name="trail_title">Последние ходы</string>
+    <string name="trail_older">Предыдущий ход</string>
+    <string name="trail_newer">Следующий ход</string>
+    <string name="trail_hide">Скрыть ход</string>
+    <string name="trail_captured">взято: %1$s</string>
 </resources>

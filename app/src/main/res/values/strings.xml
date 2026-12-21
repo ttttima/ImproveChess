@@ -111,7 +111,7 @@
     <string name="settings_takebacks">Allow takebacks</string>
     <string name="settings_takebacks_sub">Undo your last move during a game</string>
     <string name="settings_arrows">Show last moves</string>
-    <string name="settings_arrows_sub">Arrows for the last 5 moves in a game, yours and the bot\'s</string>
+    <string name="settings_arrows_sub">Look back at the last 5 moves in a game, one at a time, with the arrows under the board</string>
     <string name="settings_sounds">Sounds</string>
     <string name="settings_sounds_sub">Move and capture sounds</string>
     <string name="settings_haptics">Haptics</string>
@@ -373,4 +373,9 @@
     <string name="net_progress">%1$d%% downloaded</string>
     <string name="net_retry">Try again</string>
     <string name="net_failed">Couldn’t download the chess engine. Check your internet connection and try again.</string>
+    <string name="trail_title">Last moves</string>
+    <string name="trail_older">Older move</string>
+    <string name="trail_newer">Newer move</string>
+    <string name="trail_hide">Hide the move</string>
+    <string name="trail_captured">captured: %1$s</string>
 </resources>

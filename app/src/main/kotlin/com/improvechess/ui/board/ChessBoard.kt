@@ -1,5 +1,11 @@
 package com.improvechess.ui.board
 
+import com.improvechess.ui.popIn
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import kotlinx.coroutines.launch
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.rememberCoroutineScope
@@ -94,7 +100,8 @@ fun pieceName(p: Char): String = stringResource(
  *
  * @param lastMove UCI of the move that led to [fen]; highlighted.
  * @param animate false while the first position is still loading, so it appears in place.
- * @param arrows UCI moves drawn as arrows with a colour (review, and the optional last-moves trail).
+ * @param arrows UCI moves drawn as arrows with a colour (review, and looking back at recent moves).
+ * @param captured a taken piece shown as a small badge on the corner of a square.
  */
 @Composable
 fun ChessBoard(
@@ -106,6 +113,7 @@ fun ChessBoard(
     legalTargets: Set<Int> = emptySet(),
     checkSquare: Int? = null,
     arrows: List<Pair<String, Color>> = emptyList(),
+    captured: Pair<Int, Char>? = null,
     /** Thickness of [arrows] relative to the default; below 1 draws slimmer lines. */
     arrowWidth: Float = 1f,
     animate: Boolean = true,
@@ -347,6 +355,28 @@ fun ChessBoard(
                         if (grown > 0.02f) drawArrow(a, a + (b - a) * grown, color.copy(alpha = color.alpha * grown), sq, arrowWidth)
                     }
                 }
+            }
+        }
+
+        captured?.let { (square, piece) ->
+            key(square, piece, arrowKeys) {
+                val badge = sq * 0.52f
+                Image(
+                    painter = painterResource(pieceDrawable(piece)),
+                    contentDescription = stringResource(R.string.trail_captured, pieceName(piece)),
+                    modifier = Modifier
+                        .zIndex(4f)
+                        .offset {
+                            // On the square's top right corner, kept inside the board.
+                            val at = topLeft(square) + Offset(sq - badge * 0.7f, -badge * 0.3f)
+                            IntOffset(at.x.coerceIn(0f, boardPx - badge).roundToInt(), at.y.coerceIn(0f, boardPx - badge).roundToInt())
+                        }
+                        .popIn()
+                        .size(with(density) { badge.toDp() })
+                        .background(BoardColors.Captured, CircleShape)
+                        .border(1.5.dp, Color.White, CircleShape)
+                        .padding(2.dp),
+                )
             }
         }
     }
