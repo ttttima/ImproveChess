@@ -34,6 +34,7 @@ class AppContainer(context: Context) {
     val feedback: Feedback by lazy { Feedback(app) }
     /** Stockfish's network, downloaded once instead of shipped in the APK. */
     val network = EngineNetwork(app, appScope)
+    val analysisProgress = com.improvechess.analysis.AnalysisProgress()
 
     fun enqueueAnalysis(gameId: Long) = AnalysisWorker.enqueue(app, gameId)
 

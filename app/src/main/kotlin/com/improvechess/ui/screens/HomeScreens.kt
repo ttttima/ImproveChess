@@ -383,6 +383,7 @@ fun HistoryScreen(
     vm: HistoryViewModel = viewModel(factory = AppViewModels.Factory),
 ) {
     val games by vm.games.collectAsStateWithLifecycle()
+    val progress by vm.progress.collectAsStateWithLifecycle()
     Scaffold(topBar = {
         TopAppBar(
             title = { Text(stringResource(R.string.history_title)) },
@@ -402,7 +403,7 @@ fun HistoryScreen(
             }
             else -> LazyColumn(Modifier.fillMaxSize().padding(padding)) {
                 items(list, key = { it.id }) { g ->
-                    GameRow(g, onClick = { onOpen(g.id) })
+                    GameRow(g, progress[g.id], onClick = { onOpen(g.id) })
                     HorizontalDivider()
                 }
             }
@@ -411,7 +412,7 @@ fun HistoryScreen(
 }
 
 @Composable
-private fun GameRow(g: GameEntity, onClick: () -> Unit) {
+private fun GameRow(g: GameEntity, progress: Float?, onClick: () -> Unit) {
     val date = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(g.startedAt))
     val (label, color) = when (g.outcome) {
         Outcome.WIN -> stringResource(R.string.history_won) to QualityColors.Best
@@ -428,13 +429,19 @@ private fun GameRow(g: GameEntity, onClick: () -> Unit) {
             val analysis = when (g.analysisState) {
                 AnalysisState.DONE -> g.accuracy?.let { stringResource(R.string.history_accuracy, kotlin.math.round(it).toInt()) } ?: ""
                 AnalysisState.FAILED -> stringResource(R.string.history_analysis_failed)
-                else -> stringResource(R.string.history_analysing)
+                else -> stringResource(R.string.history_analysing) +
+                    (progress?.let { " " + stringResource(R.string.percent, (it * 100).toInt()) } ?: "")
             }
             val moves = g.moves.size / 2 + g.moves.size % 2
-            Text(
-                listOf(date, pluralStringResource(R.plurals.moves_count, moves, moves), analysis).filter { it.isNotEmpty() }.joinToString(" · "),
-                maxLines = 2,
-            )
+            Column {
+                Text(
+                    listOf(date, pluralStringResource(R.plurals.moves_count, moves, moves), analysis).filter { it.isNotEmpty() }.joinToString(" · "),
+                    maxLines = 2,
+                )
+                if (g.analysisState != AnalysisState.DONE && g.analysisState != AnalysisState.FAILED) {
+                    AnalysisBar(progress, Modifier.fillMaxWidth().padding(top = 6.dp))
+                }
+            }
         },
         trailingContent = {
             Column(horizontalAlignment = Alignment.End) {

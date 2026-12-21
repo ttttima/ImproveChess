@@ -1,5 +1,7 @@
 package com.improvechess.ui.screens
 
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.animateFloatAsState
 import com.improvechess.text.text
 import com.improvechess.text.Labels
 import com.improvechess.R
@@ -83,6 +85,7 @@ fun ReviewScreen(
     vm: ReviewViewModel = viewModel(factory = AppViewModels.Factory),
 ) {
     val st by vm.state.collectAsStateWithLifecycle()
+    val progress by vm.progress.collectAsStateWithLifecycle(null)
     val game = st.game
     val context = LocalContext.current
     var index by rememberSaveable { mutableIntStateOf(-1) }
@@ -109,7 +112,7 @@ fun ReviewScreen(
     }) { padding ->
         if (game == null) return@Scaffold
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(scroll)) {
-            Header(st)
+            Header(st, progress)
             val rowByPly = st.rows.associateBy { it.ply }
             val focused = rowByPly[focusPly]?.takeIf { focusPly == i }
             val arrows = buildList {
@@ -188,7 +191,7 @@ fun keyMoments(rows: List<MoveAnalysisEntity>): List<MoveAnalysisEntity> {
 }
 
 @Composable
-private fun Header(st: ReviewState) {
+private fun Header(st: ReviewState, progress: Float?) {
     val game = st.game ?: return
     val outcome = when (game.outcome) {
         Outcome.WIN -> stringResource(R.string.review_you_won)
@@ -221,9 +224,12 @@ private fun Header(st: ReviewState) {
             when (game.analysisState) {
                 AnalysisState.PENDING, AnalysisState.RUNNING, AnalysisState.NONE -> {
                     Spacer(Modifier.height(12.dp))
-                    Text(stringResource(R.string.review_analysing), style = MaterialTheme.typography.bodyMedium)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.review_analysing), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                        progress?.let { Text(stringResource(R.string.percent, (it * 100).toInt()), style = MaterialTheme.typography.labelLarge) }
+                    }
                     Spacer(Modifier.height(6.dp))
-                    LinearProgressIndicator(Modifier.fillMaxWidth())
+                    AnalysisBar(progress, Modifier.fillMaxWidth())
                 }
                 AnalysisState.FAILED -> {
                     Spacer(Modifier.height(8.dp))
@@ -239,6 +245,17 @@ private fun Header(st: ReviewState) {
                 }
             }
         }
+    }
+}
+
+/** Fills as the analysis goes; moves back and forth while the game still waits its turn. */
+@Composable
+internal fun AnalysisBar(progress: Float?, modifier: Modifier = Modifier) {
+    if (progress == null) {
+        LinearProgressIndicator(modifier)
+    } else {
+        val shown by animateFloatAsState(progress, tween(400), label = "analysis")
+        LinearProgressIndicator({ shown }, modifier)
     }
 }
 

@@ -18,18 +18,21 @@ class AnalysisWorker(context: Context, params: WorkerParameters) : CoroutineWork
 
     override suspend fun doWork(): Result {
         val gameId = inputData.getLong(KEY_GAME_ID, -1)
-        val repo = (applicationContext as ImproveChessApp).container.games
+        val container = (applicationContext as ImproveChessApp).container
+        val repo = container.games
         val game = repo.get(gameId) ?: return Result.success()
         if (!game.finished) return Result.success()
         // On a fresh install the engine's network may still be downloading.
-        if (!(applicationContext as ImproveChessApp).container.network.awaitReady()) return Result.retry()
+        if (!container.network.awaitReady()) return Result.retry()
         repo.setAnalysisState(gameId, AnalysisState.RUNNING)
         val cores = Runtime.getRuntime().availableProcessors()
         val engine = StockfishEngine(applicationContext, threads = (cores / 2).coerceIn(1, 4), hashMb = 64)
         return try {
             engine.configure(mapOf("Skill Level" to "20"))
             engine.newGame()
-            val output = GameAnalyzer(engine, BotLevels.ANALYSIS_LIMITS).analyze(game)
+            val output = GameAnalyzer(engine, BotLevels.ANALYSIS_LIMITS).analyze(game) { done, total ->
+                container.analysisProgress.set(gameId, done.toFloat() / total)
+            }
             repo.saveAnalysis(game, output.rows, output.accuracy, output.evalSeries)
             Result.success()
         } catch (e: kotlinx.coroutines.CancellationException) {
@@ -47,6 +50,7 @@ class AnalysisWorker(context: Context, params: WorkerParameters) : CoroutineWork
                 Result.failure()
             }
         } finally {
+            container.analysisProgress.clear(gameId)
             engine.close()
         }
     }

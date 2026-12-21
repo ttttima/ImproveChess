@@ -46,6 +46,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.improvechess.analysis.AnalysisProgress
 import com.improvechess.analysis.CoachReport
 import com.improvechess.analysis.Phase
 import com.improvechess.analysis.Trend
@@ -64,6 +65,7 @@ fun CoachScreen(
     vm: CoachViewModel = viewModel(factory = AppViewModels.Factory),
 ) {
     val st by vm.state.collectAsStateWithLifecycle()
+    val running by vm.progress.collectAsStateWithLifecycle()
     Scaffold(topBar = {
         TopAppBar(
             title = { Text(stringResource(R.string.coach_title)) },
@@ -89,6 +91,11 @@ fun CoachScreen(
                             },
                             style = MaterialTheme.typography.labelSmall,
                         )
+                        // Games still being analysed: overall progress across all of them.
+                        if (st.pending.isNotEmpty()) {
+                            Spacer(Modifier.height(8.dp))
+                            AnalysisBar(AnalysisProgress.overall(report.gamesPlayed, st.pending, running), Modifier.fillMaxWidth())
+                        }
                     }
                 }
             }

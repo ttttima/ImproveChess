@@ -1,5 +1,6 @@
 package com.improvechess.ui.screens
 
+import com.improvechess.data.AnalysisState
 import com.improvechess.text.Msg
 import com.improvechess.R
 import android.content.ContentResolver
@@ -97,6 +98,7 @@ class HomeViewModel(private val c: AppContainer) : ViewModel() {
 }
 
 class HistoryViewModel(c: AppContainer) : ViewModel() {
+    val progress = c.analysisProgress.running
     val games: StateFlow<List<GameEntity>?> = c.games.observeHistory()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 }
@@ -113,6 +115,7 @@ data class ReviewState(
 class ReviewViewModel(savedState: SavedStateHandle, private val c: AppContainer) : ViewModel() {
     val gameId: Long = checkNotNull(savedState.get<Long>("id"))
     val initialPly: Int = savedState.get<Int>("ply") ?: -1
+    val progress = c.analysisProgress.of(gameId)
 
     val state: StateFlow<ReviewState> = combine(
         c.games.observeGame(gameId).filterNotNull(),
@@ -139,16 +142,21 @@ class ReviewViewModel(savedState: SavedStateHandle, private val c: AppContainer)
     }
 }
 
-data class CoachState(val report: CoachReport? = null, val summary: CoachSummary? = null)
+data class CoachState(val report: CoachReport? = null, val summary: CoachSummary? = null,
+    /** Finished games whose analysis is queued or running. */
+    val pending: Set<Long> = emptySet(),
+)
 
 class CoachViewModel(private val c: AppContainer) : ViewModel() {
+    val progress = c.analysisProgress.running
     val state: StateFlow<CoachState> = combine(
         c.games.observeHistory(),
         c.games.observeAllUserMoves(),
         c.games.observeBotAccuracy(),
     ) { games, moves, bot ->
         val report = CoachAggregator.build(games, moves, bot.associate { it.gameId to it.accuracy })
-        CoachState(report, c.summaries.summarize(report))
+        val pending = games.filter { it.finished && it.analysisState != AnalysisState.DONE && it.analysisState != AnalysisState.FAILED }
+        CoachState(report, c.summaries.summarize(report), pending.map { it.id }.toSet())
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), CoachState())
 }
 
