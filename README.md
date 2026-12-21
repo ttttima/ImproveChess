@@ -27,6 +27,8 @@ when the game is over.
   when you play Black, captured pieces with material difference, SAN move list, piece
   animation, optional sounds and haptics.
 - Takebacks are off by default (Settings). No clocks in v1.
+- "Show last moves" (Settings, off by default) draws the last 5 moves as arrows during a game:
+  yours in blue, the bot's in orange, older ones fainter. It only draws; the game is unchanged.
 - An unfinished game survives the app being killed and resumes where you left it.
 
 **Bot**

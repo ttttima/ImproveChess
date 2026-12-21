@@ -150,6 +150,7 @@ class SettingsViewModel(private val c: AppContainer) : ViewModel() {
         .stateIn(viewModelScope, SharingStarted.Eagerly, AppSettings())
 
     fun setTakebacks(v: Boolean) = viewModelScope.launch { c.settings.setTakebacks(v) }
+    fun setMoveArrows(v: Boolean) = viewModelScope.launch { c.settings.setMoveArrows(v) }
     fun setSound(v: Boolean) = viewModelScope.launch { c.settings.setSound(v) }
     fun setHaptics(v: Boolean) = viewModelScope.launch { c.settings.setHaptics(v) }
     fun setTheme(v: ThemeMode) = viewModelScope.launch { c.settings.setTheme(v) }

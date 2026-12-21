@@ -17,6 +17,8 @@ enum class ColorChoice { WHITE, BLACK, RANDOM }
 
 data class AppSettings(
     val takebacksEnabled: Boolean = false,
+    /** Draw the last 5 moves as arrows during a game (display only). */
+    val moveArrows: Boolean = false,
     val soundEnabled: Boolean = true,
     val hapticsEnabled: Boolean = true,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
@@ -31,6 +33,7 @@ private val Context.dataStore by preferencesDataStore(name = "settings")
 class SettingsRepository(private val context: Context) {
     private object Keys {
         val takebacks = booleanPreferencesKey("takebacks")
+        val moveArrows = booleanPreferencesKey("move_arrows")
         val sound = booleanPreferencesKey("sound")
         val haptics = booleanPreferencesKey("haptics")
         val theme = stringPreferencesKey("theme")
@@ -53,6 +56,7 @@ class SettingsRepository(private val context: Context) {
 
     private fun Preferences.toSettings() = AppSettings(
         takebacksEnabled = this[Keys.takebacks] ?: false,
+        moveArrows = this[Keys.moveArrows] ?: false,
         soundEnabled = this[Keys.sound] ?: true,
         hapticsEnabled = this[Keys.haptics] ?: true,
         themeMode = this[Keys.theme]?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() } ?: ThemeMode.SYSTEM,
@@ -62,6 +66,7 @@ class SettingsRepository(private val context: Context) {
     )
 
     suspend fun setTakebacks(v: Boolean) = context.dataStore.edit { it[Keys.takebacks] = v }
+    suspend fun setMoveArrows(v: Boolean) = context.dataStore.edit { it[Keys.moveArrows] = v }
     suspend fun setSound(v: Boolean) = context.dataStore.edit { it[Keys.sound] = v }
     suspend fun setHaptics(v: Boolean) = context.dataStore.edit { it[Keys.haptics] = v }
     suspend fun setTheme(v: ThemeMode) = context.dataStore.edit { it[Keys.theme] = v.name }

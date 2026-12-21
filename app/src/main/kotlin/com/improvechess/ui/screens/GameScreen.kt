@@ -57,6 +57,8 @@ import com.improvechess.chess.Color
 import com.improvechess.chess.GameResult
 import com.improvechess.engine.BotLevels
 import com.improvechess.ui.board.ChessBoard
+import com.improvechess.ui.board.MoveTrail
+import com.improvechess.ui.theme.BoardColors
 import com.improvechess.ui.board.pieceDrawable
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -125,6 +127,13 @@ fun GameScreen(
                 flipped = st.userColor == Color.BLACK,
                 modifier = Modifier.fillMaxWidth(),
                 lastMove = st.lastMove,
+                arrows = if (settings?.moveArrows == true) {
+                    st.trail.map { m ->
+                        m.uci to (if (m.byUser) BoardColors.TrailUser else BoardColors.TrailBot)
+                            .copy(alpha = MoveTrail.alpha(m.age))
+                    }
+                } else emptyList(),
+                arrowWidth = 0.55f,
                 selected = st.selected,
                 legalTargets = st.legalTargets,
                 checkSquare = st.checkSquare,

@@ -28,6 +28,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.improvechess.ui.board.MoveTrail
+import com.improvechess.ui.board.TrailMove
 
 data class GameUiState(
     val loading: Boolean = true,
@@ -37,6 +39,8 @@ data class GameUiState(
     val fen: String = Pos.START_FEN,
     val sanMoves: List<String> = emptyList(),
     val lastMove: String? = null,
+    /** The last few moves, for the optional arrow trail. */
+    val trail: List<TrailMove> = emptyList(),
     val selected: Int? = null,
     val legalTargets: Set<Int> = emptySet(),
     val checkSquare: Int? = null,
@@ -121,6 +125,7 @@ class GameViewModel(
                 fen = s.fen,
                 sanMoves = s.sanMoves.toList(),
                 lastMove = s.lastMoveUci,
+                trail = MoveTrail.of(s.movesUci, userMovedFirst = moverOf(0) == userColor),
                 checkSquare = check,
                 userTurn = userTurn && !it.botThinking,
                 material = Material.of(s.fen),

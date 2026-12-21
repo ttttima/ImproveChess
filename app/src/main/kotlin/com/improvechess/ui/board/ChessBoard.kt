@@ -79,7 +79,7 @@ private fun pieceName(p: Char): String {
  * A chess board. Stateless: the caller owns selection and moves.
  *
  * @param lastMove UCI of the move that led to [fen]; highlighted and animated.
- * @param arrows UCI moves drawn as arrows with a colour (used in review only).
+ * @param arrows UCI moves drawn as arrows with a colour (review, and the optional last-moves trail).
  */
 @Composable
 fun ChessBoard(
@@ -91,6 +91,8 @@ fun ChessBoard(
     legalTargets: Set<Int> = emptySet(),
     checkSquare: Int? = null,
     arrows: List<Pair<String, Color>> = emptyList(),
+    /** Thickness of [arrows] relative to the default; below 1 draws slimmer lines. */
+    arrowWidth: Float = 1f,
     interactive: Boolean = false,
     canDragFrom: (Int) -> Boolean = { false },
     onSquareTap: (Int) -> Unit = {},
@@ -267,7 +269,7 @@ fun ChessBoard(
                     if (uci.length >= 4) {
                         val a = topLeft(Pos.squareOf(uci.substring(0, 2))) + Offset(sq / 2, sq / 2)
                         val b = topLeft(Pos.squareOf(uci.substring(2, 4))) + Offset(sq / 2, sq / 2)
-                        drawArrow(a, b, color, sq)
+                        drawArrow(a, b, color, sq, arrowWidth)
                     }
                 }
             }
@@ -275,11 +277,11 @@ fun ChessBoard(
     }
 }
 
-private fun DrawScope.drawArrow(a: Offset, b: Offset, color: Color, sq: Float) {
+private fun DrawScope.drawArrow(a: Offset, b: Offset, color: Color, sq: Float, width: Float = 1f) {
     val angle = atan2(b.y - a.y, b.x - a.x)
-    val head = sq * 0.38f
+    val head = sq * 0.38f * (0.5f + width / 2)
     val end = Offset(b.x - cos(angle) * head * 0.8f, b.y - sin(angle) * head * 0.8f)
-    drawLine(color, a, end, strokeWidth = sq * 0.16f, cap = StrokeCap.Round)
+    drawLine(color, a, end, strokeWidth = sq * 0.16f * width, cap = StrokeCap.Round)
     val path = Path().apply {
         moveTo(b.x, b.y)
         lineTo(b.x - cos(angle - 0.5f) * head, b.y - sin(angle - 0.5f) * head)

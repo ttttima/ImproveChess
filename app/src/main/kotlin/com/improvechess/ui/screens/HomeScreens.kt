@@ -369,6 +369,7 @@ fun SettingsScreen(
     }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
             SwitchRow("Allow takebacks", "Undo your last move during a game", s.takebacksEnabled, vm::setTakebacks)
+            SwitchRow("Show last moves", "Arrows for the last 5 moves in a game, yours and the bot's", s.moveArrows, vm::setMoveArrows)
             SwitchRow("Sounds", "Move and capture sounds", s.soundEnabled, vm::setSound)
             SwitchRow("Haptics", "Vibrate on moves", s.hapticsEnabled, vm::setHaptics)
             HorizontalDivider()
