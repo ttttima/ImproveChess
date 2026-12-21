@@ -1,5 +1,7 @@
 package com.improvechess.ui.screens
 
+import com.improvechess.text.Msg
+import com.improvechess.R
 import android.content.ContentResolver
 import android.net.Uri
 import kotlinx.coroutines.Dispatchers
@@ -161,9 +163,9 @@ class SettingsViewModel(private val c: AppContainer) : ViewModel() {
     val update = c.updater.state
     fun checkForUpdate() = c.updater.check()
 
-    private val _message = MutableStateFlow<String?>(null)
+    private val _message = MutableStateFlow<Msg?>(null)
     /** Result of the last export or import, shown once. */
-    val message: StateFlow<String?> = _message.asStateFlow()
+    val message: StateFlow<Msg?> = _message.asStateFlow()
     fun messageShown() { _message.value = null }
 
     fun exportGames(resolver: ContentResolver, uri: Uri) = viewModelScope.launch {
@@ -173,8 +175,8 @@ class SettingsViewModel(private val c: AppContainer) : ViewModel() {
                 requireNotNull(resolver.openOutputStream(uri)) { "cannot open file" }.use { it.write(text.toByteArray()) }
             }
             val n = Regex("""(?m)^\[Event """).findAll(text).count()
-            if (n == 1) "Exported 1 game." else "Exported $n games."
-        }.getOrElse { "Export failed: ${it.message}" }
+            Msg.plural(R.plurals.exported_games, n, n)
+        }.getOrElse { Msg.of(R.string.export_failed, it.message ?: it.javaClass.simpleName) }
     }
 
     fun importGames(resolver: ContentResolver, uri: Uri) = viewModelScope.launch {
@@ -184,13 +186,15 @@ class SettingsViewModel(private val c: AppContainer) : ViewModel() {
             }
             val r = c.games.importPgn(text)
             r.games.forEach { c.enqueueAnalysis(it.id) }
-            buildString {
-                append("Imported ${r.games.size} game${if (r.games.size == 1) "" else "s"}")
-                if (r.duplicates > 0) append(", ${r.duplicates} already here")
-                if (r.skipped > 0) append(", ${r.skipped} not readable")
-                append(". Analysis runs in the background.")
-            }
-        }.getOrElse { "Import failed: ${it.message}" }
+            // "Imported 3 games, 1 already here, 2 not readable. Analysis runs in the background."
+            Msg.of(
+                R.string.import_result,
+                Msg.plural(R.plurals.imported_games, r.games.size, r.games.size),
+                if (r.duplicates > 0) Msg.of(R.string.import_duplicates, r.duplicates) else "",
+                if (r.skipped > 0) Msg.of(R.string.import_skipped, r.skipped) else "",
+                Msg.of(R.string.import_analysis_note),
+            )
+        }.getOrElse { Msg.of(R.string.import_failed, it.message ?: it.javaClass.simpleName) }
     }
 }
 

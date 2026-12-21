@@ -135,6 +135,8 @@ android {
 
     androidResources {
         noCompress += "nnue"
+        // Only the app's own languages, so library texts never show in a fourth one.
+        localeFilters += listOf("en", "pl", "ru")
     }
 
     compileOptions {

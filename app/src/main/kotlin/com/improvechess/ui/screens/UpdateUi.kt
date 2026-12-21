@@ -1,5 +1,8 @@
 package com.improvechess.ui.screens
 
+import com.improvechess.text.text
+import com.improvechess.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
@@ -81,51 +84,54 @@ private fun UpdateCardContent(state: UpdateState, updater: com.improvechess.upda
                 UpdateState.Idle -> Unit
                 UpdateState.Checking -> Row(verticalAlignment = Alignment.CenterVertically) {
                     CircularProgressIndicator(Modifier.padding(end = 12.dp).width(20.dp).height(20.dp), strokeWidth = 2.dp)
-                    Text("Checking GitHub…")
+                    Text(stringResource(R.string.update_checking))
                 }
                 is UpdateState.UpToDate -> Text(
-                    if (state.latestTag == null) "No release with an APK found yet."
-                    else "You have the latest version (${state.latestTag.removePrefix("v")}).",
+                    if (state.latestTag == null) stringResource(R.string.update_none_found)
+                    else stringResource(R.string.update_latest, state.latestTag.removePrefix("v")),
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 is UpdateState.Available -> {
-                    Header(state.release, "New version ${state.release.versionName}")
+                    Header(state.release, stringResource(R.string.update_new_version, state.release.versionName))
                     Spacer(Modifier.height(12.dp))
-                    Button(onClick = { updater.downloadAndInstall(state.release) }) { Text("Update now") }
+                    Button(onClick = { updater.downloadAndInstall(state.release) }) { Text(stringResource(R.string.update_now)) }
                 }
                 is UpdateState.Downloading -> {
-                    Text("Downloading ${state.release.versionName}…", style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.update_downloading, state.release.versionName), style = MaterialTheme.typography.titleMedium)
                     Spacer(Modifier.height(8.dp))
                     val p = state.progress
                     if (p == null) LinearProgressIndicator(Modifier.fillMaxWidth())
                     else LinearProgressIndicator(progress = { p }, modifier = Modifier.fillMaxWidth())
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        listOfNotNull(p?.let { "${(it * 100).toInt()}%" }, sizeText(state.release.apkSize)).joinToString(" of "),
+                        run {
+                            val pct = p?.let { stringResource(R.string.percent, (it * 100).toInt()) }
+                            val size = sizeText(state.release.apkSize)
+                            if (pct != null && size != null) stringResource(R.string.update_progress, pct, size) else pct ?: size ?: ""
+                        },
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }
                 is UpdateState.Installing -> Text(
-                    "Installing ${state.release.versionName}. Confirm on Android's screen; the app restarts on the new version.",
+                    stringResource(R.string.update_installing, state.release.versionName),
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 is UpdateState.NeedsInstallPermission -> {
-                    Header(state.release, "New version ${state.release.versionName}")
+                    Header(state.release, stringResource(R.string.update_new_version, state.release.versionName))
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        "Android needs your permission for ImproveChess to install its own updates. " +
-                            "Turn on \"Allow from this source\", then come back.",
+                        stringResource(R.string.update_permission),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                     Spacer(Modifier.height(12.dp))
-                    Button(onClick = { context.startActivity(updater.installPermissionIntent()) }) { Text("Allow installs") }
+                    Button(onClick = { context.startActivity(updater.installPermissionIntent()) }) { Text(stringResource(R.string.update_allow)) }
                 }
                 is UpdateState.Failed -> {
-                    Text(state.message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                    Text(state.message.text(), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
                     Spacer(Modifier.height(8.dp))
                     TextButton(onClick = {
                         state.release?.let { updater.downloadAndInstall(it) } ?: updater.check()
-                    }) { Text("Try again") }
+                    }) { Text(stringResource(R.string.update_retry)) }
                 }
             }
         }
@@ -135,12 +141,13 @@ private fun UpdateCardContent(state: UpdateState, updater: com.improvechess.upda
 @Composable
 private fun Header(release: ReleaseInfo, title: String) {
     Text(title, style = MaterialTheme.typography.titleMedium)
-    sizeText(release.apkSize)?.let { Text("Download $it", style = MaterialTheme.typography.bodySmall) }
+    sizeText(release.apkSize)?.let { Text(stringResource(R.string.update_download_size, it), style = MaterialTheme.typography.bodySmall) }
     if (release.notes.isNotBlank()) {
         Spacer(Modifier.height(6.dp))
         Text(release.notes, style = MaterialTheme.typography.bodySmall, maxLines = 6, overflow = TextOverflow.Ellipsis)
     }
 }
 
+@Composable
 private fun sizeText(bytes: Long): String? =
-    if (bytes <= 0) null else String.format(Locale.ROOT, "%.0f MB", bytes / 1_000_000.0)
+    if (bytes <= 0) null else stringResource(R.string.update_size, kotlin.math.round(bytes / 1_000_000.0).toInt())

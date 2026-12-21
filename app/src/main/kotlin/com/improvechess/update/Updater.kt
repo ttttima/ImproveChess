@@ -1,5 +1,7 @@
 package com.improvechess.update
 
+import com.improvechess.text.Msg
+import com.improvechess.R
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -36,7 +38,7 @@ sealed interface UpdateState {
     data class Installing(val release: ReleaseInfo) : UpdateState
     /** The user must allow this app to install apps (Android setting), then try again. */
     data class NeedsInstallPermission(val release: ReleaseInfo) : UpdateState
-    data class Failed(val message: String, val release: ReleaseInfo? = null) : UpdateState
+    data class Failed(val message: Msg, val release: ReleaseInfo? = null) : UpdateState
 }
 
 /**
@@ -63,7 +65,7 @@ class Updater(private val context: Context, private val scope: CoroutineScope) {
                     Releases.isNewer(release, BuildConfig.VERSION_CODE) -> UpdateState.Available(release)
                     else -> UpdateState.UpToDate(release.tag)
                 }
-            }.getOrElse { UpdateState.Failed("Could not check for updates: ${it.message ?: it.javaClass.simpleName}") }
+            }.getOrElse { UpdateState.Failed(Msg.of(R.string.update_check_failed, it.message ?: it.javaClass.simpleName)) }
         }
     }
 
@@ -81,7 +83,7 @@ class Updater(private val context: Context, private val scope: CoroutineScope) {
                 withContext(Dispatchers.IO) { install(apk) }
             }.onFailure {
                 Log.w(TAG, "update failed", it)
-                _state.value = UpdateState.Failed("Update failed: ${it.message ?: it.javaClass.simpleName}", release)
+                _state.value = UpdateState.Failed(Msg.of(R.string.update_failed, it.message ?: it.javaClass.simpleName), release)
             }
         }
     }
@@ -100,12 +102,8 @@ class Updater(private val context: Context, private val scope: CoroutineScope) {
             PackageInstaller.STATUS_FAILURE_ABORTED ->
                 _state.value = release?.let { UpdateState.Available(it) } ?: UpdateState.Idle
             PackageInstaller.STATUS_FAILURE_CONFLICT, PackageInstaller.STATUS_FAILURE_INCOMPATIBLE ->
-                _state.value = UpdateState.Failed(
-                    "Android refused the update: it is signed differently from the installed app. " +
-                        "Export your games (Settings), uninstall, install the new version and import them.",
-                    release,
-                )
-            else -> _state.value = UpdateState.Failed("Install failed: ${message ?: "status $status"}", release)
+                _state.value = UpdateState.Failed(Msg.of(R.string.update_signature_conflict), release)
+            else -> _state.value = UpdateState.Failed(Msg.of(R.string.update_install_failed, message ?: "status $status"), release)
         }
     }
 

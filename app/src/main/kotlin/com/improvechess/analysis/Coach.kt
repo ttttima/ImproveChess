@@ -6,6 +6,9 @@ import com.improvechess.data.MoveAnalysisEntity
 import com.improvechess.data.Outcome
 import com.improvechess.engine.AdaptiveTuner
 import com.improvechess.engine.BotLevels
+import com.improvechess.R
+import com.improvechess.text.Labels
+import com.improvechess.text.Msg
 import kotlin.math.ceil
 
 data class Wdl(val wins: Int = 0, val draws: Int = 0, val losses: Int = 0) {
@@ -43,7 +46,7 @@ data class TrendPoint(val gameId: Long, val date: Long, val accuracy: Double)
 
 enum class Trend { IMPROVING, STEADY, DECLINING, NOT_ENOUGH_DATA }
 
-data class LevelAdvice(val currentLevel: Int, val suggestedLevel: Int, val reason: String) {
+data class LevelAdvice(val currentLevel: Int, val suggestedLevel: Int, val reason: Msg) {
     val change get() = suggestedLevel - currentLevel
 }
 
@@ -171,22 +174,22 @@ object LevelAdvisor {
         val latest = fixed.lastOrNull() ?: return null
         val level = latest.botLevel
         val recent = fixed.filter { it.botLevel == level }.takeLast(WINDOW)
-        if (recent.size < MIN_GAMES) return LevelAdvice(level, level, "Play a few more games at level $level to get a recommendation.")
+        if (recent.size < MIN_GAMES) return LevelAdvice(level, level, Msg.of(R.string.advice_more_games, level))
         val need = ceil(recent.size * SHARE).toInt()
         val wins = recent.count { it.outcome == Outcome.WIN }
         val losses = recent.count { it.outcome == Outcome.LOSS }
         return when {
             wins >= need && level < BotLevels.MAX ->
-                LevelAdvice(level, level + 1, "You won $wins of your last ${recent.size} games at level $level. Time for a stronger opponent.")
+                LevelAdvice(level, level + 1, Msg.of(R.string.advice_up, wins, recent.size, level))
             losses >= need && level > BotLevels.MIN ->
-                LevelAdvice(level, level - 1, "You lost $losses of your last ${recent.size} games at level $level. A slightly easier bot lets you practise winning technique.")
-            else -> LevelAdvice(level, level, "Level $level is a good match for you right now.")
+                LevelAdvice(level, level - 1, Msg.of(R.string.advice_down, losses, recent.size, level))
+            else -> LevelAdvice(level, level, Msg.of(R.string.advice_keep, level))
         }
     }
 }
 
-/** Plain-language text around a coach report or a single game. */
-data class CoachSummary(val headline: String, val paragraphs: List<String>, val source: String)
+/** Plain-language text around a coach report or a single game, translated when shown. */
+data class CoachSummary(val headline: Msg, val paragraphs: List<Msg>)
 
 /**
  * Turns analysis numbers into words. v1 ships [RuleBasedSummaryProvider], which works
@@ -200,36 +203,36 @@ interface CoachSummaryProvider {
 class RuleBasedSummaryProvider : CoachSummaryProvider {
     override suspend fun summarize(report: CoachReport): CoachSummary {
         if (report.gamesAnalyzed == 0) {
-            return CoachSummary(
-                "Play a game to meet your coach",
-                listOf("After each game the app analyses your moves in the background. Your coach looks for patterns across all your games."),
-                SOURCE,
-            )
+            return CoachSummary(Msg.of(R.string.sum_meet_coach), listOf(Msg.of(R.string.sum_meet_coach_text)))
         }
-        val paragraphs = mutableListOf<String>()
+        val paragraphs = mutableListOf<Msg>()
         val top = report.topWeaknesses
-        val headline = if (top.isEmpty()) "Clean play so far: no recurring weaknesses found"
-        else "Your biggest growth area: ${top.first().weakness.skill.lowercase()}"
+        val headline = if (top.isEmpty()) Msg.of(R.string.sum_clean_so_far)
+        else Msg.of(R.string.sum_growth_area, Msg.of(top.first().weakness.skill).lowercase())
         if (top.isNotEmpty()) {
-            val games = if (report.gamesAnalyzed == 1) "1 analysed game" else "${report.gamesAnalyzed} analysed games"
-            paragraphs += "Across $games, the skills that would win you the most are " +
-                top.joinToString(", ") { it.weakness.skill.lowercase() } + "."
+            paragraphs += Msg.plural(
+                R.plurals.sum_across_games, report.gamesAnalyzed,
+                report.gamesAnalyzed, top.map { Msg.of(it.weakness.skill).lowercase() },
+            )
         }
         val phases = report.phaseAccuracy
         if (phases.size >= 2) {
             val weakest = phases.minBy { it.value }
             val strongest = phases.maxBy { it.value }
             if (weakest.key != strongest.key) {
-                paragraphs += "You play the ${strongest.key.label.lowercase()} best (${kotlin.math.round(strongest.value).toInt()}% accuracy) " +
-                    "and the ${weakest.key.label.lowercase()} weakest (${kotlin.math.round(weakest.value).toInt()}%)."
+                paragraphs += Msg.of(
+                    R.string.sum_phases,
+                    Msg.of(Labels.of(strongest.key)).lowercase(), kotlin.math.round(strongest.value).toInt(),
+                    Msg.of(Labels.of(weakest.key)).lowercase(), kotlin.math.round(weakest.value).toInt(),
+                )
             }
         }
         when (report.trendDirection) {
-            Trend.IMPROVING -> paragraphs += "Your accuracy is going up. Keep doing what you are doing."
-            Trend.DECLINING -> paragraphs += "Your recent accuracy dipped. Slowing down on critical moves usually helps."
+            Trend.IMPROVING -> paragraphs += Msg.of(R.string.sum_trend_up)
+            Trend.DECLINING -> paragraphs += Msg.of(R.string.sum_trend_down)
             else -> Unit
         }
-        return CoachSummary(headline, paragraphs, SOURCE)
+        return CoachSummary(headline, paragraphs)
     }
 
     override suspend fun summarizeGame(game: GameEntity, moves: List<MoveAnalysisEntity>): CoachSummary {
@@ -237,19 +240,20 @@ class RuleBasedSummaryProvider : CoachSummaryProvider {
         val counts = user.groupingBy { it.classification }.eachCount()
         val blunders = counts[MoveClass.BLUNDER.name] ?: 0
         val mistakes = counts[MoveClass.MISTAKE.name] ?: 0
-        val acc = game.accuracy?.let { kotlin.math.round(it).toInt() }
         val headline = when {
-            acc == null -> "Analysis pending"
-            blunders == 0 && mistakes == 0 -> "A clean game: no mistakes"
-            else -> "$blunders blunder${if (blunders == 1) "" else "s"}, $mistakes mistake${if (mistakes == 1) "" else "s"}"
+            game.accuracy == null -> Msg.of(R.string.sum_pending)
+            blunders == 0 && mistakes == 0 -> Msg.of(R.string.sum_clean_game)
+            else -> Msg.of(
+                R.string.sum_blunders_mistakes,
+                Msg.plural(R.plurals.sum_blunders, blunders, blunders),
+                Msg.plural(R.plurals.sum_mistakes, mistakes, mistakes),
+            )
         }
         val tagCounts = user.flatMap { it.tagList }.groupingBy { it }.eachCount()
         val topTag = tagCounts.maxByOrNull { it.value }?.key?.let { runCatching { Weakness.valueOf(it) }.getOrNull() }
         val paragraphs = buildList {
-            if (topTag != null) add("Main theme this game: ${topTag.title.lowercase()}. ${topTag.study}")
+            if (topTag != null) add(Msg.of(R.string.sum_main_theme, Msg.of(topTag.title).lowercase(), Msg.of(topTag.study)))
         }
-        return CoachSummary(headline, paragraphs, SOURCE)
+        return CoachSummary(headline, paragraphs)
     }
-
-    companion object { const val SOURCE = "Offline coach" }
 }

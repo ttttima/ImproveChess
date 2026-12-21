@@ -163,9 +163,10 @@ class CoachAggregatorTest {
         val g = game("1-0")
         val report = CoachAggregator.build(listOf(g), listOf(move(g.id, 3, 200, Phase.OPENING, 50.0, Weakness.MISSED_FORK)))
         val s = RuleBasedSummaryProvider().summarize(report)
-        assertTrue(s.headline.contains("double attacks"))
+        assertEquals(com.improvechess.R.string.sum_growth_area, s.headline.id)
+        assertEquals(com.improvechess.text.Msg.of(Weakness.MISSED_FORK.skill).lowercase(), s.headline.args.single())
         val empty = RuleBasedSummaryProvider().summarize(CoachAggregator.build(emptyList(), emptyList()))
-        assertTrue(empty.headline.isNotBlank())
+        assertEquals(com.improvechess.R.string.sum_meet_coach, empty.headline.id)
     }
 }
 

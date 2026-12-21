@@ -1,5 +1,11 @@
 package com.improvechess.ui.screens
 
+import com.improvechess.text.text
+import com.improvechess.text.Msg
+import com.improvechess.text.Labels
+import com.improvechess.R
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -60,8 +66,8 @@ fun CoachScreen(
     val st by vm.state.collectAsStateWithLifecycle()
     Scaffold(topBar = {
         TopAppBar(
-            title = { Text("Coach") },
-            navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
+            title = { Text(stringResource(R.string.coach_title)) },
+            navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) } },
         )
     }) { padding ->
         val report = st.report ?: return@Scaffold
@@ -72,14 +78,14 @@ fun CoachScreen(
             st.summary?.let { s ->
                 Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
                     Column(Modifier.padding(16.dp).fillMaxWidth()) {
-                        Text(s.headline, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                        s.paragraphs.forEach { Spacer(Modifier.height(6.dp)); Text(it, style = MaterialTheme.typography.bodyMedium) }
+                        Text(s.headline.text(), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        s.paragraphs.forEach { Spacer(Modifier.height(6.dp)); Text(it.text(), style = MaterialTheme.typography.bodyMedium) }
                         Spacer(Modifier.height(6.dp))
                         Text(
                             if (report.gamesAnalyzed == report.gamesPlayed) {
-                                "${report.gamesPlayed} game${if (report.gamesPlayed == 1) "" else "s"} analysed"
+                                pluralStringResource(R.plurals.coach_games_analysed, report.gamesPlayed, report.gamesPlayed)
                             } else {
-                                "${report.gamesAnalyzed} of ${report.gamesPlayed} games analysed"
+                                stringResource(R.string.coach_x_of_y_analysed, report.gamesAnalyzed, report.gamesPlayed)
                             },
                             style = MaterialTheme.typography.labelSmall,
                         )
@@ -89,57 +95,57 @@ fun CoachScreen(
             if (report.gamesAnalyzed == 0) return@Column
 
             report.levelAdvice?.let { a ->
-                Section("Bot level") {
-                    Text(a.reason, style = MaterialTheme.typography.bodyMedium)
+                Section(stringResource(R.string.coach_bot_level)) {
+                    Text(a.reason.text(), style = MaterialTheme.typography.bodyMedium)
                     if (a.change != 0) {
                         Spacer(Modifier.height(8.dp))
-                        Button(onClick = { onPlayLevel(a.suggestedLevel) }) { Text("Play at level ${a.suggestedLevel}") }
+                        Button(onClick = { onPlayLevel(a.suggestedLevel) }) { Text(stringResource(R.string.coach_play_at_level, a.suggestedLevel)) }
                     }
                 }
             }
 
-            Text("What to learn next", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 8.dp))
+            Text(stringResource(R.string.coach_learn_next), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 8.dp))
             if (report.topWeaknesses.isEmpty()) {
-                Text("No recurring weaknesses yet. Keep playing; patterns show up after a few games.")
+                Text(stringResource(R.string.coach_no_weaknesses))
             }
             report.topWeaknesses.forEachIndexed { i, w -> WeaknessCard(i + 1, w, onOpenExample) }
 
-            if (report.phaseAccuracy.values.any { it != null }) Section("Accuracy by phase") { PhaseBars(report) }
-            Section("Results by colour") {
+            if (report.phaseAccuracy.values.any { it != null }) Section(stringResource(R.string.coach_phase_accuracy)) { PhaseBars(report) }
+            Section(stringResource(R.string.coach_by_colour)) {
                 listOf(Color.WHITE, Color.BLACK).forEach { c ->
                     val wdl = report.resultsByColor[c] ?: Wdl()
-                    if (wdl.total > 0) WdlRow(if (c == Color.WHITE) "White" else "Black", wdl)
+                    if (wdl.total > 0) WdlRow(if (c == Color.WHITE) stringResource(R.string.white) else stringResource(R.string.black), wdl)
                 }
             }
             report.adaptive?.let { a ->
-                Section("Adaptive bot") {
-                    WdlRow("${a.games} game${if (a.games == 1) "" else "s"}", a.results)
+                Section(stringResource(R.string.coach_adaptive)) {
+                    WdlRow(pluralStringResource(R.plurals.games_count, a.games, a.games), a.results)
                     Spacer(Modifier.height(6.dp))
-                    Text(adaptiveSummary(a), style = MaterialTheme.typography.bodyMedium)
+                    Text(adaptiveSummary(a).map { it.text() }.joinToString(" "), style = MaterialTheme.typography.bodyMedium)
                 }
             }
-            Section("Results by bot level") {
-                report.resultsByLevel.filter { it.value.total > 0 }.forEach { (lvl, wdl) -> WdlRow(com.improvechess.engine.BotLevels.name(lvl).replaceFirstChar { it.uppercase() }, wdl) }
+            Section(stringResource(R.string.coach_by_level)) {
+                report.resultsByLevel.filter { it.value.total > 0 }.forEach { (lvl, wdl) -> WdlRow(Labels.botNameCap(lvl).text(), wdl) }
             }
-            Section("Accuracy trend") {
+            Section(stringResource(R.string.coach_trend)) {
                 if (report.trend.size >= 2) TrendChart(report.trend.map { it.accuracy })
                 Spacer(Modifier.height(6.dp))
                 Text(
                     when (report.trendDirection) {
-                        Trend.IMPROVING -> "Improving: your last 5 games are more accurate than the 5 before."
-                        Trend.DECLINING -> "Dipping: your last 5 games are less accurate than the 5 before."
-                        Trend.STEADY -> "Steady over your last 10 games."
-                        Trend.NOT_ENOUGH_DATA -> "Play at least 6 games to see a trend."
+                        Trend.IMPROVING -> stringResource(R.string.coach_trend_up)
+                        Trend.DECLINING -> stringResource(R.string.coach_trend_down)
+                        Trend.STEADY -> stringResource(R.string.coach_trend_steady)
+                        Trend.NOT_ENOUGH_DATA -> stringResource(R.string.coach_trend_none)
                     },
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
             if (report.allWeaknesses.size > 3) {
-                Section("All patterns") {
+                Section(stringResource(R.string.coach_all_patterns)) {
                     report.allWeaknesses.drop(3).forEach {
                         Row(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
-                            Text(it.weakness.title, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                            Text("${it.occurrences}×", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(stringResource(it.weakness.title), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                            Text(stringResource(R.string.coach_times, it.occurrences), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }
@@ -168,23 +174,25 @@ private fun WeaknessCard(rank: Int, w: WeaknessStat, onOpenExample: (Long, Int) 
                 Text("$rank", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("Learn: ${w.weakness.skill}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.coach_learn, stringResource(w.weakness.skill)), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     Text(
-                        "${w.weakness.title} cost you about ${"%.1f".format(java.util.Locale.ROOT, w.totalCost / 100.0)} pawns " +
-                            "in ${w.gamesAffected} game${if (w.gamesAffected == 1) "" else "s"} (${w.occurrences}×)",
+                        pluralStringResource(
+                            R.plurals.coach_cost, w.gamesAffected,
+                            w.gamesAffected, stringResource(w.weakness.title), w.totalCost / 100.0, w.occurrences,
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
             Spacer(Modifier.height(10.dp))
-            Text("What to study", style = MaterialTheme.typography.labelLarge)
-            Text(w.weakness.study, style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(R.string.coach_what_to_study), style = MaterialTheme.typography.labelLarge)
+            Text(stringResource(w.weakness.study), style = MaterialTheme.typography.bodyMedium)
             Spacer(Modifier.height(8.dp))
-            Text("Practice", style = MaterialTheme.typography.labelLarge)
-            Text(w.weakness.practice, style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(R.string.coach_practice), style = MaterialTheme.typography.labelLarge)
+            Text(stringResource(w.weakness.practice), style = MaterialTheme.typography.bodyMedium)
             w.examples.firstOrNull()?.let { (gameId, ply) ->
-                TextButton(onClick = { onOpenExample(gameId, ply) }) { Text("See an example from your games") }
+                TextButton(onClick = { onOpenExample(gameId, ply) }) { Text(stringResource(R.string.coach_see_example)) }
             }
         }
     }
@@ -195,7 +203,7 @@ private fun PhaseBars(report: CoachReport) {
     Phase.entries.forEach { p ->
         val acc = report.phaseAccuracy[p] ?: return@forEach
         Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(p.label, Modifier.width(96.dp), style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(Labels.of(p)), Modifier.width(96.dp), style = MaterialTheme.typography.bodyMedium)
             Box(
                 Modifier.weight(1f).height(14.dp).clip(RoundedCornerShape(7.dp)),
             ) {
@@ -204,7 +212,7 @@ private fun PhaseBars(report: CoachReport) {
                     drawRect(QualityColors.Good, size = size.copy(width = size.width * (acc / 100).toFloat()))
                 }
             }
-            Text("${acc.roundToInt()}%", Modifier.width(48.dp).padding(start = 8.dp), style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(R.string.percent, acc.roundToInt()), Modifier.width(48.dp).padding(start = 8.dp), style = MaterialTheme.typography.bodyMedium)
         }
     }
 }
@@ -222,7 +230,7 @@ private fun WdlRow(label: String, wdl: Wdl) {
                 if (wdl.losses > 0) Canvas(Modifier.weight(wdl.losses.toFloat()).fillMaxHeight()) { drawRect(QualityColors.Blunder) }
             }
         }
-        Text("${wdl.wins}W ${wdl.draws}D ${wdl.losses}L", Modifier.padding(start = 8.dp), style = MaterialTheme.typography.bodySmall)
+        Text(stringResource(R.string.wdl, wdl.wins, wdl.draws, wdl.losses), Modifier.padding(start = 8.dp), style = MaterialTheme.typography.bodySmall)
     }
 }
 
@@ -253,19 +261,16 @@ private fun TrendChart(values: List<Double>) {
 }
 
 
-private fun adaptiveSummary(a: com.improvechess.analysis.AdaptiveStats): String = buildString {
-    val pct = kotlin.math.round(a.userScore * 100).toInt()
-    append("You scored $pct%. ")
+private fun adaptiveSummary(a: com.improvechess.analysis.AdaptiveStats): List<Msg> = buildList {
+    add(Msg.of(R.string.coach_adaptive_score, kotlin.math.round(a.userScore * 100).toInt()))
     if (a.userAccuracy != null && a.botAccuracy != null) {
-        val you = kotlin.math.round(a.userAccuracy).toInt()
-        val bot = kotlin.math.round(a.botAccuracy).toInt()
-        append("Accuracy: you $you%, bot $bot%. ")
+        add(Msg.of(R.string.coach_adaptive_accuracy, kotlin.math.round(a.userAccuracy).toInt(), kotlin.math.round(a.botAccuracy).toInt()))
     }
-    append(
+    add(
         when {
-            a.scale > 1.0 -> "You have been losing more than half, so the bot now makes its mistakes about ${kotlin.math.round((a.scale - 1) * 100).toInt()}% bigger."
-            a.scale < 1.0 -> "You have been winning most games, so the bot now plays about ${kotlin.math.round((1 - a.scale) * 100).toInt()}% more precisely than your profile."
-            else -> "Results are even, so the bot copies your move quality as it is."
+            a.scale > 1.0 -> Msg.of(R.string.coach_adaptive_weaker, kotlin.math.round((a.scale - 1) * 100).toInt())
+            a.scale < 1.0 -> Msg.of(R.string.coach_adaptive_stronger, kotlin.math.round((1 - a.scale) * 100).toInt())
+            else -> Msg.of(R.string.coach_adaptive_even)
         }
     )
 }

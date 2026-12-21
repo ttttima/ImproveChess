@@ -29,6 +29,11 @@ when the game is over.
 - Takebacks are off by default (Settings). No clocks in v1.
 - "Show last moves" (Settings, off by default) draws the last 5 moves as arrows during a game:
   yours in blue, the bot's in orange, older ones fainter. It only draws; the game is unchanged.
+- English, Polish and Russian. Settings → Language picks one or follows the phone; on
+  Android 13+ the choice also appears in the phone's per-app language settings. All text,
+  including the coach's advice, lives in `res/values*/strings.xml`, and a unit test fails if
+  a string is missing from a language or its placeholders differ. Chess notation (SAN) and
+  exported PGN files stay in English.
 - An unfinished game survives the app being killed and resumes where you left it.
 
 **Bot**

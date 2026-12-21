@@ -1,5 +1,7 @@
 package com.improvechess.ui.screens
 
+import com.improvechess.text.Msg
+import com.improvechess.R
 import android.os.SystemClock
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -51,8 +53,8 @@ data class GameUiState(
     val pendingPromotion: Pair<Int, Int>? = null,
     val canTakeback: Boolean = false,
     val drawOfferPending: Boolean = false,
-    val message: String? = null,
-    val error: String? = null,
+    val message: Msg? = null,
+    val error: Msg? = null,
 )
 
 class GameViewModel(
@@ -90,7 +92,7 @@ class GameViewModel(
     private suspend fun load() {
         val g = c.games.get(gameId)
         if (g == null) {
-            _state.update { it.copy(loading = false, error = "This game no longer exists.") }
+            _state.update { it.copy(loading = false, error = Msg.of(R.string.game_missing)) }
             return
         }
         userColor = g.color
@@ -251,7 +253,7 @@ class GameViewModel(
                     c.bot.chooseMove(fen, BotLevels.forLevel(level))
                 }
             }.getOrElse {
-                _state.update { s -> s.copy(message = "Engine problem: playing a fallback move.") }
+                _state.update { s -> s.copy(message = Msg.of(R.string.game_engine_fallback)) }
                 session.legalMovesUci().random()
             }
             // A short minimum delay so instant replies don't feel mechanical.
@@ -283,7 +285,7 @@ class GameViewModel(
             val accepted = runCatching { c.bot.acceptsDraw(session.fen) }.getOrDefault(false)
             _state.update { it.copy(drawOfferPending = false) }
             if (accepted) finish(GameResult.DRAW, EndReason.DRAW_AGREED)
-            else _state.update { it.copy(message = "The bot declines the draw.") }
+            else _state.update { it.copy(message = Msg.of(R.string.game_draw_declined)) }
         }
     }
 

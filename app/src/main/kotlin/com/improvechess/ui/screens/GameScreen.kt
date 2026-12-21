@@ -1,5 +1,10 @@
 package com.improvechess.ui.screens
 
+import com.improvechess.ui.board.pieceName
+import com.improvechess.text.text
+import com.improvechess.text.Labels
+import com.improvechess.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.fadeIn
@@ -92,7 +97,7 @@ fun GameScreen(
         }
     }
     LaunchedEffect(st.message) {
-        st.message?.let { snackbar.showSnackbar(it); vm.dismissMessage() }
+        st.message?.let { snackbar.showSnackbar(it.resolve(context.resources)); vm.dismissMessage() }
     }
 
     Scaffold(
@@ -100,16 +105,16 @@ fun GameScreen(
             TopAppBar(
                 title = {
                     Column {
-                        Text("Bot · ${BotLevels.name(st.level)}", style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.game_title, Labels.botName(st.level).text()), style = MaterialTheme.typography.titleMedium)
                         Text(
-                            BotLevels.label(st.level),
+                            Labels.botLabel(st.level).text(),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") }
+                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) }
                 },
             )
         },
@@ -121,7 +126,7 @@ fun GameScreen(
         ) {
             val botColor = st.userColor.opposite
             PlayerStrip(
-                name = "Bot",
+                name = stringResource(R.string.bot),
                 captured = if (botColor == Color.WHITE) st.material.capturedByWhite else st.material.capturedByBlack,
                 advantage = st.material.balance * botColor.sign,
                 thinking = st.botThinking,
@@ -148,7 +153,7 @@ fun GameScreen(
                 onDragMove = vm::attemptMove,
             )
             PlayerStrip(
-                name = "You",
+                name = stringResource(R.string.you),
                 captured = if (st.userColor == Color.WHITE) st.material.capturedByWhite else st.material.capturedByBlack,
                 advantage = st.material.balance * st.userColor.sign,
                 thinking = false,
@@ -161,15 +166,15 @@ fun GameScreen(
                     horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
                 ) {
                     OutlinedButton(onClick = { confirmResign = true }, enabled = !st.loading) {
-                        Icon(Icons.Filled.Flag, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Resign")
+                        Icon(Icons.Filled.Flag, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.game_resign))
                     }
                     OutlinedButton(onClick = vm::offerDraw, enabled = st.userTurn && !st.drawOfferPending) {
                         Icon(Icons.Filled.Handshake, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp))
-                        Text(if (st.drawOfferPending) "Asking…" else "Offer draw")
+                        Text(stringResource(if (st.drawOfferPending) R.string.game_asking else R.string.game_offer_draw))
                     }
                     if (st.canTakeback || (settings?.takebacksEnabled == true)) {
                         OutlinedButton(onClick = vm::takeback, enabled = st.canTakeback) {
-                            Icon(Icons.AutoMirrored.Filled.Undo, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Undo")
+                            Icon(Icons.AutoMirrored.Filled.Undo, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.game_undo))
                         }
                     }
                 }
@@ -178,8 +183,8 @@ fun GameScreen(
                     Modifier.fillMaxWidth().padding(16.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
                 ) {
-                    Button(onClick = { onReview(st.gameId) }) { Text("Review game") }
-                    OutlinedButton(onClick = onNewGame) { Text("New game") }
+                    Button(onClick = { onReview(st.gameId) }) { Text(stringResource(R.string.game_review)) }
+                    OutlinedButton(onClick = onNewGame) { Text(stringResource(R.string.new_game)) }
                 }
             }
         }
@@ -188,10 +193,10 @@ fun GameScreen(
     if (confirmResign) {
         AlertDialog(
             onDismissRequest = { confirmResign = false },
-            title = { Text("Resign this game?") },
-            text = { Text("The game will be saved as a loss and analysed.") },
-            confirmButton = { TextButton(onClick = { confirmResign = false; vm.resign() }) { Text("Resign") } },
-            dismissButton = { TextButton(onClick = { confirmResign = false }) { Text("Keep playing") } },
+            title = { Text(stringResource(R.string.game_resign_title)) },
+            text = { Text(stringResource(R.string.game_resign_text)) },
+            confirmButton = { TextButton(onClick = { confirmResign = false; vm.resign() }) { Text(stringResource(R.string.game_resign)) } },
+            dismissButton = { TextButton(onClick = { confirmResign = false }) { Text(stringResource(R.string.game_keep_playing)) } },
         )
     }
 
@@ -202,18 +207,18 @@ fun GameScreen(
     if (st.status.isOver && !resultDismissed && !st.loading) {
         val userWon = st.status.result == GameResult.winFor(st.userColor)
         val title = when {
-            st.status.result == GameResult.DRAW -> "Draw"
-            userWon -> "You won!"
-            else -> "You lost"
+            st.status.result == GameResult.DRAW -> stringResource(R.string.game_draw)
+            userWon -> stringResource(R.string.game_you_won)
+            else -> stringResource(R.string.game_you_lost)
         }
         AlertDialog(
             onDismissRequest = { resultDismissed = true },
             title = { Text(title) },
             text = {
-                Text("${st.status.reason?.label ?: ""}. Your moves are being analysed in the background; the review will show what to learn from this game.")
+                Text(stringResource(R.string.game_over_text, st.status.reason?.let { stringResource(Labels.of(it)) } ?: ""))
             },
-            confirmButton = { TextButton(onClick = { resultDismissed = true; onReview(st.gameId) }) { Text("Review") } },
-            dismissButton = { TextButton(onClick = { resultDismissed = true; onNewGame() }) { Text("New game") } },
+            confirmButton = { TextButton(onClick = { resultDismissed = true; onReview(st.gameId) }) { Text(stringResource(R.string.game_review_short)) } },
+            dismissButton = { TextButton(onClick = { resultDismissed = true; onNewGame() }) { Text(stringResource(R.string.new_game)) } },
         )
     }
 }
@@ -235,7 +240,7 @@ private fun PlayerStrip(name: String, captured: List<Char>, advantage: Int, thin
             }
             Spacer(Modifier.weight(1f))
             AnimatedVisibility(thinking, enter = fadeIn(tween(150)), exit = fadeOut(tween(150))) {
-                Text("thinking…", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.game_thinking), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
@@ -273,18 +278,18 @@ fun MoveList(sans: List<String>, modifier: Modifier = Modifier, current: Int? = 
 private fun PromotionDialog(color: Color, onPick: (Char?) -> Unit) {
     AlertDialog(
         onDismissRequest = { onPick(null) },
-        title = { Text("Promote to") },
+        title = { Text(stringResource(R.string.game_promote_to)) },
         text = {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                 listOf('q', 'r', 'b', 'n').forEach { p ->
                     val ch = if (color == Color.WHITE) p.uppercaseChar() else p
                     IconButton(onClick = { onPick(p) }, modifier = Modifier.size(64.dp)) {
-                        Image(painterResource(pieceDrawable(ch)), contentDescription = "Promote to $p", Modifier.size(56.dp))
+                        Image(painterResource(pieceDrawable(ch)), contentDescription = pieceName(ch), Modifier.size(56.dp))
                     }
                 }
             }
         },
         confirmButton = {},
-        dismissButton = { TextButton(onClick = { onPick(null) }) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = { onPick(null) }) { Text(stringResource(R.string.cancel)) } },
     )
 }

@@ -1,5 +1,11 @@
 package com.improvechess.ui.screens
 
+import com.improvechess.text.AppLanguage
+import com.improvechess.text.text
+import com.improvechess.text.Msg
+import com.improvechess.text.Labels
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.expandVertically
@@ -111,7 +117,7 @@ fun HomeScreen(
             Spacer(Modifier.height(12.dp))
             Text("ImproveChess", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
             Text(
-                "Play. Review. Get better.",
+                stringResource(R.string.home_tagline),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -123,11 +129,11 @@ fun HomeScreen(
                     val unfinished = loaded?.game
                     unfinished?.let { g ->
                         Button(onClick = { onContinue(g.id) }, modifier = Modifier.fillMaxWidth().height(56.dp)) {
-                            Text("Continue game · move ${g.moves.size / 2 + 1}")
+                            Text(stringResource(R.string.home_continue, g.moves.size / 2 + 1))
                         }
                         Spacer(Modifier.height(12.dp))
                     }
-                    val newGameButton: @Composable () -> Unit = { Text("New game") }
+                    val newGameButton: @Composable () -> Unit = { Text(stringResource(R.string.new_game)) }
                     if (unfinished == null) {
                         Button(onClick = onNewGame, modifier = Modifier.fillMaxWidth().height(56.dp)) { newGameButton() }
                     } else {
@@ -138,10 +144,10 @@ fun HomeScreen(
             Spacer(Modifier.height(24.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 FilledTonalButton(onClick = onHistory, modifier = Modifier.weight(1f).height(52.dp)) {
-                    Icon(Icons.Filled.History, null); Spacer(Modifier.width(8.dp)); Text("History")
+                    Icon(Icons.Filled.History, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.home_history))
                 }
                 FilledTonalButton(onClick = onCoach, modifier = Modifier.weight(1f).height(52.dp)) {
-                    Icon(Icons.Filled.School, null); Spacer(Modifier.width(8.dp)); Text("Coach")
+                    Icon(Icons.Filled.School, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.home_coach))
                 }
             }
             UpdateCard(update, showIdle = false, modifier = Modifier.padding(top = 24.dp))
@@ -151,16 +157,16 @@ fun HomeScreen(
                 Card(Modifier.fillMaxWidth().padding(top = 24.dp)) {
                     Column(Modifier.padding(16.dp)) {
                         Text(
-                            if (a.change > 0) "Ready for level ${a.suggestedLevel}?" else "Try level ${a.suggestedLevel}",
+                            if (a.change > 0) stringResource(R.string.home_ready_for_level, a.suggestedLevel) else stringResource(R.string.home_try_level, a.suggestedLevel),
                             style = MaterialTheme.typography.titleMedium,
                         )
                         Spacer(Modifier.height(4.dp))
-                        Text(a.reason, style = MaterialTheme.typography.bodyMedium)
+                        Text(a.reason.text(), style = MaterialTheme.typography.bodyMedium)
                     }
                 }
             }
             Spacer(Modifier.height(24.dp))
-            IconButton(onClick = onSettings) { Icon(Icons.Filled.Settings, "Settings") }
+            IconButton(onClick = onSettings) { Icon(Icons.Filled.Settings, stringResource(R.string.home_settings)) }
         }
     }
 }
@@ -191,12 +197,12 @@ fun NewGameScreen(
     }
     Scaffold(topBar = {
         TopAppBar(
-            title = { Text("New game") },
-            navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
+            title = { Text(stringResource(R.string.new_game)) },
+            navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) } },
         )
     }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).padding(24.dp)) {
-            Text("Play as", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.new_play_as), style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(12.dp))
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                 ColorChoice.entries.forEachIndexed { i, c ->
@@ -205,16 +211,24 @@ fun NewGameScreen(
                         onClick = { color = c },
                         shape = SegmentedButtonDefaults.itemShape(i, ColorChoice.entries.size),
                     ) {
-                        Text(c.name.lowercase().replaceFirstChar { it.uppercase() })
+                        Text(
+                            stringResource(
+                                when (c) {
+                                    ColorChoice.WHITE -> R.string.white
+                                    ColorChoice.BLACK -> R.string.black
+                                    ColorChoice.RANDOM -> R.string.random
+                                }
+                            )
+                        )
                     }
                 }
             }
             Spacer(Modifier.height(32.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Adaptive bot", style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.new_adaptive), style = MaterialTheme.typography.titleMedium)
                     Text(
-                        "Plays moves as good as yours",
+                        stringResource(R.string.new_adaptive_sub),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -224,15 +238,15 @@ fun NewGameScreen(
             Spacer(Modifier.height(16.dp))
             if (adaptive) {
                 Text(
-                    adaptiveDescription(profile),
+                    adaptiveDescription(profile).map { it.text() }.joinToString(" "),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             } else {
             Row(verticalAlignment = Alignment.Bottom) {
-                Text("Bot level", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.new_bot_level), style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.weight(1f))
-                Text("$level · ${BotLevels.forLevel(level).label}", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                Text(stringResource(R.string.new_level_value, level, Labels.botLabel(level).text()), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
             }
             Slider(
                 value = level.toFloat(),
@@ -242,10 +256,10 @@ fun NewGameScreen(
             )
             Text(
                 when {
-                    level <= 3 -> "Makes human-like mistakes. Good for learning the basics."
-                    level <= 6 -> "Solid club play. Punishes loose pieces."
-                    level <= 8 -> "Strong and precise."
-                    else -> "Near full engine strength."
+                    level <= 3 -> stringResource(R.string.new_level_desc_easy)
+                    level <= 6 -> stringResource(R.string.new_level_desc_club)
+                    level <= 8 -> stringResource(R.string.new_level_desc_strong)
+                    else -> stringResource(R.string.new_level_desc_max)
                 },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -253,7 +267,7 @@ fun NewGameScreen(
             }
             Spacer(Modifier.weight(1f))
             Text(
-                "No hints during the game. Your coach reviews it afterwards.",
+                stringResource(R.string.new_no_hints),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -262,24 +276,59 @@ fun NewGameScreen(
                 onClick = { starting = true; vm.startGame(color, if (adaptive) BotLevels.ADAPTIVE else level, onStarted) },
                 enabled = !starting,
                 modifier = Modifier.fillMaxWidth().height(56.dp),
-            ) { Text("Start") }
+            ) { Text(stringResource(R.string.new_start)) }
         }
     }
 }
 
-private fun adaptiveDescription(p: AdaptiveProfile?): String = when {
-    p == null -> "Reading your games…"
-    p.usesDefault -> "Not enough analysed games yet (${p.losses.size} of ${AdaptiveProfile.MIN_MOVES} moves). " +
-        "It starts like a casual player and copies you once you have played a few games."
-    else -> "Copies your last ${p.losses.size} analysed moves: you lose about " +
-        String.format(java.util.Locale.ROOT, "%.1f", p.averageLoss / 100.0) + " pawns per move, and " +
-        "${kotlin.math.round(p.seriousShare * 100).toInt()}% of your moves are mistakes or blunders. " +
-        "The bot plays the same way, and gets stronger as you improve." +
+private fun adaptiveDescription(p: AdaptiveProfile?): List<Msg> = when {
+    p == null -> listOf(Msg.of(R.string.adaptive_reading))
+    p.usesDefault -> listOf(Msg.of(R.string.adaptive_default, p.losses.size, AdaptiveProfile.MIN_MOVES))
+    else -> listOfNotNull(
+        Msg.of(R.string.adaptive_profile, p.losses.size, p.averageLoss / 100.0, kotlin.math.round(p.seriousShare * 100).toInt()),
         when {
-            p.scale > 1.0 -> " You have been losing most adaptive games, so it currently plays a little weaker."
-            p.scale < 1.0 -> " You have been winning most adaptive games, so it currently plays a little stronger."
-            else -> ""
+            p.scale > 1.0 -> Msg.of(R.string.adaptive_weaker_now)
+            p.scale < 1.0 -> Msg.of(R.string.adaptive_stronger_now)
+            else -> null
+        },
+    )
+}
+
+/** Language choice: follow the phone, or one of the app's languages, each named in itself. */
+@Composable
+private fun LanguagePicker() {
+    val context = LocalContext.current
+    val current = remember { AppLanguage.current(context) }
+    Text(stringResource(R.string.settings_language), Modifier.padding(16.dp), style = MaterialTheme.typography.titleSmall)
+    (listOf("") + AppLanguage.SUPPORTED).forEach { tag ->
+        val selected = current == tag || (current !in AppLanguage.SUPPORTED && tag.isEmpty())
+        Row(
+            Modifier.fillMaxWidth()
+                .selectable(selected = selected, role = Role.RadioButton, onClick = {
+                    if (!selected) context.findActivity()?.let { AppLanguage.set(it, tag) }
+                })
+                .padding(horizontal = 16.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            RadioButton(selected = selected, onClick = null)
+            Spacer(Modifier.width(12.dp))
+            Text(
+                when (tag) {
+                    "" -> stringResource(R.string.settings_language_system)
+                    "en" -> "English"
+                    "pl" -> "Polski"
+                    "ru" -> "Русский"
+                    else -> tag
+                }
+            )
         }
+    }
+}
+
+private tailrec fun android.content.Context.findActivity(): android.app.Activity? = when (this) {
+    is android.app.Activity -> this
+    is android.content.ContextWrapper -> baseContext.findActivity()
+    else -> null
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -292,8 +341,8 @@ fun HistoryScreen(
     val games by vm.games.collectAsStateWithLifecycle()
     Scaffold(topBar = {
         TopAppBar(
-            title = { Text("History") },
-            navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
+            title = { Text(stringResource(R.string.history_title)) },
+            navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) } },
         )
     }) { padding ->
         val list = games
@@ -304,8 +353,8 @@ fun HistoryScreen(
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text("No games yet", style = MaterialTheme.typography.titleMedium)
-                Text("Finished games appear here with their analysis.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.history_empty), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.history_empty_sub), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             else -> LazyColumn(Modifier.fillMaxSize().padding(padding)) {
                 items(list, key = { it.id }) { g ->
@@ -321,25 +370,25 @@ fun HistoryScreen(
 private fun GameRow(g: GameEntity, onClick: () -> Unit) {
     val date = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(g.startedAt))
     val (label, color) = when (g.outcome) {
-        Outcome.WIN -> "Won" to QualityColors.Best
-        Outcome.LOSS -> "Lost" to QualityColors.Blunder
-        Outcome.DRAW -> "Draw" to MaterialTheme.colorScheme.onSurfaceVariant
+        Outcome.WIN -> stringResource(R.string.history_won) to QualityColors.Best
+        Outcome.LOSS -> stringResource(R.string.history_lost) to QualityColors.Blunder
+        Outcome.DRAW -> stringResource(R.string.history_draw) to MaterialTheme.colorScheme.onSurfaceVariant
         null -> "—" to MaterialTheme.colorScheme.onSurfaceVariant
     }
     ListItem(
         modifier = Modifier.clickable(onClick = onClick),
         headlineContent = {
-            Text("You (${if (g.color == Color.WHITE) "White" else "Black"}) vs ${BotLevels.name(g.botLevel)}")
+            Text(stringResource(R.string.history_vs, if (g.color == Color.WHITE) stringResource(R.string.white) else stringResource(R.string.black), Labels.botName(g.botLevel).text()))
         },
         supportingContent = {
             val analysis = when (g.analysisState) {
-                AnalysisState.DONE -> g.accuracy?.let { "Accuracy ${kotlin.math.round(it).toInt()}%" } ?: ""
-                AnalysisState.FAILED -> "Analysis failed"
-                else -> "Analysing…"
+                AnalysisState.DONE -> g.accuracy?.let { stringResource(R.string.history_accuracy, kotlin.math.round(it).toInt()) } ?: ""
+                AnalysisState.FAILED -> stringResource(R.string.history_analysis_failed)
+                else -> stringResource(R.string.history_analysing)
             }
             val moves = g.moves.size / 2 + g.moves.size % 2
             Text(
-                listOf(date, "$moves move${if (moves == 1) "" else "s"}", analysis).filter { it.isNotEmpty() }.joinToString(" · "),
+                listOf(date, pluralStringResource(R.plurals.moves_count, moves, moves), analysis).filter { it.isNotEmpty() }.joinToString(" · "),
                 maxLines = 2,
             )
         },
@@ -348,7 +397,7 @@ private fun GameRow(g: GameEntity, onClick: () -> Unit) {
                 Text(label, color = color, fontWeight = FontWeight.SemiBold)
                 g.endReason?.let {
                     Text(
-                        runCatching { com.improvechess.chess.EndReason.valueOf(it).label }.getOrDefault(""),
+                        runCatching { com.improvechess.chess.EndReason.valueOf(it) }.getOrNull()?.let { r -> stringResource(Labels.of(r)) } ?: "",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -368,7 +417,8 @@ fun SettingsScreen(
     val s by vm.settings.collectAsStateWithLifecycle()
     val message by vm.message.collectAsStateWithLifecycle()
     val update by vm.update.collectAsStateWithLifecycle()
-    val resolver = LocalContext.current.contentResolver
+    val context = LocalContext.current
+    val resolver = context.contentResolver
     val snackbar = remember { SnackbarHostState() }
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/x-chess-pgn")) { uri ->
         if (uri != null) vm.exportGames(resolver, uri)
@@ -377,21 +427,23 @@ fun SettingsScreen(
         if (uri != null) vm.importGames(resolver, uri)
     }
     LaunchedEffect(message) {
-        message?.let { snackbar.showSnackbar(it); vm.messageShown() }
+        message?.let { snackbar.showSnackbar(it.resolve(context.resources)); vm.messageShown() }
     }
     Scaffold(snackbarHost = { SnackbarHost(snackbar) }, topBar = {
         TopAppBar(
-            title = { Text("Settings") },
-            navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
+            title = { Text(stringResource(R.string.settings_title)) },
+            navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) } },
         )
     }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
-            SwitchRow("Allow takebacks", "Undo your last move during a game", s.takebacksEnabled, vm::setTakebacks)
-            SwitchRow("Show last moves", "Arrows for the last 5 moves in a game, yours and the bot's", s.moveArrows, vm::setMoveArrows)
-            SwitchRow("Sounds", "Move and capture sounds", s.soundEnabled, vm::setSound)
-            SwitchRow("Haptics", "Vibrate on moves", s.hapticsEnabled, vm::setHaptics)
+            SwitchRow(stringResource(R.string.settings_takebacks), stringResource(R.string.settings_takebacks_sub), s.takebacksEnabled, vm::setTakebacks)
+            SwitchRow(stringResource(R.string.settings_arrows), stringResource(R.string.settings_arrows_sub), s.moveArrows, vm::setMoveArrows)
+            SwitchRow(stringResource(R.string.settings_sounds), stringResource(R.string.settings_sounds_sub), s.soundEnabled, vm::setSound)
+            SwitchRow(stringResource(R.string.settings_haptics), stringResource(R.string.settings_haptics_sub), s.hapticsEnabled, vm::setHaptics)
             HorizontalDivider()
-            Text("Theme", Modifier.padding(16.dp), style = MaterialTheme.typography.titleSmall)
+            LanguagePicker()
+            HorizontalDivider(Modifier.padding(top = 8.dp))
+            Text(stringResource(R.string.settings_theme), Modifier.padding(16.dp), style = MaterialTheme.typography.titleSmall)
             ThemeMode.entries.forEach { mode ->
                 Row(
                     Modifier.fillMaxWidth()
@@ -403,51 +455,51 @@ fun SettingsScreen(
                     Spacer(Modifier.width(12.dp))
                     Text(
                         when (mode) {
-                            ThemeMode.SYSTEM -> "Follow system"
-                            ThemeMode.LIGHT -> "Light"
-                            ThemeMode.DARK -> "Dark"
+                            ThemeMode.SYSTEM -> stringResource(R.string.settings_theme_system)
+                            ThemeMode.LIGHT -> stringResource(R.string.settings_theme_light)
+                            ThemeMode.DARK -> stringResource(R.string.settings_theme_dark)
                         }
                     )
                 }
             }
             HorizontalDivider(Modifier.padding(top = 8.dp))
-            Text("Updates", Modifier.padding(16.dp), style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.settings_updates), Modifier.padding(16.dp), style = MaterialTheme.typography.titleSmall)
             SwitchRow(
-                "Check automatically",
-                "Look for a new version on GitHub when the app starts, once a day",
+                stringResource(R.string.settings_auto_update),
+                stringResource(R.string.settings_auto_update_sub),
                 s.autoUpdateCheck,
                 vm::setAutoUpdateCheck,
             )
             ListItem(
                 modifier = Modifier.clickable { vm.checkForUpdate() },
                 leadingContent = { Icon(Icons.Filled.Refresh, null) },
-                headlineContent = { Text("Check for updates") },
-                supportingContent = { Text("Installed: ${BuildConfig.VERSION_NAME}") },
+                headlineContent = { Text(stringResource(R.string.settings_check_updates)) },
+                supportingContent = { Text(stringResource(R.string.settings_installed, BuildConfig.VERSION_NAME)) },
             )
             UpdateCard(update, showIdle = true, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp))
             HorizontalDivider(Modifier.padding(top = 8.dp))
-            Text("Your games", Modifier.padding(16.dp), style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.settings_your_games), Modifier.padding(16.dp), style = MaterialTheme.typography.titleSmall)
             ListItem(
                 modifier = Modifier.clickable {
                     val day = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.ROOT).format(java.util.Date())
                     exportLauncher.launch("improvechess-games-$day.pgn")
                 },
                 leadingContent = { Icon(Icons.Filled.Upload, null) },
-                headlineContent = { Text("Export games") },
-                supportingContent = { Text("Save all games as a PGN file. Keep it as a backup: uninstalling deletes your history.") },
+                headlineContent = { Text(stringResource(R.string.settings_export)) },
+                supportingContent = { Text(stringResource(R.string.settings_export_sub)) },
             )
             ListItem(
                 modifier = Modifier.clickable { importLauncher.launch(arrayOf("*/*")) },
                 leadingContent = { Icon(Icons.Filled.Download, null) },
-                headlineContent = { Text("Import games") },
-                supportingContent = { Text("Restore games from an exported PGN file. They are analysed again.") },
+                headlineContent = { Text(stringResource(R.string.settings_import)) },
+                supportingContent = { Text(stringResource(R.string.settings_import_sub)) },
             )
             HorizontalDivider(Modifier.padding(top = 8.dp))
             ListItem(
                 modifier = Modifier.clickable(onClick = onAbout),
                 leadingContent = { Icon(Icons.Filled.Info, null) },
-                headlineContent = { Text("About & licenses") },
-                supportingContent = { Text("Version ${BuildConfig.VERSION_NAME}") },
+                headlineContent = { Text(stringResource(R.string.settings_about)) },
+                supportingContent = { Text(stringResource(R.string.settings_version, BuildConfig.VERSION_NAME)) },
             )
         }
     }
@@ -469,8 +521,8 @@ fun AboutScreen(onBack: () -> Unit) {
     val uri = LocalUriHandler.current
     Scaffold(topBar = {
         TopAppBar(
-            title = { Text("About") },
-            navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
+            title = { Text(stringResource(R.string.about_title)) },
+            navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) } },
         )
     }) { padding ->
         Column(
@@ -478,30 +530,29 @@ fun AboutScreen(onBack: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text("ImproveChess ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.titleLarge)
-            Text("A calm chess app that records your games and coaches you afterwards. Free software under the GNU General Public License v3.0.")
+            Text(stringResource(R.string.about_intro))
             Credit(
                 "Stockfish",
-                "Chess engine by the Stockfish developers (see AUTHORS). Licensed under the GNU GPL v3.0. " +
-                    "The engine and its neural network are bundled unmodified; source is included in this app's repository.",
+                stringResource(R.string.about_stockfish),
                 "https://stockfishchess.org",
             ) { uri.openUri(it) }
             Credit(
                 "chesslib",
-                "Chess rules library by Ben-Hur Carlos Vieira Langoni Junior. Apache License 2.0.",
+                stringResource(R.string.about_chesslib),
                 "https://github.com/bhlangonijr/chesslib",
             ) { uri.openUri(it) }
             Credit(
-                "cburnett pieces",
-                "Chess piece set by Colin M.L. Burnett, CC BY-SA 3.0 / GPLv2+, via lichess.org.",
+                stringResource(R.string.about_pieces_title),
+                stringResource(R.string.about_pieces),
                 "https://github.com/lichess-org/lila/tree/master/public/piece/cburnett",
             ) { uri.openUri(it) }
             Credit(
-                "Source code",
+                stringResource(R.string.about_source),
                 "github.com/ttttima/ImproveChess",
                 "https://github.com/ttttima/ImproveChess",
             ) { uri.openUri(it) }
             Text(
-                "Move classification and accuracy use the win-probability model popularised by lichess.org.",
+                stringResource(R.string.about_model),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

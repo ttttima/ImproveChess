@@ -1,5 +1,9 @@
 package com.improvechess.ui.screens
 
+import com.improvechess.text.text
+import com.improvechess.text.Labels
+import com.improvechess.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -98,9 +102,9 @@ fun ReviewScreen(
 
     Scaffold(topBar = {
         TopAppBar(
-            title = { Text("Game review") },
-            navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
-            actions = { IconButton(onClick = { confirmDelete = true }) { Icon(Icons.Filled.Delete, "Delete game") } },
+            title = { Text(stringResource(R.string.review_title)) },
+            navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) } },
+            actions = { IconButton(onClick = { confirmDelete = true }) { Icon(Icons.Filled.Delete, stringResource(R.string.review_delete)) } },
         )
     }) { padding ->
         if (game == null) return@Scaffold
@@ -122,10 +126,10 @@ fun ReviewScreen(
                 arrows = arrows,
             )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                IconButton(onClick = { index = 0 }) { Icon(Icons.Filled.FirstPage, "Start") }
-                IconButton(onClick = { index = (i - 1).coerceAtLeast(0) }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "Previous move") }
-                IconButton(onClick = { index = (i + 1).coerceAtMost(lastIndex) }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Next move") }
-                IconButton(onClick = { index = lastIndex }) { Icon(Icons.Filled.LastPage, "End") }
+                IconButton(onClick = { index = 0 }) { Icon(Icons.Filled.FirstPage, stringResource(R.string.review_start)) }
+                IconButton(onClick = { index = (i - 1).coerceAtLeast(0) }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.review_previous)) }
+                IconButton(onClick = { index = (i + 1).coerceAtMost(lastIndex) }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.review_next)) }
+                IconButton(onClick = { index = lastIndex }) { Icon(Icons.Filled.LastPage, stringResource(R.string.review_end)) }
             }
             MoveList(st.sans, Modifier.fillMaxWidth().padding(horizontal = 12.dp), current = if (i > 0) i - 1 else null) { index = it + 1 }
 
@@ -137,13 +141,13 @@ fun ReviewScreen(
 
             val evals = game.evals
             if (evals.size > 1) {
-                SectionTitle("Evaluation")
+                SectionTitle(stringResource(R.string.review_evaluation))
                 EvalGraph(evals, current = i, userColor = game.color, onSelect = { index = it; focusPly = -1 })
             }
 
             val key = keyMoments(st.rows)
             if (key.isNotEmpty()) {
-                SectionTitle("Key moments")
+                SectionTitle(stringResource(R.string.review_key_moments))
                 key.forEach { r ->
                     KeyMomentCard(r, expanded = false, onClick = {
                         index = r.ply
@@ -153,13 +157,13 @@ fun ReviewScreen(
                 }
             } else if (game.analysisState == AnalysisState.DONE) {
                 Text(
-                    "No mistakes found. Well played!",
+                    stringResource(R.string.review_no_mistakes),
                     Modifier.padding(16.dp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             if (game.analysisState == AnalysisState.FAILED) {
-                TextButton(onClick = { vm.reanalyse(context) }, modifier = Modifier.padding(8.dp)) { Text("Try analysis again") }
+                TextButton(onClick = { vm.reanalyse(context) }, modifier = Modifier.padding(8.dp)) { Text(stringResource(R.string.review_retry)) }
             }
             Spacer(Modifier.height(24.dp))
         }
@@ -168,10 +172,10 @@ fun ReviewScreen(
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text("Delete this game?") },
-            text = { Text("It will be removed from your history and from coach statistics. This cannot be undone.") },
-            confirmButton = { TextButton(onClick = { confirmDelete = false; vm.delete(onBack) }) { Text("Delete") } },
-            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } },
+            title = { Text(stringResource(R.string.review_delete_title)) },
+            text = { Text(stringResource(R.string.review_delete_text)) },
+            confirmButton = { TextButton(onClick = { confirmDelete = false; vm.delete(onBack) }) { Text(stringResource(R.string.review_delete_confirm)) } },
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.cancel)) } },
         )
     }
 }
@@ -187,12 +191,12 @@ fun keyMoments(rows: List<MoveAnalysisEntity>): List<MoveAnalysisEntity> {
 private fun Header(st: ReviewState) {
     val game = st.game ?: return
     val outcome = when (game.outcome) {
-        Outcome.WIN -> "You won"
-        Outcome.LOSS -> "You lost"
-        Outcome.DRAW -> "Draw"
-        null -> "Unfinished"
+        Outcome.WIN -> stringResource(R.string.review_you_won)
+        Outcome.LOSS -> stringResource(R.string.review_you_lost)
+        Outcome.DRAW -> stringResource(R.string.review_draw)
+        null -> stringResource(R.string.review_unfinished)
     }
-    val reason = game.endReason?.let { runCatching { com.improvechess.chess.EndReason.valueOf(it).label }.getOrNull() }
+    val reason = game.endReason?.let { runCatching { com.improvechess.chess.EndReason.valueOf(it) }.getOrNull() }?.let { stringResource(Labels.of(it)) }
     Card(
         Modifier.fillMaxWidth().padding(12.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
@@ -202,35 +206,35 @@ private fun Header(st: ReviewState) {
                 Column(Modifier.weight(1f)) {
                     Text(outcome, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                     Text(
-                        listOfNotNull(reason, com.improvechess.engine.BotLevels.name(game.botLevel), if (game.color == Side.WHITE) "as White" else "as Black").joinToString(" · "),
+                        listOfNotNull(reason, Labels.botName(game.botLevel).text(), if (game.color == Side.WHITE) stringResource(R.string.review_as_white) else stringResource(R.string.review_as_black)).joinToString(" · "),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 game.accuracy?.let {
                     Column(horizontalAlignment = Alignment.End) {
-                        Text("${it.roundToInt()}%", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                        Text("accuracy", style = MaterialTheme.typography.labelSmall)
+                        Text(stringResource(R.string.percent, it.roundToInt()), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.review_accuracy), style = MaterialTheme.typography.labelSmall)
                     }
                 }
             }
             when (game.analysisState) {
                 AnalysisState.PENDING, AnalysisState.RUNNING, AnalysisState.NONE -> {
                     Spacer(Modifier.height(12.dp))
-                    Text("Analysing your moves…", style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.review_analysing), style = MaterialTheme.typography.bodyMedium)
                     Spacer(Modifier.height(6.dp))
                     LinearProgressIndicator(Modifier.fillMaxWidth())
                 }
                 AnalysisState.FAILED -> {
                     Spacer(Modifier.height(8.dp))
-                    Text("Analysis failed.", color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.review_failed), color = MaterialTheme.colorScheme.error)
                 }
                 AnalysisState.DONE -> st.summary?.let { s ->
                     Spacer(Modifier.height(12.dp))
-                    Text(s.headline, style = MaterialTheme.typography.titleSmall)
+                    Text(s.headline.text(), style = MaterialTheme.typography.titleSmall)
                     s.paragraphs.forEach {
                         Spacer(Modifier.height(4.dp))
-                        Text(it, style = MaterialTheme.typography.bodyMedium)
+                        Text(it.text(), style = MaterialTheme.typography.bodyMedium)
                     }
                 }
             }
@@ -249,8 +253,9 @@ private fun moveLabel(r: MoveAnalysisEntity): String {
     return "$n$dots ${r.san}"
 }
 
+@Composable
 private fun evalText(cp: Int): String = when {
-    Score.isMateCp(cp) -> if (cp > 0) "mate for you" else "mate against you"
+    Score.isMateCp(cp) -> stringResource(if (cp > 0) R.string.review_mate_for_you else R.string.review_mate_against_you)
     else -> "%+.1f".format(java.util.Locale.ROOT, cp / 100.0)
 }
 
@@ -260,7 +265,7 @@ private fun CurrentMoveLine(r: MoveAnalysisEntity) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(10.dp).background(moveClassColor(r.classification), CircleShape))
         Spacer(Modifier.width(8.dp))
-        Text("${moveLabel(r)} · ${cls?.label ?: ""}", style = MaterialTheme.typography.bodyMedium)
+        Text("${moveLabel(r)} · ${cls?.let { stringResource(Labels.of(it)) } ?: ""}", style = MaterialTheme.typography.bodyMedium)
         Spacer(Modifier.weight(1f))
         Text(evalText(r.evalAfter), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
@@ -283,34 +288,32 @@ private fun KeyMomentCard(r: MoveAnalysisEntity, expanded: Boolean, onClick: () 
                 Spacer(Modifier.width(8.dp))
                 Text(moveLabel(r), fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.width(8.dp))
-                Text(cls?.label ?: "", color = moveClassColor(r.classification), style = MaterialTheme.typography.labelLarge)
+                Text(cls?.let { stringResource(Labels.of(it)) } ?: "", color = moveClassColor(r.classification), style = MaterialTheme.typography.labelLarge)
                 Spacer(Modifier.weight(1f))
-                Text("−${r.winPctLoss.roundToInt()}% win", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.review_win_loss, r.winPctLoss.roundToInt()), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Spacer(Modifier.height(6.dp))
             Text(
-                buildString {
-                    append("You played ").append(r.san)
-                    if (r.bestMoveSan != null && r.bestMoveUci != r.uci) append(" · better was ").append(r.bestMoveSan)
-                },
+                if (r.bestMoveSan != null && r.bestMoveUci != r.uci) stringResource(R.string.review_better_was, r.san, r.bestMoveSan!!)
+                else stringResource(R.string.review_you_played, r.san),
                 style = MaterialTheme.typography.bodyMedium,
             )
             if (tags.isNotEmpty()) {
                 Spacer(Modifier.height(6.dp))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    tags.forEach { AssistChip(onClick = onClick, label = { Text(it.title) }) }
+                    tags.forEach { AssistChip(onClick = onClick, label = { Text(stringResource(it.title)) }) }
                 }
             }
             if (expanded) {
                 tags.firstOrNull()?.let {
                     HorizontalDivider(Modifier.padding(vertical = 8.dp))
-                    Text("Skill: ${it.skill}", style = MaterialTheme.typography.labelLarge)
+                    Text(stringResource(R.string.review_skill, stringResource(it.skill)), style = MaterialTheme.typography.labelLarge)
                     Spacer(Modifier.height(2.dp))
-                    Text(it.study, style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(it.study), style = MaterialTheme.typography.bodySmall)
                 }
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    "Red arrow: your move. Green arrow: the engine's choice. Think ${r.thinkMs / 1000}s.",
+                    stringResource(R.string.review_arrows_legend, (r.thinkMs / 1000).toInt()),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

@@ -1,5 +1,6 @@
 package com.improvechess.ui.board
 
+import androidx.compose.ui.res.stringResource
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -67,13 +68,16 @@ fun pieceDrawable(p: Char): Int = when (p) {
     else -> R.drawable.piece_bp
 }
 
-private fun pieceName(p: Char): String {
-    val color = if (p.isUpperCase()) "white" else "black"
-    val type = when (p.lowercaseChar()) {
-        'k' -> "king"; 'q' -> "queen"; 'r' -> "rook"; 'b' -> "bishop"; 'n' -> "knight"; else -> "pawn"
+/** "white knight", in the app's language, for screen readers. */
+@Composable
+fun pieceName(p: Char): String = stringResource(
+    when (p) {
+        'K' -> R.string.piece_white_king; 'Q' -> R.string.piece_white_queen; 'R' -> R.string.piece_white_rook
+        'B' -> R.string.piece_white_bishop; 'N' -> R.string.piece_white_knight; 'P' -> R.string.piece_white_pawn
+        'k' -> R.string.piece_black_king; 'q' -> R.string.piece_black_queen; 'r' -> R.string.piece_black_rook
+        'b' -> R.string.piece_black_bishop; 'n' -> R.string.piece_black_knight; else -> R.string.piece_black_pawn
     }
-    return "$color $type"
-}
+)
 
 /**
  * A chess board. Stateless: the caller owns selection and moves.
@@ -101,6 +105,7 @@ fun ChessBoard(
 ) {
     val pos = remember(fen) { Pos.fromFen(fen) }
     val textMeasurer = rememberTextMeasurer()
+    val boardDescription = stringResource(R.string.board_description)
     val tap by rememberUpdatedState(onSquareTap)
     val dragStart by rememberUpdatedState(onDragStart)
     val dragMove by rememberUpdatedState(onDragMove)
@@ -125,7 +130,7 @@ fun ChessBoard(
     BoxWithConstraints(
         modifier = modifier
             .aspectRatio(1f)
-            .semantics { contentDescription = "Chess board" },
+            .semantics { contentDescription = boardDescription },
     ) {
         val boardPx = constraints.maxWidth.toFloat()
         val sq = boardPx / 8f
@@ -254,7 +259,7 @@ fun ChessBoard(
             }
             Image(
                 painter = painterResource(pieceDrawable(p)),
-                contentDescription = "${pieceName(p)} on ${Pos.squareName(s)}",
+                contentDescription = stringResource(R.string.piece_on_square, pieceName(p), Pos.squareName(s)),
                 modifier = Modifier
                     .zIndex(if (dragging) 2f else if (slides.containsKey(s)) 1f else 0f)
                     .offset { IntOffset(o.x.roundToInt(), o.y.roundToInt()) }

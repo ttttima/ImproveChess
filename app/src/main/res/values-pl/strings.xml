@@ -1,0 +1,386 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Common -->
+    <string name="back">Wstecz</string>
+    <string name="cancel">Anuluj</string>
+    <string name="new_game">Nowa partia</string>
+    <string name="you">Ty</string>
+    <string name="bot">Bot</string>
+    <string name="white">Białe</string>
+    <string name="black">Czarne</string>
+    <string name="random">Losowo</string>
+    <string name="percent">%1$d%%</string>
+    <string name="wdl">%1$dW %2$dR %3$dP</string>
+
+    <!-- Bot levels -->
+    <string name="bot_level_n">poziom %1$d</string>
+    <string name="bot_level_n_cap">Poziom %1$d</string>
+    <string name="bot_adaptive">Adaptacyjny</string>
+    <string name="bot_adaptive_label">Gra jak Ty</string>
+    <string name="bot_label_1">Początkujący</string>
+    <string name="bot_label_2">Nowicjusz</string>
+    <string name="bot_label_3">Amator</string>
+    <string name="bot_label_4">Początkujący klubowy</string>
+    <string name="bot_label_5">Gracz klubowy</string>
+    <string name="bot_label_6">Silny klubowy</string>
+    <string name="bot_label_7">Ekspert</string>
+    <string name="bot_label_8">Kandydat na mistrza</string>
+    <string name="bot_label_9">Mistrz</string>
+    <string name="bot_label_10">Pełna siła</string>
+
+    <!-- End reasons, move classes, phases -->
+    <string name="end_checkmate">Mat</string>
+    <string name="end_stalemate">Pat</string>
+    <string name="end_threefold">Trzykrotne powtórzenie</string>
+    <string name="end_fifty_moves">Zasada 50 ruchów</string>
+    <string name="end_insufficient">Niewystarczający materiał</string>
+    <string name="end_resignation">Poddanie</string>
+    <string name="end_draw_agreed">Remis za zgodą</string>
+    <string name="class_best">Najlepszy</string>
+    <string name="class_good">Dobry</string>
+    <string name="class_inaccuracy">Niedokładność</string>
+    <string name="class_mistake">Błąd</string>
+    <string name="class_blunder">Poważny błąd</string>
+    <string name="phase_opening">Debiut</string>
+    <string name="phase_middlegame">Gra środkowa</string>
+    <string name="phase_endgame">Końcówka</string>
+
+    <!-- Board -->
+    <string name="board_description">Szachownica</string>
+    <string name="piece_on_square">%1$s na %2$s</string>
+    <string name="piece_white_king">biały król</string>
+    <string name="piece_white_queen">biały hetman</string>
+    <string name="piece_white_rook">biała wieża</string>
+    <string name="piece_white_bishop">biały goniec</string>
+    <string name="piece_white_knight">biały skoczek</string>
+    <string name="piece_white_pawn">biały pion</string>
+    <string name="piece_black_king">czarny król</string>
+    <string name="piece_black_queen">czarny hetman</string>
+    <string name="piece_black_rook">czarna wieża</string>
+    <string name="piece_black_bishop">czarny goniec</string>
+    <string name="piece_black_knight">czarny skoczek</string>
+    <string name="piece_black_pawn">czarny pion</string>
+
+    <!-- Home -->
+    <string name="home_tagline">Graj. Analizuj. Rozwijaj się.</string>
+    <string name="home_continue">Kontynuuj partię · ruch %1$d</string>
+    <string name="home_history">Historia</string>
+    <string name="home_coach">Trener</string>
+    <string name="home_settings">Ustawienia</string>
+    <string name="home_ready_for_level">Czas na poziom %1$d?</string>
+    <string name="home_try_level">Spróbuj poziomu %1$d</string>
+
+    <!-- New game -->
+    <string name="new_play_as">Grasz</string>
+    <string name="new_adaptive">Bot adaptacyjny</string>
+    <string name="new_adaptive_sub">Gra ruchami tak dobrymi jak Twoje</string>
+    <string name="new_bot_level">Poziom bota</string>
+    <string name="new_level_value">%1$d · %2$s</string>
+    <string name="new_level_desc_easy">Popełnia ludzkie błędy. Dobry do nauki podstaw.</string>
+    <string name="new_level_desc_club">Solidna gra klubowa. Karze niebronione bierki.</string>
+    <string name="new_level_desc_strong">Silny i precyzyjny.</string>
+    <string name="new_level_desc_max">Niemal pełna siła silnika.</string>
+    <string name="new_no_hints">Bez podpowiedzi w trakcie partii. Trener omówi ją po grze.</string>
+    <string name="new_start">Start</string>
+    <string name="adaptive_reading">Wczytuję Twoje partie…</string>
+    <string name="adaptive_default">Za mało przeanalizowanych partii (%1$d z %2$d ruchów). Na początku gra jak amator, a po kilku Twoich partiach zaczyna Cię naśladować.</string>
+    <string name="adaptive_profile">Naśladuje Twoje ostatnie %1$d przeanalizowane ruchy: tracisz średnio ok. %2$.1f pionka na ruch, a %3$d%% Twoich ruchów to błędy lub poważne błędy. Bot gra tak samo i staje się silniejszy, gdy Ty się poprawiasz.</string>
+    <string name="adaptive_weaker_now">Przegrywasz większość partii adaptacyjnych, więc teraz gra nieco słabiej.</string>
+    <string name="adaptive_stronger_now">Wygrywasz większość partii adaptacyjnych, więc teraz gra nieco mocniej.</string>
+
+    <!-- History -->
+    <string name="history_title">Historia</string>
+    <string name="history_empty">Brak partii</string>
+    <string name="history_empty_sub">Tu pojawią się zakończone partie wraz z analizą.</string>
+    <string name="history_vs">Ty (%1$s) vs %2$s</string>
+    <string name="history_won">Wygrana</string>
+    <string name="history_lost">Porażka</string>
+    <string name="history_draw">Remis</string>
+    <string name="history_accuracy">Celność %1$d%%</string>
+    <string name="history_analysis_failed">Analiza nie powiodła się</string>
+    <string name="history_analysing">Analiza…</string>
+    <plurals name="moves_count">
+        <item quantity="one">%1$d ruch</item>
+        <item quantity="few">%1$d ruchy</item>
+        <item quantity="many">%1$d ruchów</item>
+        <item quantity="other">%1$d ruchu</item>
+    </plurals>
+
+    <!-- Settings -->
+    <string name="settings_title">Ustawienia</string>
+    <string name="settings_takebacks">Cofanie ruchów</string>
+    <string name="settings_takebacks_sub">Cofnij swój ostatni ruch w trakcie partii</string>
+    <string name="settings_arrows">Pokazuj ostatnie ruchy</string>
+    <string name="settings_arrows_sub">Strzałki dla 5 ostatnich ruchów w partii, Twoich i bota</string>
+    <string name="settings_sounds">Dźwięki</string>
+    <string name="settings_sounds_sub">Dźwięki ruchów i bicia</string>
+    <string name="settings_haptics">Wibracje</string>
+    <string name="settings_haptics_sub">Wibruj przy ruchach</string>
+    <string name="settings_language">Język</string>
+    <string name="settings_language_system">Jak w telefonie</string>
+    <string name="settings_theme">Motyw</string>
+    <string name="settings_theme_system">Jak w systemie</string>
+    <string name="settings_theme_light">Jasny</string>
+    <string name="settings_theme_dark">Ciemny</string>
+    <string name="settings_updates">Aktualizacje</string>
+    <string name="settings_auto_update">Sprawdzaj automatycznie</string>
+    <string name="settings_auto_update_sub">Szukaj nowej wersji na GitHubie przy uruchomieniu, raz dziennie</string>
+    <string name="settings_check_updates">Sprawdź aktualizacje</string>
+    <string name="settings_installed">Zainstalowana: %1$s</string>
+    <string name="settings_your_games">Twoje partie</string>
+    <string name="settings_export">Eksportuj partie</string>
+    <string name="settings_export_sub">Zapisz wszystkie partie w pliku PGN. Zachowaj go jako kopię zapasową: odinstalowanie usuwa historię.</string>
+    <string name="settings_import">Importuj partie</string>
+    <string name="settings_import_sub">Przywróć partie z wyeksportowanego pliku PGN. Zostaną ponownie przeanalizowane.</string>
+    <string name="settings_about">O aplikacji i licencje</string>
+    <string name="settings_version">Wersja %1$s</string>
+    <plurals name="exported_games">
+        <item quantity="one">Wyeksportowano %1$d partię.</item>
+        <item quantity="few">Wyeksportowano %1$d partie.</item>
+        <item quantity="many">Wyeksportowano %1$d partii.</item>
+        <item quantity="other">Wyeksportowano %1$d partii.</item>
+    </plurals>
+    <string name="export_failed">Eksport nie powiódł się: %1$s</string>
+    <plurals name="imported_games">
+        <item quantity="one">Zaimportowano %1$d partię</item>
+        <item quantity="few">Zaimportowano %1$d partie</item>
+        <item quantity="many">Zaimportowano %1$d partii</item>
+        <item quantity="other">Zaimportowano %1$d partii</item>
+    </plurals>
+    <string name="import_duplicates">, %1$d już było</string>
+    <string name="import_skipped">, %1$d nieczytelnych</string>
+    <string name="import_analysis_note">. Analiza trwa w tle.</string>
+    <string name="import_failed">Import nie powiódł się: %1$s</string>
+
+    <!-- About -->
+    <string name="about_title">O aplikacji</string>
+    <string name="about_intro">Spokojna aplikacja szachowa, która zapisuje Twoje partie i trenuje Cię po grze. Wolne oprogramowanie na licencji GNU General Public License v3.0.</string>
+    <string name="about_stockfish">Silnik szachowy autorstwa twórców Stockfisha (zob. AUTHORS). Licencja GNU GPL v3.0. Silnik i jego sieć neuronowa są dołączone bez zmian; kod źródłowy znajduje się w repozytorium aplikacji.</string>
+    <string name="about_chesslib">Biblioteka zasad szachowych autorstwa Ben-Hur Carlos Vieira Langoni Junior. Licencja Apache 2.0.</string>
+    <string name="about_pieces_title">Bierki cburnett</string>
+    <string name="about_pieces">Komplet bierek autorstwa Colina M.L. Burnetta, CC BY-SA 3.0 / GPLv2+, przez lichess.org.</string>
+    <string name="about_source">Kod źródłowy</string>
+    <string name="about_model">Ocena ruchów i celność korzystają z modelu prawdopodobieństwa wygranej spopularyzowanego przez lichess.org.</string>
+
+    <!-- Game -->
+    <string name="game_title">Bot · %1$s</string>
+    <string name="game_resign">Poddaj</string>
+    <string name="game_offer_draw">Zaproponuj remis</string>
+    <string name="game_asking">Pytam…</string>
+    <string name="game_undo">Cofnij</string>
+    <string name="game_review">Analiza partii</string>
+    <string name="game_resign_title">Poddać tę partię?</string>
+    <string name="game_resign_text">Partia zostanie zapisana jako porażka i przeanalizowana.</string>
+    <string name="game_keep_playing">Graj dalej</string>
+    <string name="game_draw">Remis</string>
+    <string name="game_you_won">Wygrana!</string>
+    <string name="game_you_lost">Porażka</string>
+    <string name="game_over_text">%1$s. Twoje ruchy są analizowane w tle; analiza pokaże, czego nauczyć się z tej partii.</string>
+    <string name="game_review_short">Analiza</string>
+    <string name="game_thinking">myśli…</string>
+    <string name="game_promote_to">Promuj na</string>
+    <string name="game_missing">Ta partia już nie istnieje.</string>
+    <string name="game_engine_fallback">Problem z silnikiem: gram ruch zastępczy.</string>
+    <string name="game_draw_declined">Bot odrzuca remis.</string>
+
+    <!-- Review -->
+    <string name="review_title">Analiza partii</string>
+    <string name="review_delete">Usuń partię</string>
+    <string name="review_start">Początek</string>
+    <string name="review_previous">Poprzedni ruch</string>
+    <string name="review_next">Następny ruch</string>
+    <string name="review_end">Koniec</string>
+    <string name="review_evaluation">Ocena pozycji</string>
+    <string name="review_key_moments">Kluczowe momenty</string>
+    <string name="review_no_mistakes">Bez błędów. Dobra gra!</string>
+    <string name="review_retry">Ponów analizę</string>
+    <string name="review_delete_title">Usunąć tę partię?</string>
+    <string name="review_delete_text">Zniknie z historii i ze statystyk trenera. Tego nie można cofnąć.</string>
+    <string name="review_delete_confirm">Usuń</string>
+    <string name="review_you_won">Wygrana</string>
+    <string name="review_you_lost">Porażka</string>
+    <string name="review_draw">Remis</string>
+    <string name="review_unfinished">Niedokończona</string>
+    <string name="review_as_white">białymi</string>
+    <string name="review_as_black">czarnymi</string>
+    <string name="review_accuracy">celność</string>
+    <string name="review_analysing">Analizuję Twoje ruchy…</string>
+    <string name="review_failed">Analiza nie powiodła się.</string>
+    <string name="review_mate_for_you">mat dla Ciebie</string>
+    <string name="review_mate_against_you">mat przeciw Tobie</string>
+    <string name="review_win_loss">−%1$d%% szans</string>
+    <string name="review_you_played">Twój ruch: %1$s</string>
+    <string name="review_better_was">Twój ruch: %1$s · lepszy był %2$s</string>
+    <string name="review_skill">Umiejętność: %1$s</string>
+    <string name="review_arrows_legend">Czerwona strzałka: Twój ruch. Zielona strzałka: wybór silnika. Czas namysłu %1$d s.</string>
+
+    <!-- Coach screen -->
+    <string name="coach_title">Trener</string>
+    <plurals name="coach_games_analysed">
+        <item quantity="one">Przeanalizowano %1$d partię</item>
+        <item quantity="few">Przeanalizowano %1$d partie</item>
+        <item quantity="many">Przeanalizowano %1$d partii</item>
+        <item quantity="other">Przeanalizowano %1$d partii</item>
+    </plurals>
+    <string name="coach_x_of_y_analysed">Przeanalizowano %1$d z %2$d partii</string>
+    <string name="coach_bot_level">Poziom bota</string>
+    <string name="coach_play_at_level">Graj na poziomie %1$d</string>
+    <string name="coach_learn_next">Czego uczyć się dalej</string>
+    <string name="coach_no_weaknesses">Brak powtarzających się słabości. Graj dalej; wzorce pojawią się po kilku partiach.</string>
+    <string name="coach_phase_accuracy">Celność wg fazy gry</string>
+    <string name="coach_by_colour">Wyniki wg koloru</string>
+    <string name="coach_adaptive">Bot adaptacyjny</string>
+    <plurals name="games_count">
+        <item quantity="one">%1$d partia</item>
+        <item quantity="few">%1$d partie</item>
+        <item quantity="many">%1$d partii</item>
+        <item quantity="other">%1$d partii</item>
+    </plurals>
+    <string name="coach_by_level">Wyniki wg poziomu bota</string>
+    <string name="coach_trend">Trend celności</string>
+    <string name="coach_trend_up">Poprawa: 5 ostatnich partii jest celniejszych niż 5 wcześniejszych.</string>
+    <string name="coach_trend_down">Spadek: 5 ostatnich partii jest mniej celnych niż 5 wcześniejszych.</string>
+    <string name="coach_trend_steady">Stabilnie w 10 ostatnich partiach.</string>
+    <string name="coach_trend_none">Zagraj co najmniej 6 partii, aby zobaczyć trend.</string>
+    <string name="coach_all_patterns">Wszystkie wzorce</string>
+    <string name="coach_times">%1$d×</string>
+    <string name="coach_learn">Ucz się: %1$s</string>
+    <plurals name="coach_cost">
+        <item quantity="one">%2$s: strata ok. %3$.1f pionka w %1$d partii (%4$d×)</item>
+        <item quantity="few">%2$s: strata ok. %3$.1f pionka w %1$d partiach (%4$d×)</item>
+        <item quantity="many">%2$s: strata ok. %3$.1f pionka w %1$d partiach (%4$d×)</item>
+        <item quantity="other">%2$s: strata ok. %3$.1f pionka w %1$d partiach (%4$d×)</item>
+    </plurals>
+    <string name="coach_what_to_study">Czego się uczyć</string>
+    <string name="coach_practice">Ćwiczenie</string>
+    <string name="coach_see_example">Zobacz przykład z Twoich partii</string>
+    <string name="coach_adaptive_score">Twój wynik: %1$d%%.</string>
+    <string name="coach_adaptive_accuracy">Celność: Ty %1$d%%, bot %2$d%%.</string>
+    <string name="coach_adaptive_weaker">Przegrywasz ponad połowę partii, więc bot popełnia teraz błędy większe o ok. %1$d%%.</string>
+    <string name="coach_adaptive_stronger">Wygrywasz większość partii, więc bot gra teraz o ok. %1$d%% precyzyjniej niż Twój profil.</string>
+    <string name="coach_adaptive_even">Wyniki są wyrównane, więc bot naśladuje jakość Twoich ruchów bez zmian.</string>
+
+    <!-- Coach summaries and level advice -->
+    <string name="sum_meet_coach">Zagraj partię, aby poznać trenera</string>
+    <string name="sum_meet_coach_text">Po każdej partii aplikacja analizuje Twoje ruchy w tle. Trener szuka wzorców we wszystkich Twoich partiach.</string>
+    <string name="sum_clean_so_far">Jak dotąd czysta gra: brak powtarzających się słabości</string>
+    <string name="sum_growth_area">Największe pole do poprawy: %1$s</string>
+    <plurals name="sum_across_games">
+        <item quantity="one">W %1$d przeanalizowanej partii najwięcej dadzą Ci te umiejętności: %2$s.</item>
+        <item quantity="few">W %1$d przeanalizowanych partiach najwięcej dadzą Ci te umiejętności: %2$s.</item>
+        <item quantity="many">W %1$d przeanalizowanych partiach najwięcej dadzą Ci te umiejętności: %2$s.</item>
+        <item quantity="other">W %1$d przeanalizowanych partiach najwięcej dadzą Ci te umiejętności: %2$s.</item>
+    </plurals>
+    <string name="sum_phases">Najlepiej idzie Ci %1$s (%2$d%% celności), najsłabiej %3$s (%4$d%%).</string>
+    <string name="sum_trend_up">Twoja celność rośnie. Tak trzymaj.</string>
+    <string name="sum_trend_down">Twoja celność ostatnio spadła. Zwykle pomaga wolniejsza gra w krytycznych momentach.</string>
+    <string name="sum_pending">Analiza w toku</string>
+    <string name="sum_clean_game">Czysta partia: bez błędów</string>
+    <plurals name="sum_blunders">
+        <item quantity="one">%1$d poważny błąd</item>
+        <item quantity="few">%1$d poważne błędy</item>
+        <item quantity="many">%1$d poważnych błędów</item>
+        <item quantity="other">%1$d poważnego błędu</item>
+    </plurals>
+    <plurals name="sum_mistakes">
+        <item quantity="one">%1$d błąd</item>
+        <item quantity="few">%1$d błędy</item>
+        <item quantity="many">%1$d błędów</item>
+        <item quantity="other">%1$d błędu</item>
+    </plurals>
+    <string name="sum_blunders_mistakes">%1$s, %2$s</string>
+    <string name="sum_main_theme">Główny motyw tej partii: %1$s. %2$s</string>
+    <string name="advice_more_games">Zagraj jeszcze kilka partii na poziomie %1$d, aby dostać rekomendację.</string>
+    <string name="advice_up">Wygrane: %1$d z %2$d ostatnich partii na poziomie %3$d. Czas na silniejszego przeciwnika.</string>
+    <string name="advice_down">Porażki: %1$d z %2$d ostatnich partii na poziomie %3$d. Nieco łatwiejszy bot pozwoli Ci ćwiczyć technikę wygrywania.</string>
+    <string name="advice_keep">Poziom %1$d jest teraz dla Ciebie w sam raz.</string>
+
+    <!-- Updates -->
+    <string name="update_checking">Sprawdzam GitHub…</string>
+    <string name="update_none_found">Nie znaleziono jeszcze wydania z plikiem APK.</string>
+    <string name="update_latest">Masz najnowszą wersję (%1$s).</string>
+    <string name="update_new_version">Nowa wersja %1$s</string>
+    <string name="update_now">Aktualizuj teraz</string>
+    <string name="update_downloading">Pobieranie %1$s…</string>
+    <string name="update_progress">%1$s z %2$s</string>
+    <string name="update_size">%1$d MB</string>
+    <string name="update_download_size">Do pobrania %1$s</string>
+    <string name="update_installing">Instalowanie %1$s. Potwierdź na ekranie Androida; aplikacja uruchomi się ponownie w nowej wersji.</string>
+    <string name="update_permission">Android potrzebuje Twojej zgody, aby ImproveChess mogła instalować własne aktualizacje. Włącz „Zezwalaj z tego źródła” i wróć.</string>
+    <string name="update_allow">Zezwól na instalację</string>
+    <string name="update_retry">Spróbuj ponownie</string>
+    <string name="update_check_failed">Nie udało się sprawdzić aktualizacji: %1$s</string>
+    <string name="update_failed">Aktualizacja nie powiodła się: %1$s</string>
+    <string name="update_signature_conflict">Android odrzucił aktualizację: jest podpisana inaczej niż zainstalowana aplikacja. Wyeksportuj partie (Ustawienia), odinstaluj aplikację, zainstaluj nową wersję i zaimportuj partie.</string>
+    <string name="update_install_failed">Instalacja nie powiodła się: %1$s</string>
+
+    <!-- Weaknesses -->
+    <string name="w_hung_piece_title">Zostawianie bierek bez obrony</string>
+    <string name="w_hung_piece_skill">Bezpieczeństwo bierek</string>
+    <string name="w_hung_piece_study">Przed każdym ruchem sprawdź, które Twoje bierki są atakowane, a które bronione. Bierka atakowana więcej razy, niż jest broniona, albo atakowana przez coś tańszego, jest w niebezpieczeństwie.</string>
+    <string name="w_hung_piece_practice">W 10 najbliższych partiach przed dotknięciem bierki zapytaj: „co mój ruch zostawia bez obrony?”. Przez tydzień rozwiązuj 15 zadań z wiszącymi bierkami dziennie.</string>
+    <string name="w_free_capture_title">Przegapianie darmowego materiału</string>
+    <string name="w_free_capture_skill">Dostrzeganie luźnych bierek</string>
+    <string name="w_free_capture_study">Szukaj na szachownicy niebronionych bierek przeciwnika i bierek, które zdobędziesz tańszym napastnikiem. Darmowy materiał to najprostsza przewaga w szachach.</string>
+    <string name="w_free_capture_practice">Na początku każdego ruchu wypisz wszystkie możliwe bicia i sprawdź, czy któreś zdobywa materiał. Rozwiązuj 10 zadań „zdobądź materiał” dziennie.</string>
+    <string name="w_fork_title">Przegapianie widełek</string>
+    <string name="w_fork_skill">Podwójne ataki</string>
+    <string name="w_fork_study">Widełki atakują dwa cele naraz, więc przeciwnik uratuje tylko jeden. Najczęściej robią je skoczki, piony i hetmany; szukaj niebronionych bierek i króla, któremu można jednocześnie dać szacha.</string>
+    <string name="w_fork_practice">Przez dwa tygodnie rozwiązuj 15 zadań z widełkami dziennie. W partiach szukaj pól, z których atakujesz dwie bierki przeciwnika.</string>
+    <string name="w_pin_title">Przegapianie związań</string>
+    <string name="w_pin_skill">Związania</string>
+    <string name="w_pin_study">Związanie atakuje bierkę, która nie może się ruszyć, bo odsłoniłaby coś cenniejszego za sobą. Szukaj bierek przeciwnika ustawionych w linii z jego królem lub hetmanem na kolumnie, linii lub przekątnej.</string>
+    <string name="w_pin_practice">Rozwiąż tematyczny zestaw 30 zadań na związania. W partiach zauważaj każdą sytuację, gdy dwie bierki przeciwnika stoją na jednej linii.</string>
+    <string name="w_skewer_title">Przegapianie przeszyć</string>
+    <string name="w_skewer_skill">Przeszycia</string>
+    <string name="w_skewer_study">Przeszycie atakuje cenną bierkę (często króla), która musi odejść i odsłonić bierkę za sobą. To odwrócone związanie: uważaj na króla lub hetmana przeciwnika stojącego przed inną bierką.</string>
+    <string name="w_skewer_practice">Rozwiąż 20 zadań na przeszycia. Ćwicz końcówki wieżowe i gońcowe, w których przeszycia rozstrzygają partię.</string>
+    <string name="w_missed_mate_title">Przegapianie matów</string>
+    <string name="w_missed_mate_skill">Kończenie partii</string>
+    <string name="w_missed_mate_study">Gdy atakujesz, najpierw sprawdź wszystkie szachy. Poznaj podstawowe schematy matowe: mat na ostatniej linii, mat zduszony, mat hetmanem i królem oraz mat dwiema wieżami.</string>
+    <string name="w_missed_mate_practice">Rozwiązuj codziennie 10 zadań „mat w 1” i 10 zadań „mat w 2”. Zawsze najpierw sprawdzaj ruchy forsujące (szachy, bicia, groźby).</string>
+    <string name="w_allowed_mate_title">Dopuszczanie do mata</string>
+    <string name="w_allowed_mate_skill">Bezpieczeństwo króla</string>
+    <string name="w_allowed_mate_study">Przed każdym ruchem zapytaj, jakie szachy będzie miał potem przeciwnik. Pilnuj ostatniej linii i pól wokół króla, zwłaszcza gdy w pobliżu są hetmany i wieże przeciwnika.</string>
+    <string name="w_allowed_mate_practice">Pytanie „jakie ma szachy?” niech będzie stałym elementem każdego ruchu. Ćwicz obronę: rozwiązuj zadania „obroń się przed matem”.</string>
+    <string name="w_same_piece_title">Ruszanie tą samą bierką dwa razy w debiucie</string>
+    <string name="w_same_piece_skill">Rozwój w debiucie</string>
+    <string name="w_same_piece_study">W debiucie każdy ruch powinien wprowadzać do gry nową bierkę. Wielokrotne ruszanie jedną bierką daje przeciwnikowi darmowy czas na rozwój.</string>
+    <string name="w_same_piece_practice">Zagraj 5 partii, w których rozwiniesz wszystkie skoczki i gońce oraz zrobisz roszadę w ciągu pierwszych 8 ruchów.</string>
+    <string name="w_late_castling_title">Późna roszada lub jej brak</string>
+    <string name="w_late_castling_skill">Bezpieczeństwo króla w debiucie</string>
+    <string name="w_late_castling_study">Król pozostawiony w centrum zostaje zaatakowany, gdy pozycja się otworzy. Rób roszadę wcześnie, zwykle do 8–10 ruchu, chyba że jest wyraźny powód, by tego nie robić.</string>
+    <string name="w_late_castling_practice">W 10 najbliższych partiach postaw sobie roszadę za cel i zapisz numer ruchu, w którym nastąpiła. Celuj przed 10 ruchem.</string>
+    <string name="w_undeveloped_title">Nierozwinięte bierki</string>
+    <string name="w_undeveloped_skill">Aktywność bierek</string>
+    <string name="w_undeveloped_study">Bierki na polach startowych nie biorą udziału w walce. Do 12 ruchu wszystkie skoczki i gońce powinny być zwykle rozwinięte, a wieże połączone.</string>
+    <string name="w_undeveloped_practice">Po debiucie w każdym ruchu licz swoje nierozwinięte lekkie figury. Celuj w zero do 12 ruchu.</string>
+    <string name="w_early_queen_title">Zbyt wczesne wyprowadzanie hetmana</string>
+    <string name="w_early_queen_skill">Zasady debiutowe</string>
+    <string name="w_early_queen_study">Wcześnie wyprowadzony hetman jest przeganiany przez lekkie figury, a każde takie przeganianie daje przeciwnikowi tempo. Najpierw rozwijaj skoczki i gońce; hetman zwykle wychodzi po roszadzie.</string>
+    <string name="w_early_queen_practice">W 10 najbliższych partiach nie ruszaj hetmana przed 6 ruchem, chyba że zdobywa materiał.</string>
+    <string name="w_bad_trade_title">Wymiany przy stracie materiału</string>
+    <string name="w_bad_trade_skill">Decyzje o wymianach</string>
+    <string name="w_bad_trade_study">Gdy masz mniej materiału, każda wymiana wzmacnia przewagę przeciwnika. Zatrzymaj bierki na szachownicy i szukaj aktywności oraz kontrgry.</string>
+    <string name="w_bad_trade_practice">Przejrzyj przegrane partie i zaznacz każdą wymianę. Zapytaj: „czy przy tej wymianie było u mnie więcej, czy mniej materiału?”</string>
+    <string name="w_pawns_title">Psucie struktury pionowej</string>
+    <string name="w_pawns_skill">Struktura pionowa</string>
+    <string name="w_pawns_study">Zdwojone i izolowane piony to trwałe słabości, trudne do obrony w końcówkach. Przed ruchem lub biciem pionem pomyśl, które piony zostaną bez sąsiadów.</string>
+    <string name="w_pawns_practice">Przestudiuj 3 skomentowane partie o strukturze pionowej (izolowany pion hetmański, zdwojone piony). Przed każdym ruchem pionem zapytaj, jaką słabość zostawia.</string>
+    <string name="w_convert_title">Niewykorzystywanie wygranych pozycji</string>
+    <string name="w_convert_skill">Realizacja przewagi</string>
+    <string name="w_convert_study">Gdy masz przewagę, upraszczaj: wymieniaj figury (nie piony), odbieraj przeciwnikowi kontrgrę i graj bezpieczne, forsujące ruchy. Unikaj zbędnych komplikacji.</string>
+    <string name="w_convert_practice">Rozgrywaj wygrane pozycje przeciw botowi na wyższym poziomie (np. z hetmanem przewagi). Ćwicz podstawowe końcówki, aż staną się automatyczne.</string>
+    <string name="w_passive_king_title">Bierny król w końcówce</string>
+    <string name="w_passive_king_skill">Aktywność króla w końcówce</string>
+    <string name="w_passive_king_study">W końcówce król jest silną bierką. Po wymianie hetmanów prowadź go do centrum i przed swoje piony.</string>
+    <string name="w_passive_king_practice">Przez tydzień ćwicz końcówki pionowe (opozycja, pola krytyczne) po 15 minut dziennie.</string>
+    <string name="w_too_fast_title">Zbyt szybkie ruchy w krytycznych momentach</string>
+    <string name="w_too_fast_skill">Gospodarowanie czasem</string>
+    <string name="w_too_fast_study">Niektóre pozycje rozstrzygają partię: gdy jest tylko jeden dobry ruch lub napięcie jest wysokie. To właśnie te ruchy zasługują na Twój czas.</string>
+    <string name="w_too_fast_practice">Przed każdym biciem, szachem i w ostrej pozycji zatrzymaj się i policz do dziesięciu. Potem porównaj czasy namysłu w analizie partii.</string>
+    <string name="w_calculation_title">Błędy w liczeniu wariantów</string>
+    <string name="w_calculation_skill">Liczenie wariantów i wizualizacja</string>
+    <string name="w_calculation_study">Część błędów wynika z niedostrzeżenia najlepszej odpowiedzi przeciwnika. Ćwicz patrzenie o ruch głębiej: „jeśli tak zagram, jaka jest jego najbardziej forsująca odpowiedź?”</string>
+    <string name="w_calculation_practice">Rozwiązuj zadania bez ruszania bierek, dopóki nie zobaczysz całego wariantu. Zacznij od kombinacji na 2–3 ruchy.</string>
+</resources>

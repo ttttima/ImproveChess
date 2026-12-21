@@ -1,4 +1,371 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">ImproveChess</string>
+    <string name="app_name" translatable="false">ImproveChess</string>
+
+    <!-- Common -->
+    <string name="back">Back</string>
+    <string name="cancel">Cancel</string>
+    <string name="new_game">New game</string>
+    <string name="you">You</string>
+    <string name="bot">Bot</string>
+    <string name="white">White</string>
+    <string name="black">Black</string>
+    <string name="random">Random</string>
+    <string name="percent">%1$d%%</string>
+    <string name="wdl">%1$dW %2$dD %3$dL</string>
+
+    <!-- Bot levels -->
+    <string name="bot_level_n">level %1$d</string>
+    <string name="bot_level_n_cap">Level %1$d</string>
+    <string name="bot_adaptive">Adaptive</string>
+    <string name="bot_adaptive_label">Plays like you</string>
+    <string name="bot_label_1">Beginner</string>
+    <string name="bot_label_2">Novice</string>
+    <string name="bot_label_3">Casual</string>
+    <string name="bot_label_4">Club starter</string>
+    <string name="bot_label_5">Club player</string>
+    <string name="bot_label_6">Strong club</string>
+    <string name="bot_label_7">Expert</string>
+    <string name="bot_label_8">Candidate master</string>
+    <string name="bot_label_9">Master</string>
+    <string name="bot_label_10">Full strength</string>
+
+    <!-- End reasons, move classes, phases -->
+    <string name="end_checkmate">Checkmate</string>
+    <string name="end_stalemate">Stalemate</string>
+    <string name="end_threefold">Threefold repetition</string>
+    <string name="end_fifty_moves">50-move rule</string>
+    <string name="end_insufficient">Insufficient material</string>
+    <string name="end_resignation">Resignation</string>
+    <string name="end_draw_agreed">Draw agreed</string>
+    <string name="class_best">Best</string>
+    <string name="class_good">Good</string>
+    <string name="class_inaccuracy">Inaccuracy</string>
+    <string name="class_mistake">Mistake</string>
+    <string name="class_blunder">Blunder</string>
+    <string name="phase_opening">Opening</string>
+    <string name="phase_middlegame">Middlegame</string>
+    <string name="phase_endgame">Endgame</string>
+
+    <!-- Board -->
+    <string name="board_description">Chess board</string>
+    <string name="piece_on_square">%1$s on %2$s</string>
+    <string name="piece_white_king">white king</string>
+    <string name="piece_white_queen">white queen</string>
+    <string name="piece_white_rook">white rook</string>
+    <string name="piece_white_bishop">white bishop</string>
+    <string name="piece_white_knight">white knight</string>
+    <string name="piece_white_pawn">white pawn</string>
+    <string name="piece_black_king">black king</string>
+    <string name="piece_black_queen">black queen</string>
+    <string name="piece_black_rook">black rook</string>
+    <string name="piece_black_bishop">black bishop</string>
+    <string name="piece_black_knight">black knight</string>
+    <string name="piece_black_pawn">black pawn</string>
+
+    <!-- Home -->
+    <string name="home_tagline">Play. Review. Get better.</string>
+    <string name="home_continue">Continue game · move %1$d</string>
+    <string name="home_history">History</string>
+    <string name="home_coach">Coach</string>
+    <string name="home_settings">Settings</string>
+    <string name="home_ready_for_level">Ready for level %1$d?</string>
+    <string name="home_try_level">Try level %1$d</string>
+
+    <!-- New game -->
+    <string name="new_play_as">Play as</string>
+    <string name="new_adaptive">Adaptive bot</string>
+    <string name="new_adaptive_sub">Plays moves as good as yours</string>
+    <string name="new_bot_level">Bot level</string>
+    <string name="new_level_value">%1$d · %2$s</string>
+    <string name="new_level_desc_easy">Makes human-like mistakes. Good for learning the basics.</string>
+    <string name="new_level_desc_club">Solid club play. Punishes loose pieces.</string>
+    <string name="new_level_desc_strong">Strong and precise.</string>
+    <string name="new_level_desc_max">Near full engine strength.</string>
+    <string name="new_no_hints">No hints during the game. Your coach reviews it afterwards.</string>
+    <string name="new_start">Start</string>
+    <string name="adaptive_reading">Reading your games…</string>
+    <string name="adaptive_default">Not enough analysed games yet (%1$d of %2$d moves). It starts like a casual player and copies you once you have played a few games.</string>
+    <string name="adaptive_profile">Copies your last %1$d analysed moves: you lose about %2$.1f pawns per move, and %3$d%% of your moves are mistakes or blunders. The bot plays the same way, and gets stronger as you improve.</string>
+    <string name="adaptive_weaker_now">You have been losing most adaptive games, so it currently plays a little weaker.</string>
+    <string name="adaptive_stronger_now">You have been winning most adaptive games, so it currently plays a little stronger.</string>
+
+    <!-- History -->
+    <string name="history_title">History</string>
+    <string name="history_empty">No games yet</string>
+    <string name="history_empty_sub">Finished games appear here with their analysis.</string>
+    <string name="history_vs">You (%1$s) vs %2$s</string>
+    <string name="history_won">Won</string>
+    <string name="history_lost">Lost</string>
+    <string name="history_draw">Draw</string>
+    <string name="history_accuracy">Accuracy %1$d%%</string>
+    <string name="history_analysis_failed">Analysis failed</string>
+    <string name="history_analysing">Analysing…</string>
+    <plurals name="moves_count">
+        <item quantity="one">%1$d move</item>
+        <item quantity="other">%1$d moves</item>
+    </plurals>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_takebacks">Allow takebacks</string>
+    <string name="settings_takebacks_sub">Undo your last move during a game</string>
+    <string name="settings_arrows">Show last moves</string>
+    <string name="settings_arrows_sub">Arrows for the last 5 moves in a game, yours and the bot\'s</string>
+    <string name="settings_sounds">Sounds</string>
+    <string name="settings_sounds_sub">Move and capture sounds</string>
+    <string name="settings_haptics">Haptics</string>
+    <string name="settings_haptics_sub">Vibrate on moves</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_language_system">Follow phone</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_theme_system">Follow system</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_updates">Updates</string>
+    <string name="settings_auto_update">Check automatically</string>
+    <string name="settings_auto_update_sub">Look for a new version on GitHub when the app starts, once a day</string>
+    <string name="settings_check_updates">Check for updates</string>
+    <string name="settings_installed">Installed: %1$s</string>
+    <string name="settings_your_games">Your games</string>
+    <string name="settings_export">Export games</string>
+    <string name="settings_export_sub">Save all games as a PGN file. Keep it as a backup: uninstalling deletes your history.</string>
+    <string name="settings_import">Import games</string>
+    <string name="settings_import_sub">Restore games from an exported PGN file. They are analysed again.</string>
+    <string name="settings_about">About &amp; licenses</string>
+    <string name="settings_version">Version %1$s</string>
+    <plurals name="exported_games">
+        <item quantity="one">Exported %1$d game.</item>
+        <item quantity="other">Exported %1$d games.</item>
+    </plurals>
+    <string name="export_failed">Export failed: %1$s</string>
+    <plurals name="imported_games">
+        <item quantity="one">Imported %1$d game</item>
+        <item quantity="other">Imported %1$d games</item>
+    </plurals>
+    <string name="import_duplicates">, %1$d already here</string>
+    <string name="import_skipped">, %1$d not readable</string>
+    <string name="import_analysis_note">. Analysis runs in the background.</string>
+    <string name="import_result" translatable="false">%1$s%2$s%3$s%4$s</string>
+    <string name="import_failed">Import failed: %1$s</string>
+
+    <!-- About -->
+    <string name="about_title">About</string>
+    <string name="about_intro">A calm chess app that records your games and coaches you afterwards. Free software under the GNU General Public License v3.0.</string>
+    <string name="about_stockfish">Chess engine by the Stockfish developers (see AUTHORS). Licensed under the GNU GPL v3.0. The engine and its neural network are bundled unmodified; source is included in this app\'s repository.</string>
+    <string name="about_chesslib">Chess rules library by Ben-Hur Carlos Vieira Langoni Junior. Apache License 2.0.</string>
+    <string name="about_pieces_title">cburnett pieces</string>
+    <string name="about_pieces">Chess piece set by Colin M.L. Burnett, CC BY-SA 3.0 / GPLv2+, via lichess.org.</string>
+    <string name="about_source">Source code</string>
+    <string name="about_model">Move classification and accuracy use the win-probability model popularised by lichess.org.</string>
+
+    <!-- Game -->
+    <string name="game_title">Bot · %1$s</string>
+    <string name="game_resign">Resign</string>
+    <string name="game_offer_draw">Offer draw</string>
+    <string name="game_asking">Asking…</string>
+    <string name="game_undo">Undo</string>
+    <string name="game_review">Review game</string>
+    <string name="game_resign_title">Resign this game?</string>
+    <string name="game_resign_text">The game will be saved as a loss and analysed.</string>
+    <string name="game_keep_playing">Keep playing</string>
+    <string name="game_draw">Draw</string>
+    <string name="game_you_won">You won!</string>
+    <string name="game_you_lost">You lost</string>
+    <string name="game_over_text">%1$s. Your moves are being analysed in the background; the review will show what to learn from this game.</string>
+    <string name="game_review_short">Review</string>
+    <string name="game_thinking">thinking…</string>
+    <string name="game_promote_to">Promote to</string>
+    <string name="game_missing">This game no longer exists.</string>
+    <string name="game_engine_fallback">Engine problem: playing a fallback move.</string>
+    <string name="game_draw_declined">The bot declines the draw.</string>
+
+    <!-- Review -->
+    <string name="review_title">Game review</string>
+    <string name="review_delete">Delete game</string>
+    <string name="review_start">Start</string>
+    <string name="review_previous">Previous move</string>
+    <string name="review_next">Next move</string>
+    <string name="review_end">End</string>
+    <string name="review_evaluation">Evaluation</string>
+    <string name="review_key_moments">Key moments</string>
+    <string name="review_no_mistakes">No mistakes found. Well played!</string>
+    <string name="review_retry">Try analysis again</string>
+    <string name="review_delete_title">Delete this game?</string>
+    <string name="review_delete_text">It will be removed from your history and from coach statistics. This cannot be undone.</string>
+    <string name="review_delete_confirm">Delete</string>
+    <string name="review_you_won">You won</string>
+    <string name="review_you_lost">You lost</string>
+    <string name="review_draw">Draw</string>
+    <string name="review_unfinished">Unfinished</string>
+    <string name="review_as_white">as White</string>
+    <string name="review_as_black">as Black</string>
+    <string name="review_accuracy">accuracy</string>
+    <string name="review_analysing">Analysing your moves…</string>
+    <string name="review_failed">Analysis failed.</string>
+    <string name="review_mate_for_you">mate for you</string>
+    <string name="review_mate_against_you">mate against you</string>
+    <string name="review_win_loss">−%1$d%% win</string>
+    <string name="review_you_played">You played %1$s</string>
+    <string name="review_better_was">You played %1$s · better was %2$s</string>
+    <string name="review_skill">Skill: %1$s</string>
+    <string name="review_arrows_legend">Red arrow: your move. Green arrow: the engine\'s choice. Think %1$ds.</string>
+
+    <!-- Coach screen -->
+    <string name="coach_title">Coach</string>
+    <plurals name="coach_games_analysed">
+        <item quantity="one">%1$d game analysed</item>
+        <item quantity="other">%1$d games analysed</item>
+    </plurals>
+    <string name="coach_x_of_y_analysed">%1$d of %2$d games analysed</string>
+    <string name="coach_bot_level">Bot level</string>
+    <string name="coach_play_at_level">Play at level %1$d</string>
+    <string name="coach_learn_next">What to learn next</string>
+    <string name="coach_no_weaknesses">No recurring weaknesses yet. Keep playing; patterns show up after a few games.</string>
+    <string name="coach_phase_accuracy">Accuracy by phase</string>
+    <string name="coach_by_colour">Results by colour</string>
+    <string name="coach_adaptive">Adaptive bot</string>
+    <plurals name="games_count">
+        <item quantity="one">%1$d game</item>
+        <item quantity="other">%1$d games</item>
+    </plurals>
+    <string name="coach_by_level">Results by bot level</string>
+    <string name="coach_trend">Accuracy trend</string>
+    <string name="coach_trend_up">Improving: your last 5 games are more accurate than the 5 before.</string>
+    <string name="coach_trend_down">Dipping: your last 5 games are less accurate than the 5 before.</string>
+    <string name="coach_trend_steady">Steady over your last 10 games.</string>
+    <string name="coach_trend_none">Play at least 6 games to see a trend.</string>
+    <string name="coach_all_patterns">All patterns</string>
+    <string name="coach_times">%1$d×</string>
+    <string name="coach_learn">Learn: %1$s</string>
+    <plurals name="coach_cost">
+        <item quantity="one">%2$s cost you about %3$.1f pawns in %1$d game (%4$d×)</item>
+        <item quantity="other">%2$s cost you about %3$.1f pawns in %1$d games (%4$d×)</item>
+    </plurals>
+    <string name="coach_what_to_study">What to study</string>
+    <string name="coach_practice">Practice</string>
+    <string name="coach_see_example">See an example from your games</string>
+    <string name="coach_adaptive_score">You scored %1$d%%.</string>
+    <string name="coach_adaptive_accuracy">Accuracy: you %1$d%%, bot %2$d%%.</string>
+    <string name="coach_adaptive_weaker">You have been losing more than half, so the bot now makes its mistakes about %1$d%% bigger.</string>
+    <string name="coach_adaptive_stronger">You have been winning most games, so the bot now plays about %1$d%% more precisely than your profile.</string>
+    <string name="coach_adaptive_even">Results are even, so the bot copies your move quality as it is.</string>
+
+    <!-- Coach summaries and level advice -->
+    <string name="sum_meet_coach">Play a game to meet your coach</string>
+    <string name="sum_meet_coach_text">After each game the app analyses your moves in the background. Your coach looks for patterns across all your games.</string>
+    <string name="sum_clean_so_far">Clean play so far: no recurring weaknesses found</string>
+    <string name="sum_growth_area">Your biggest growth area: %1$s</string>
+    <plurals name="sum_across_games">
+        <item quantity="one">Across %1$d analysed game, the skills that would win you the most are %2$s.</item>
+        <item quantity="other">Across %1$d analysed games, the skills that would win you the most are %2$s.</item>
+    </plurals>
+    <string name="sum_phases">You play the %1$s best (%2$d%% accuracy) and the %3$s weakest (%4$d%%).</string>
+    <string name="sum_trend_up">Your accuracy is going up. Keep doing what you are doing.</string>
+    <string name="sum_trend_down">Your recent accuracy dipped. Slowing down on critical moves usually helps.</string>
+    <string name="sum_pending">Analysis pending</string>
+    <string name="sum_clean_game">A clean game: no mistakes</string>
+    <plurals name="sum_blunders">
+        <item quantity="one">%1$d blunder</item>
+        <item quantity="other">%1$d blunders</item>
+    </plurals>
+    <plurals name="sum_mistakes">
+        <item quantity="one">%1$d mistake</item>
+        <item quantity="other">%1$d mistakes</item>
+    </plurals>
+    <string name="sum_blunders_mistakes">%1$s, %2$s</string>
+    <string name="sum_main_theme">Main theme this game: %1$s. %2$s</string>
+    <string name="advice_more_games">Play a few more games at level %1$d to get a recommendation.</string>
+    <string name="advice_up">You won %1$d of your last %2$d games at level %3$d. Time for a stronger opponent.</string>
+    <string name="advice_down">You lost %1$d of your last %2$d games at level %3$d. A slightly easier bot lets you practise winning technique.</string>
+    <string name="advice_keep">Level %1$d is a good match for you right now.</string>
+
+    <!-- Updates -->
+    <string name="update_checking">Checking GitHub…</string>
+    <string name="update_none_found">No release with an APK found yet.</string>
+    <string name="update_latest">You have the latest version (%1$s).</string>
+    <string name="update_new_version">New version %1$s</string>
+    <string name="update_now">Update now</string>
+    <string name="update_downloading">Downloading %1$s…</string>
+    <string name="update_progress">%1$s of %2$s</string>
+    <string name="update_size">%1$d MB</string>
+    <string name="update_download_size">Download %1$s</string>
+    <string name="update_installing">Installing %1$s. Confirm on Android\'s screen; the app restarts on the new version.</string>
+    <string name="update_permission">Android needs your permission for ImproveChess to install its own updates. Turn on \"Allow from this source\", then come back.</string>
+    <string name="update_allow">Allow installs</string>
+    <string name="update_retry">Try again</string>
+    <string name="update_check_failed">Could not check for updates: %1$s</string>
+    <string name="update_failed">Update failed: %1$s</string>
+    <string name="update_signature_conflict">Android refused the update: it is signed differently from the installed app. Export your games (Settings), uninstall, install the new version and import them.</string>
+    <string name="update_install_failed">Install failed: %1$s</string>
+
+    <!-- Weaknesses: title, skill, what to study, practice -->
+    <string name="w_hung_piece_title">Leaving pieces undefended</string>
+    <string name="w_hung_piece_skill">Piece safety</string>
+    <string name="w_hung_piece_study">Before every move, check which of your pieces are attacked and which are defended. A piece that is attacked more times than it is defended, or attacked by something cheaper, is in danger.</string>
+    <string name="w_hung_piece_practice">For your next 10 games, say \"what does my move leave hanging?\" before touching a piece. Solve 15 \"hanging piece\" puzzles a day for a week.</string>
+    <string name="w_free_capture_title">Missing free material</string>
+    <string name="w_free_capture_skill">Spotting loose pieces</string>
+    <string name="w_free_capture_study">Scan the board for your opponent\'s undefended pieces and for pieces you can win with a cheaper attacker. Free material is the simplest advantage in chess.</string>
+    <string name="w_free_capture_practice">At the start of each of your turns, list every capture you have and ask whether it wins material. Do 10 \"win material\" puzzles a day.</string>
+    <string name="w_fork_title">Missing forks</string>
+    <string name="w_fork_skill">Double attacks</string>
+    <string name="w_fork_study">A fork attacks two targets at once so your opponent can only save one. Knights, pawns and queens fork most often; look for undefended pieces and a king that can be checked at the same time.</string>
+    <string name="w_fork_practice">Solve 15 fork puzzles daily for two weeks. In games, look for squares that hit two of your opponent\'s pieces.</string>
+    <string name="w_pin_title">Missing pins</string>
+    <string name="w_pin_skill">Pins</string>
+    <string name="w_pin_study">A pin attacks a piece that cannot move without exposing something more valuable behind it. Look for enemy pieces lined up with their king or queen on a file, rank or diagonal.</string>
+    <string name="w_pin_practice">Do a themed set of 30 pin puzzles. In your games, note every time two enemy pieces share a line.</string>
+    <string name="w_skewer_title">Missing skewers</string>
+    <string name="w_skewer_skill">Skewers</string>
+    <string name="w_skewer_study">A skewer attacks a valuable piece (often the king) that must move and expose a piece behind it. It is a pin in reverse: watch for enemy king or queen lined up in front of another piece.</string>
+    <string name="w_skewer_practice">Solve 20 skewer puzzles. Practise rook and bishop endgames where skewers decide the game.</string>
+    <string name="w_missed_mate_title">Missing checkmates</string>
+    <string name="w_missed_mate_skill">Finishing the game</string>
+    <string name="w_missed_mate_study">When you are attacking, look at every check first. Learn the basic mating patterns: back-rank mate, smothered mate, the queen-and-king mate and mates with two rooks.</string>
+    <string name="w_missed_mate_practice">Solve 10 mate-in-1 and 10 mate-in-2 puzzles daily. Always check all forcing moves (checks, captures, threats) first.</string>
+    <string name="w_allowed_mate_title">Allowing checkmate</string>
+    <string name="w_allowed_mate_skill">King safety</string>
+    <string name="w_allowed_mate_study">Before each move, ask what your opponent\'s checks would be afterwards. Watch your back rank and the squares around your king, especially when enemy queens and rooks are near.</string>
+    <string name="w_allowed_mate_practice">Make \"what are their checks?\" part of your move routine. Practise defending: solve \"defend against mate\" puzzles.</string>
+    <string name="w_same_piece_title">Moving the same piece twice in the opening</string>
+    <string name="w_same_piece_skill">Opening development</string>
+    <string name="w_same_piece_study">In the opening every move should bring a new piece into play. Moving one piece repeatedly gives your opponent free development time.</string>
+    <string name="w_same_piece_practice">Play 5 games where you aim to develop all knights and bishops and castle within the first 8 moves.</string>
+    <string name="w_late_castling_title">Castling late or not at all</string>
+    <string name="w_late_castling_skill">King safety in the opening</string>
+    <string name="w_late_castling_study">A king left in the centre gets attacked once the position opens. Castle early, usually by move 8-10, unless there is a clear reason not to.</string>
+    <string name="w_late_castling_practice">Make castling a goal in your next 10 games and note the move number you castled. Aim for before move 10.</string>
+    <string name="w_undeveloped_title">Leaving pieces undeveloped</string>
+    <string name="w_undeveloped_skill">Piece activity</string>
+    <string name="w_undeveloped_study">Pieces on their starting squares do not take part in the fight. By move 12 all knights and bishops should normally be developed, and your rooks connected.</string>
+    <string name="w_undeveloped_practice">After the opening, count your undeveloped minor pieces each move. Aim for zero by move 12.</string>
+    <string name="w_early_queen_title">Bringing the queen out too early</string>
+    <string name="w_early_queen_skill">Opening principles</string>
+    <string name="w_early_queen_study">An early queen gets chased by minor pieces, and each chase gains your opponent time. Develop knights and bishops first; the queen usually comes out after castling.</string>
+    <string name="w_early_queen_practice">For your next 10 games, do not move your queen before move 6 unless it wins material.</string>
+    <string name="w_bad_trade_title">Trading pieces when behind</string>
+    <string name="w_bad_trade_skill">Trading decisions</string>
+    <string name="w_bad_trade_study">When you are behind in material, each trade makes the opponent\'s extra material count more. Keep pieces on the board and look for activity and counterplay.</string>
+    <string name="w_bad_trade_practice">Replay your lost games and mark every trade. Ask: \"was I ahead or behind when I traded?\"</string>
+    <string name="w_pawns_title">Damaging your pawn structure</string>
+    <string name="w_pawns_skill">Pawn structure</string>
+    <string name="w_pawns_study">Doubled and isolated pawns are long-term weaknesses that are hard to defend in endgames. Before a pawn move or pawn capture, think about which pawns will be left without neighbours.</string>
+    <string name="w_pawns_practice">Study 3 annotated games about pawn structure (isolated queen pawn, doubled pawns). Before each pawn move, ask what weakness it leaves.</string>
+    <string name="w_convert_title">Not converting winning positions</string>
+    <string name="w_convert_skill">Converting an advantage</string>
+    <string name="w_convert_study">When you are ahead, simplify: trade pieces (not pawns), remove your opponent\'s counterplay and play safe, forcing moves. Avoid needless complications.</string>
+    <string name="w_convert_practice">Play winning positions out against the bot at a higher level (for example a queen up). Practise basic endgames until they are automatic.</string>
+    <string name="w_passive_king_title">Passive king in the endgame</string>
+    <string name="w_passive_king_skill">Endgame king activity</string>
+    <string name="w_passive_king_study">In the endgame the king is a strong piece. Once queens are off, bring it towards the centre and in front of your pawns.</string>
+    <string name="w_passive_king_practice">Practise king-and-pawn endgames (opposition, key squares) for 15 minutes a day for a week.</string>
+    <string name="w_too_fast_title">Moving too fast in critical moments</string>
+    <string name="w_too_fast_skill">Time management</string>
+    <string name="w_too_fast_study">Some positions decide the game: when there is only one good move or the tension is high. Those are the moves that deserve your time.</string>
+    <string name="w_too_fast_practice">Before every capture, check and sharp position, stop and count to ten. Compare your think times in Review afterwards.</string>
+    <string name="w_calculation_title">Calculation slips</string>
+    <string name="w_calculation_skill">Calculation and visualisation</string>
+    <string name="w_calculation_study">Some mistakes come from not seeing your opponent\'s best reply. Train yourself to look one move deeper: \"if I play this, what is their most forcing answer?\"</string>
+    <string name="w_calculation_practice">Solve puzzles without moving the pieces until you have seen the whole line. Start with 2-3 move combinations.</string>
 </resources>

@@ -30,6 +30,11 @@ import com.improvechess.ui.screens.SettingsScreen
 import com.improvechess.ui.theme.ImproveChessTheme
 
 class MainActivity : ComponentActivity() {
+    // Android 12 and older: apply the language chosen in Settings (13+ does this itself).
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(com.improvechess.text.AppLanguage.wrap(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)

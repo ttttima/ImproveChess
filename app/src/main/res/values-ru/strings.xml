@@ -1,0 +1,386 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Common -->
+    <string name="back">Назад</string>
+    <string name="cancel">Отмена</string>
+    <string name="new_game">Новая партия</string>
+    <string name="you">Вы</string>
+    <string name="bot">Бот</string>
+    <string name="white">Белые</string>
+    <string name="black">Чёрные</string>
+    <string name="random">Случайно</string>
+    <string name="percent">%1$d%%</string>
+    <string name="wdl">%1$dВ %2$dН %3$dП</string>
+
+    <!-- Bot levels -->
+    <string name="bot_level_n">уровень %1$d</string>
+    <string name="bot_level_n_cap">Уровень %1$d</string>
+    <string name="bot_adaptive">Адаптивный</string>
+    <string name="bot_adaptive_label">Играет как вы</string>
+    <string name="bot_label_1">Начинающий</string>
+    <string name="bot_label_2">Новичок</string>
+    <string name="bot_label_3">Любитель</string>
+    <string name="bot_label_4">Начинающий клубный</string>
+    <string name="bot_label_5">Клубный игрок</string>
+    <string name="bot_label_6">Сильный клубный</string>
+    <string name="bot_label_7">Эксперт</string>
+    <string name="bot_label_8">Кандидат в мастера</string>
+    <string name="bot_label_9">Мастер</string>
+    <string name="bot_label_10">Полная сила</string>
+
+    <!-- End reasons, move classes, phases -->
+    <string name="end_checkmate">Мат</string>
+    <string name="end_stalemate">Пат</string>
+    <string name="end_threefold">Троекратное повторение</string>
+    <string name="end_fifty_moves">Правило 50 ходов</string>
+    <string name="end_insufficient">Недостаточно материала</string>
+    <string name="end_resignation">Сдача</string>
+    <string name="end_draw_agreed">Ничья по соглашению</string>
+    <string name="class_best">Лучший</string>
+    <string name="class_good">Хороший</string>
+    <string name="class_inaccuracy">Неточность</string>
+    <string name="class_mistake">Ошибка</string>
+    <string name="class_blunder">Зевок</string>
+    <string name="phase_opening">Дебют</string>
+    <string name="phase_middlegame">Миттельшпиль</string>
+    <string name="phase_endgame">Эндшпиль</string>
+
+    <!-- Board -->
+    <string name="board_description">Шахматная доска</string>
+    <string name="piece_on_square">%1$s на %2$s</string>
+    <string name="piece_white_king">белый король</string>
+    <string name="piece_white_queen">белый ферзь</string>
+    <string name="piece_white_rook">белая ладья</string>
+    <string name="piece_white_bishop">белый слон</string>
+    <string name="piece_white_knight">белый конь</string>
+    <string name="piece_white_pawn">белая пешка</string>
+    <string name="piece_black_king">чёрный король</string>
+    <string name="piece_black_queen">чёрный ферзь</string>
+    <string name="piece_black_rook">чёрная ладья</string>
+    <string name="piece_black_bishop">чёрный слон</string>
+    <string name="piece_black_knight">чёрный конь</string>
+    <string name="piece_black_pawn">чёрная пешка</string>
+
+    <!-- Home -->
+    <string name="home_tagline">Играйте. Разбирайте. Растите.</string>
+    <string name="home_continue">Продолжить партию · ход %1$d</string>
+    <string name="home_history">История</string>
+    <string name="home_coach">Тренер</string>
+    <string name="home_settings">Настройки</string>
+    <string name="home_ready_for_level">Пора на уровень %1$d?</string>
+    <string name="home_try_level">Попробуйте уровень %1$d</string>
+
+    <!-- New game -->
+    <string name="new_play_as">Играть за</string>
+    <string name="new_adaptive">Адаптивный бот</string>
+    <string name="new_adaptive_sub">Ходит так же хорошо, как вы</string>
+    <string name="new_bot_level">Уровень бота</string>
+    <string name="new_level_value">%1$d · %2$s</string>
+    <string name="new_level_desc_easy">Ошибается по-человечески. Подходит для изучения основ.</string>
+    <string name="new_level_desc_club">Крепкая клубная игра. Наказывает за незащищённые фигуры.</string>
+    <string name="new_level_desc_strong">Сильный и точный.</string>
+    <string name="new_level_desc_max">Почти полная сила движка.</string>
+    <string name="new_no_hints">Во время партии подсказок нет. Тренер разберёт её после игры.</string>
+    <string name="new_start">Начать</string>
+    <string name="adaptive_reading">Читаю ваши партии…</string>
+    <string name="adaptive_default">Пока мало разобранных партий (%1$d из %2$d ходов). Сначала бот играет как любитель, а после нескольких ваших партий начинает подражать вам.</string>
+    <string name="adaptive_profile">Подражает вашим последним %1$d разобранным ходам: в среднем вы теряете около %2$.1f пешки за ход, а %3$d%% ваших ходов — ошибки или зевки. Бот играет так же и становится сильнее по мере вашего роста.</string>
+    <string name="adaptive_weaker_now">Вы проигрываете большинство адаптивных партий, поэтому сейчас бот играет немного слабее.</string>
+    <string name="adaptive_stronger_now">Вы выигрываете большинство адаптивных партий, поэтому сейчас бот играет немного сильнее.</string>
+
+    <!-- History -->
+    <string name="history_title">История</string>
+    <string name="history_empty">Партий пока нет</string>
+    <string name="history_empty_sub">Здесь появятся сыгранные партии с разбором.</string>
+    <string name="history_vs">Вы (%1$s) против: %2$s</string>
+    <string name="history_won">Победа</string>
+    <string name="history_lost">Поражение</string>
+    <string name="history_draw">Ничья</string>
+    <string name="history_accuracy">Точность %1$d%%</string>
+    <string name="history_analysis_failed">Разбор не удался</string>
+    <string name="history_analysing">Разбор…</string>
+    <plurals name="moves_count">
+        <item quantity="one">%1$d ход</item>
+        <item quantity="few">%1$d хода</item>
+        <item quantity="many">%1$d ходов</item>
+        <item quantity="other">%1$d хода</item>
+    </plurals>
+
+    <!-- Settings -->
+    <string name="settings_title">Настройки</string>
+    <string name="settings_takebacks">Разрешить отмену хода</string>
+    <string name="settings_takebacks_sub">Отменить свой последний ход во время партии</string>
+    <string name="settings_arrows">Показывать последние ходы</string>
+    <string name="settings_arrows_sub">Стрелки для 5 последних ходов в партии, ваших и бота</string>
+    <string name="settings_sounds">Звуки</string>
+    <string name="settings_sounds_sub">Звуки ходов и взятий</string>
+    <string name="settings_haptics">Вибрация</string>
+    <string name="settings_haptics_sub">Вибрировать при ходе</string>
+    <string name="settings_language">Язык</string>
+    <string name="settings_language_system">Как в телефоне</string>
+    <string name="settings_theme">Тема</string>
+    <string name="settings_theme_system">Как в системе</string>
+    <string name="settings_theme_light">Светлая</string>
+    <string name="settings_theme_dark">Тёмная</string>
+    <string name="settings_updates">Обновления</string>
+    <string name="settings_auto_update">Проверять автоматически</string>
+    <string name="settings_auto_update_sub">Искать новую версию на GitHub при запуске, раз в день</string>
+    <string name="settings_check_updates">Проверить обновления</string>
+    <string name="settings_installed">Установлена: %1$s</string>
+    <string name="settings_your_games">Ваши партии</string>
+    <string name="settings_export">Экспорт партий</string>
+    <string name="settings_export_sub">Сохранить все партии в файл PGN. Храните его как резервную копию: при удалении приложения история стирается.</string>
+    <string name="settings_import">Импорт партий</string>
+    <string name="settings_import_sub">Восстановить партии из экспортированного файла PGN. Они будут разобраны заново.</string>
+    <string name="settings_about">О приложении и лицензии</string>
+    <string name="settings_version">Версия %1$s</string>
+    <plurals name="exported_games">
+        <item quantity="one">Экспортирована %1$d партия.</item>
+        <item quantity="few">Экспортировано %1$d партии.</item>
+        <item quantity="many">Экспортировано %1$d партий.</item>
+        <item quantity="other">Экспортировано %1$d партии.</item>
+    </plurals>
+    <string name="export_failed">Ошибка экспорта: %1$s</string>
+    <plurals name="imported_games">
+        <item quantity="one">Импортирована %1$d партия</item>
+        <item quantity="few">Импортировано %1$d партии</item>
+        <item quantity="many">Импортировано %1$d партий</item>
+        <item quantity="other">Импортировано %1$d партии</item>
+    </plurals>
+    <string name="import_duplicates">, %1$d уже были</string>
+    <string name="import_skipped">, %1$d не прочитано</string>
+    <string name="import_analysis_note">. Разбор идёт в фоне.</string>
+    <string name="import_failed">Ошибка импорта: %1$s</string>
+
+    <!-- About -->
+    <string name="about_title">О приложении</string>
+    <string name="about_intro">Спокойное шахматное приложение, которое записывает ваши партии и разбирает их с вами после игры. Свободное ПО под лицензией GNU General Public License v3.0.</string>
+    <string name="about_stockfish">Шахматный движок от разработчиков Stockfish (см. AUTHORS). Лицензия GNU GPL v3.0. Движок и его нейросеть включены без изменений; исходный код есть в репозитории приложения.</string>
+    <string name="about_chesslib">Библиотека шахматных правил от Ben-Hur Carlos Vieira Langoni Junior. Лицензия Apache 2.0.</string>
+    <string name="about_pieces_title">Фигуры cburnett</string>
+    <string name="about_pieces">Комплект фигур Colin M.L. Burnett, CC BY-SA 3.0 / GPLv2+, через lichess.org.</string>
+    <string name="about_source">Исходный код</string>
+    <string name="about_model">Оценка ходов и точность основаны на модели вероятности победы, популярной благодаря lichess.org.</string>
+
+    <!-- Game -->
+    <string name="game_title">Бот · %1$s</string>
+    <string name="game_resign">Сдаться</string>
+    <string name="game_offer_draw">Предложить ничью</string>
+    <string name="game_asking">Спрашиваю…</string>
+    <string name="game_undo">Отменить</string>
+    <string name="game_review">Разбор партии</string>
+    <string name="game_resign_title">Сдать партию?</string>
+    <string name="game_resign_text">Партия будет записана как поражение и разобрана.</string>
+    <string name="game_keep_playing">Продолжить</string>
+    <string name="game_draw">Ничья</string>
+    <string name="game_you_won">Победа!</string>
+    <string name="game_you_lost">Поражение</string>
+    <string name="game_over_text">%1$s. Ваши ходы разбираются в фоне; разбор покажет, чему научиться в этой партии.</string>
+    <string name="game_review_short">Разбор</string>
+    <string name="game_thinking">думает…</string>
+    <string name="game_promote_to">Превратить в</string>
+    <string name="game_missing">Этой партии больше нет.</string>
+    <string name="game_engine_fallback">Проблема с движком: делаю запасной ход.</string>
+    <string name="game_draw_declined">Бот отклоняет ничью.</string>
+
+    <!-- Review -->
+    <string name="review_title">Разбор партии</string>
+    <string name="review_delete">Удалить партию</string>
+    <string name="review_start">В начало</string>
+    <string name="review_previous">Предыдущий ход</string>
+    <string name="review_next">Следующий ход</string>
+    <string name="review_end">В конец</string>
+    <string name="review_evaluation">Оценка позиции</string>
+    <string name="review_key_moments">Ключевые моменты</string>
+    <string name="review_no_mistakes">Ошибок нет. Отличная игра!</string>
+    <string name="review_retry">Повторить разбор</string>
+    <string name="review_delete_title">Удалить эту партию?</string>
+    <string name="review_delete_text">Она исчезнет из истории и статистики тренера. Это нельзя отменить.</string>
+    <string name="review_delete_confirm">Удалить</string>
+    <string name="review_you_won">Победа</string>
+    <string name="review_you_lost">Поражение</string>
+    <string name="review_draw">Ничья</string>
+    <string name="review_unfinished">Не завершена</string>
+    <string name="review_as_white">белыми</string>
+    <string name="review_as_black">чёрными</string>
+    <string name="review_accuracy">точность</string>
+    <string name="review_analysing">Разбираю ваши ходы…</string>
+    <string name="review_failed">Разбор не удался.</string>
+    <string name="review_mate_for_you">мат в вашу пользу</string>
+    <string name="review_mate_against_you">мат против вас</string>
+    <string name="review_win_loss">−%1$d%% шансов</string>
+    <string name="review_you_played">Ваш ход: %1$s</string>
+    <string name="review_better_was">Ваш ход: %1$s · лучше было %2$s</string>
+    <string name="review_skill">Навык: %1$s</string>
+    <string name="review_arrows_legend">Красная стрелка: ваш ход. Зелёная стрелка: выбор движка. Время на ход: %1$d с.</string>
+
+    <!-- Coach screen -->
+    <string name="coach_title">Тренер</string>
+    <plurals name="coach_games_analysed">
+        <item quantity="one">Разобрана %1$d партия</item>
+        <item quantity="few">Разобрано %1$d партии</item>
+        <item quantity="many">Разобрано %1$d партий</item>
+        <item quantity="other">Разобрано %1$d партии</item>
+    </plurals>
+    <string name="coach_x_of_y_analysed">Разобрано партий: %1$d из %2$d</string>
+    <string name="coach_bot_level">Уровень бота</string>
+    <string name="coach_play_at_level">Играть на уровне %1$d</string>
+    <string name="coach_learn_next">Что изучать дальше</string>
+    <string name="coach_no_weaknesses">Повторяющихся слабостей пока нет. Продолжайте играть: закономерности видны после нескольких партий.</string>
+    <string name="coach_phase_accuracy">Точность по стадиям</string>
+    <string name="coach_by_colour">Результаты по цвету</string>
+    <string name="coach_adaptive">Адаптивный бот</string>
+    <plurals name="games_count">
+        <item quantity="one">%1$d партия</item>
+        <item quantity="few">%1$d партии</item>
+        <item quantity="many">%1$d партий</item>
+        <item quantity="other">%1$d партии</item>
+    </plurals>
+    <string name="coach_by_level">Результаты по уровню бота</string>
+    <string name="coach_trend">Динамика точности</string>
+    <string name="coach_trend_up">Рост: последние 5 партий точнее, чем 5 предыдущих.</string>
+    <string name="coach_trend_down">Спад: последние 5 партий менее точны, чем 5 предыдущих.</string>
+    <string name="coach_trend_steady">Стабильно за последние 10 партий.</string>
+    <string name="coach_trend_none">Сыграйте хотя бы 6 партий, чтобы увидеть динамику.</string>
+    <string name="coach_all_patterns">Все закономерности</string>
+    <string name="coach_times">%1$d×</string>
+    <string name="coach_learn">Изучить: %1$s</string>
+    <plurals name="coach_cost">
+        <item quantity="one">%2$s: потеряно около %3$.1f пешки в %1$d партии (%4$d×)</item>
+        <item quantity="few">%2$s: потеряно около %3$.1f пешки в %1$d партиях (%4$d×)</item>
+        <item quantity="many">%2$s: потеряно около %3$.1f пешки в %1$d партиях (%4$d×)</item>
+        <item quantity="other">%2$s: потеряно около %3$.1f пешки в %1$d партии (%4$d×)</item>
+    </plurals>
+    <string name="coach_what_to_study">Что изучить</string>
+    <string name="coach_practice">Упражнение</string>
+    <string name="coach_see_example">Пример из ваших партий</string>
+    <string name="coach_adaptive_score">Ваш результат: %1$d%%.</string>
+    <string name="coach_adaptive_accuracy">Точность: вы %1$d%%, бот %2$d%%.</string>
+    <string name="coach_adaptive_weaker">Вы проигрываете больше половины партий, поэтому ошибки бота теперь примерно на %1$d%% крупнее.</string>
+    <string name="coach_adaptive_stronger">Вы выигрываете большинство партий, поэтому бот теперь играет примерно на %1$d%% точнее вашего профиля.</string>
+    <string name="coach_adaptive_even">Результаты равные, поэтому бот повторяет качество ваших ходов как есть.</string>
+
+    <!-- Coach summaries and level advice -->
+    <string name="sum_meet_coach">Сыграйте партию, чтобы познакомиться с тренером</string>
+    <string name="sum_meet_coach_text">После каждой партии приложение разбирает ваши ходы в фоне. Тренер ищет закономерности во всех ваших партиях.</string>
+    <string name="sum_clean_so_far">Пока чистая игра: повторяющихся слабостей нет</string>
+    <string name="sum_growth_area">Главная зона роста: %1$s</string>
+    <plurals name="sum_across_games">
+        <item quantity="one">По %1$d разобранной партии больше всего очков принесут навыки: %2$s.</item>
+        <item quantity="few">По %1$d разобранным партиям больше всего очков принесут навыки: %2$s.</item>
+        <item quantity="many">По %1$d разобранным партиям больше всего очков принесут навыки: %2$s.</item>
+        <item quantity="other">По %1$d разобранным партиям больше всего очков принесут навыки: %2$s.</item>
+    </plurals>
+    <string name="sum_phases">Лучше всего вам удаётся %1$s (точность %2$d%%), хуже всего — %3$s (%4$d%%).</string>
+    <string name="sum_trend_up">Ваша точность растёт. Продолжайте в том же духе.</string>
+    <string name="sum_trend_down">Ваша точность недавно снизилась. Обычно помогает не спешить в критические моменты.</string>
+    <string name="sum_pending">Разбор ещё идёт</string>
+    <string name="sum_clean_game">Чистая партия: без ошибок</string>
+    <plurals name="sum_blunders">
+        <item quantity="one">%1$d зевок</item>
+        <item quantity="few">%1$d зевка</item>
+        <item quantity="many">%1$d зевков</item>
+        <item quantity="other">%1$d зевка</item>
+    </plurals>
+    <plurals name="sum_mistakes">
+        <item quantity="one">%1$d ошибка</item>
+        <item quantity="few">%1$d ошибки</item>
+        <item quantity="many">%1$d ошибок</item>
+        <item quantity="other">%1$d ошибки</item>
+    </plurals>
+    <string name="sum_blunders_mistakes">%1$s, %2$s</string>
+    <string name="sum_main_theme">Главная тема партии: %1$s. %2$s</string>
+    <string name="advice_more_games">Сыграйте ещё несколько партий на уровне %1$d, чтобы получить рекомендацию.</string>
+    <string name="advice_up">Побед: %1$d из %2$d последних партий на уровне %3$d. Пора на соперника посильнее.</string>
+    <string name="advice_down">Поражений: %1$d из %2$d последних партий на уровне %3$d. Чуть более лёгкий бот поможет отработать технику реализации.</string>
+    <string name="advice_keep">Уровень %1$d сейчас вам подходит.</string>
+
+    <!-- Updates -->
+    <string name="update_checking">Проверяю GitHub…</string>
+    <string name="update_none_found">Релиз с APK пока не найден.</string>
+    <string name="update_latest">У вас последняя версия (%1$s).</string>
+    <string name="update_new_version">Новая версия %1$s</string>
+    <string name="update_now">Обновить</string>
+    <string name="update_downloading">Загрузка %1$s…</string>
+    <string name="update_progress">%1$s из %2$s</string>
+    <string name="update_size">%1$d МБ</string>
+    <string name="update_download_size">Размер загрузки: %1$s</string>
+    <string name="update_installing">Установка %1$s. Подтвердите на экране Android; приложение перезапустится в новой версии.</string>
+    <string name="update_permission">Android нужно ваше разрешение, чтобы ImproveChess могло устанавливать свои обновления. Включите «Разрешить установку из этого источника» и вернитесь.</string>
+    <string name="update_allow">Разрешить установку</string>
+    <string name="update_retry">Повторить</string>
+    <string name="update_check_failed">Не удалось проверить обновления: %1$s</string>
+    <string name="update_failed">Обновление не удалось: %1$s</string>
+    <string name="update_signature_conflict">Android отклонил обновление: оно подписано иначе, чем установленное приложение. Экспортируйте партии (Настройки), удалите приложение, установите новую версию и импортируйте партии.</string>
+    <string name="update_install_failed">Установка не удалась: %1$s</string>
+
+    <!-- Weaknesses -->
+    <string name="w_hung_piece_title">Незащищённые фигуры</string>
+    <string name="w_hung_piece_skill">Безопасность фигур</string>
+    <string name="w_hung_piece_study">Перед каждым ходом проверяйте, какие ваши фигуры атакованы, а какие защищены. Фигура в опасности, если её атакуют больше раз, чем защищают, или атакует более дешёвая фигура.</string>
+    <string name="w_hung_piece_practice">В следующих 10 партиях, прежде чем коснуться фигуры, спрашивайте себя: «что мой ход оставляет без защиты?». Неделю решайте по 15 задач на «висящие» фигуры в день.</string>
+    <string name="w_free_capture_title">Упущенный бесплатный материал</string>
+    <string name="w_free_capture_skill">Поиск незащищённых фигур</string>
+    <string name="w_free_capture_study">Ищите на доске незащищённые фигуры соперника и фигуры, которые можно выиграть более дешёвой фигурой. Бесплатный материал — самое простое преимущество в шахматах.</string>
+    <string name="w_free_capture_practice">В начале каждого хода перечисляйте все взятия и проверяйте, выигрывает ли какое-то материал. Решайте 10 задач «выиграй материал» в день.</string>
+    <string name="w_fork_title">Упущенные вилки</string>
+    <string name="w_fork_skill">Двойные удары</string>
+    <string name="w_fork_study">Вилка атакует две цели сразу, и соперник спасёт только одну. Чаще всего вилки делают кони, пешки и ферзи; ищите незащищённые фигуры и короля, которому можно одновременно дать шах.</string>
+    <string name="w_fork_practice">Две недели решайте по 15 задач на вилки в день. В партиях ищите поля, с которых бьются две фигуры соперника.</string>
+    <string name="w_pin_title">Упущенные связки</string>
+    <string name="w_pin_skill">Связки</string>
+    <string name="w_pin_study">Связка атакует фигуру, которая не может уйти, не открыв более ценную фигуру за собой. Ищите фигуры соперника на одной линии с его королём или ферзём: на вертикали, горизонтали или диагонали.</string>
+    <string name="w_pin_practice">Решите тематический набор из 30 задач на связку. В партиях замечайте каждый раз, когда две фигуры соперника стоят на одной линии.</string>
+    <string name="w_skewer_title">Упущенные сквозные удары</string>
+    <string name="w_skewer_skill">Сквозные удары</string>
+    <string name="w_skewer_study">Сквозной удар атакует ценную фигуру (часто короля), которая должна уйти и открыть фигуру за собой. Это связка наоборот: следите за королём или ферзём соперника, стоящим перед другой фигурой.</string>
+    <string name="w_skewer_practice">Решите 20 задач на сквозной удар. Отрабатывайте ладейные и слоновые эндшпили, где сквозные удары решают исход.</string>
+    <string name="w_missed_mate_title">Упущенные маты</string>
+    <string name="w_missed_mate_skill">Завершение партии</string>
+    <string name="w_missed_mate_study">Когда атакуете, сначала рассматривайте все шахи. Выучите базовые матовые схемы: мат по последней горизонтали, спёртый мат, мат ферзём и королём и мат двумя ладьями.</string>
+    <string name="w_missed_mate_practice">Решайте каждый день 10 задач «мат в 1 ход» и 10 задач «мат в 2 хода». Всегда сначала проверяйте форсированные ходы (шахи, взятия, угрозы).</string>
+    <string name="w_allowed_mate_title">Пропущенный мат</string>
+    <string name="w_allowed_mate_skill">Безопасность короля</string>
+    <string name="w_allowed_mate_study">Перед каждым ходом спрашивайте, какие шахи будут у соперника после него. Следите за последней горизонталью и полями вокруг короля, особенно когда рядом ферзи и ладьи соперника.</string>
+    <string name="w_allowed_mate_practice">Сделайте вопрос «какие у него шахи?» частью каждого хода. Тренируйте защиту: решайте задачи «защититесь от мата».</string>
+    <string name="w_same_piece_title">Повторные ходы одной фигурой в дебюте</string>
+    <string name="w_same_piece_skill">Развитие в дебюте</string>
+    <string name="w_same_piece_study">В дебюте каждый ход должен вводить в игру новую фигуру. Повторные ходы одной фигурой дают сопернику лишнее время на развитие.</string>
+    <string name="w_same_piece_practice">Сыграйте 5 партий с целью развить всех коней и слонов и сделать рокировку за первые 8 ходов.</string>
+    <string name="w_late_castling_title">Поздняя рокировка или её отсутствие</string>
+    <string name="w_late_castling_skill">Безопасность короля в дебюте</string>
+    <string name="w_late_castling_study">Король, оставленный в центре, попадает под атаку, когда позиция вскрывается. Рокируйте рано, обычно к 8–10 ходу, если нет явной причины этого не делать.</string>
+    <string name="w_late_castling_practice">В следующих 10 партиях ставьте целью рокировку и записывайте номер хода, на котором она сделана. Стремитесь успеть до 10 хода.</string>
+    <string name="w_undeveloped_title">Неразвитые фигуры</string>
+    <string name="w_undeveloped_skill">Активность фигур</string>
+    <string name="w_undeveloped_study">Фигуры на исходных полях не участвуют в борьбе. К 12 ходу обычно должны быть развиты все кони и слоны, а ладьи — связаны.</string>
+    <string name="w_undeveloped_practice">После дебюта на каждом ходу считайте неразвитые лёгкие фигуры. Стремитесь к нулю к 12 ходу.</string>
+    <string name="w_early_queen_title">Слишком ранний вывод ферзя</string>
+    <string name="w_early_queen_skill">Принципы дебюта</string>
+    <string name="w_early_queen_study">Рано выведенного ферзя гоняют лёгкие фигуры, и каждое такое преследование даёт сопернику темп. Сначала развивайте коней и слонов; ферзь обычно выходит после рокировки.</string>
+    <string name="w_early_queen_practice">В следующих 10 партиях не ходите ферзём до 6 хода, если это не выигрывает материал.</string>
+    <string name="w_bad_trade_title">Размены при нехватке материала</string>
+    <string name="w_bad_trade_skill">Решения о разменах</string>
+    <string name="w_bad_trade_study">Когда у вас меньше материала, каждый размен усиливает перевес соперника. Сохраняйте фигуры на доске и ищите активность и контригру.</string>
+    <string name="w_bad_trade_practice">Пересмотрите проигранные партии и отметьте каждый размен. Спросите себя: «при этом размене у меня было больше или меньше материала?»</string>
+    <string name="w_pawns_title">Порча пешечной структуры</string>
+    <string name="w_pawns_skill">Пешечная структура</string>
+    <string name="w_pawns_study">Сдвоенные и изолированные пешки — долгосрочные слабости, которые трудно защищать в эндшпиле. Перед ходом или взятием пешкой подумайте, какие пешки останутся без соседей.</string>
+    <string name="w_pawns_practice">Изучите 3 прокомментированные партии о пешечной структуре (изолированная ферзевая пешка, сдвоенные пешки). Перед каждым ходом пешкой спрашивайте, какую слабость он оставляет.</string>
+    <string name="w_convert_title">Нереализованные выигранные позиции</string>
+    <string name="w_convert_skill">Реализация преимущества</string>
+    <string name="w_convert_study">Имея перевес, упрощайте: меняйте фигуры (не пешки), лишайте соперника контригры и делайте надёжные форсированные ходы. Избегайте лишних осложнений.</string>
+    <string name="w_convert_practice">Доигрывайте выигранные позиции против бота более высокого уровня (например, с лишним ферзём). Отрабатывайте базовые эндшпили до автоматизма.</string>
+    <string name="w_passive_king_title">Пассивный король в эндшпиле</string>
+    <string name="w_passive_king_skill">Активность короля в эндшпиле</string>
+    <string name="w_passive_king_study">В эндшпиле король — сильная фигура. После размена ферзей ведите его к центру и вперёд, к своим пешкам.</string>
+    <string name="w_passive_king_practice">Неделю занимайтесь пешечными эндшпилями (оппозиция, ключевые поля) по 15 минут в день.</string>
+    <string name="w_too_fast_title">Слишком быстрые ходы в критические моменты</string>
+    <string name="w_too_fast_skill">Распределение времени</string>
+    <string name="w_too_fast_study">Некоторые позиции решают исход партии: когда есть лишь один хороший ход или напряжение высоко. Именно такие ходы заслуживают вашего времени.</string>
+    <string name="w_too_fast_practice">Перед каждым взятием, шахом и в острой позиции остановитесь и сосчитайте до десяти. Потом сравните время на ходы в разборе партии.</string>
+    <string name="w_calculation_title">Ошибки в расчёте</string>
+    <string name="w_calculation_skill">Расчёт и визуализация</string>
+    <string name="w_calculation_study">Часть ошибок возникает, когда не видишь лучший ответ соперника. Приучайте себя смотреть на ход глубже: «если я сыграю так, какой у него самый форсированный ответ?»</string>
+    <string name="w_calculation_practice">Решайте задачи, не передвигая фигуры, пока не увидите весь вариант. Начните с комбинаций в 2–3 хода.</string>
+</resources>
