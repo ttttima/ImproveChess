@@ -6,6 +6,7 @@ import com.improvechess.chess.GameResult
 import com.improvechess.chess.Pgn
 import com.improvechess.chess.PgnGame
 import com.improvechess.chess.Pos
+import com.improvechess.engine.AdaptiveProfile
 import com.improvechess.engine.BotLevels
 import kotlinx.coroutines.flow.Flow
 import java.text.SimpleDateFormat
@@ -27,6 +28,8 @@ class GameRepository(private val db: AppDatabase) {
     suspend fun needingAnalysis() = games.needingAnalysis()
     suspend fun setAnalysisState(id: Long, state: AnalysisState) = games.setAnalysisState(id, state)
     suspend fun delete(id: Long) = games.delete(id)
+
+    suspend fun adaptiveProfile() = AdaptiveProfile(analysis.recentUserLosses(AdaptiveProfile.RECENT_MOVES))
 
     /** Starts a game; any other unfinished game is discarded (one game at a time). */
     suspend fun createGame(userColor: Color, level: Int, startedAt: Long = System.currentTimeMillis()): Long {
@@ -82,7 +85,8 @@ class GameRepository(private val db: AppDatabase) {
     companion object {
         fun buildPgn(g: GameEntity, sans: List<String>, result: GameResult, reason: EndReason?): String {
             val date = SimpleDateFormat("yyyy.MM.dd", Locale.ROOT).format(Date(g.startedAt))
-            val bot = "Stockfish level ${g.botLevel} (${BotLevels.forLevel(g.botLevel).label})"
+            val bot = if (BotLevels.isAdaptive(g.botLevel)) "Stockfish adaptive"
+                else "Stockfish level ${g.botLevel} (${BotLevels.forLevel(g.botLevel).label})"
             val headers = linkedMapOf(
                 "Event" to "ImproveChess casual game",
                 "Site" to "ImproveChess app",

@@ -13,6 +13,7 @@ import com.improvechess.chess.GameStatus
 import com.improvechess.chess.Material
 import com.improvechess.chess.MaterialInfo
 import com.improvechess.chess.Pos
+import com.improvechess.engine.AdaptiveProfile
 import com.improvechess.engine.BotLevels
 import com.improvechess.ui.MoveSound
 import kotlinx.coroutines.Job
@@ -71,6 +72,7 @@ class GameViewModel(
     private var userColor = Color.WHITE
     private var level = 1
     private var botJob: Job? = null
+    private var adaptiveProfile: AdaptiveProfile? = null
 
     // Think time counts only while the game screen is visible.
     private var turnAccumulatedMs = 0L
@@ -236,7 +238,14 @@ class GameViewModel(
         botJob = viewModelScope.launch {
             val started = SystemClock.elapsedRealtime()
             val fen = session.fen
-            val move = runCatching { c.bot.chooseMove(fen, BotLevels.forLevel(level)) }.getOrElse {
+            val move = runCatching {
+                if (BotLevels.isAdaptive(level)) {
+                    val profile = adaptiveProfile ?: c.games.adaptiveProfile().also { adaptiveProfile = it }
+                    c.bot.chooseAdaptiveMove(fen, profile)
+                } else {
+                    c.bot.chooseMove(fen, BotLevels.forLevel(level))
+                }
+            }.getOrElse {
                 _state.update { s -> s.copy(message = "Engine problem: playing a fallback move.") }
                 session.legalMovesUci().random()
             }

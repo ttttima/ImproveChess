@@ -126,9 +126,11 @@ object LevelAdvisor {
      * losing that many suggests one level down.
      */
     fun advise(finishedChronological: List<GameEntity>): LevelAdvice? {
-        val latest = finishedChronological.lastOrNull() ?: return null
+        // Adaptive games follow the user automatically, so they say nothing about a fixed level.
+        val fixed = finishedChronological.filterNot { BotLevels.isAdaptive(it.botLevel) }
+        val latest = fixed.lastOrNull() ?: return null
         val level = latest.botLevel
-        val recent = finishedChronological.filter { it.botLevel == level }.takeLast(WINDOW)
+        val recent = fixed.filter { it.botLevel == level }.takeLast(WINDOW)
         if (recent.size < MIN_GAMES) return LevelAdvice(level, level, "Play a few more games at level $level to get a recommendation.")
         val need = ceil(recent.size * SHARE).toInt()
         val wins = recent.count { it.outcome == Outcome.WIN }

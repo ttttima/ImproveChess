@@ -1,5 +1,6 @@
 package com.improvechess.ui.screens
 
+import com.improvechess.engine.AdaptiveProfile
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -55,6 +56,11 @@ class HomeViewModel(private val c: AppContainer) : ViewModel() {
 
     val settings: StateFlow<AppSettings> = c.settings.settings
         .stateIn(viewModelScope, SharingStarted.Eagerly, AppSettings())
+
+    /** The user's recent move quality, which the adaptive bot copies. */
+    val adaptiveProfile: StateFlow<AdaptiveProfile?> = c.games.observeHistory()
+        .map { c.games.adaptiveProfile() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     /** Creates a game and reports its id. */
     fun startGame(choice: ColorChoice, level: Int, onCreated: (Long) -> Unit) {

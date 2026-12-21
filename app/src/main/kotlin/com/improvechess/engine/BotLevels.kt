@@ -44,6 +44,20 @@ object BotLevels {
 
     fun forLevel(level: Int): BotLevel = TABLE[level.coerceIn(MIN, MAX) - 1]
 
+    /** Stored as the game's level when the bot adapts to the user's own move quality. */
+    const val ADAPTIVE = 0
+
+    /** Search settings for the adaptive bot: strong enough to rank candidates, many lines to choose from. */
+    val ADAPTIVE_LIMITS = SearchLimits(depth = 10, moveTimeMs = 400)
+    const val ADAPTIVE_MULTIPV = 8
+
+    fun isAdaptive(level: Int) = level == ADAPTIVE
+
+    /** "level 5" or "Adaptive", for sentences such as "You vs level 5". */
+    fun name(level: Int) = if (isAdaptive(level)) "Adaptive" else "level $level"
+
+    fun label(level: Int) = if (isAdaptive(level)) "Plays like you" else forLevel(level).label
+
     /** Full-strength settings used by post-game analysis. */
     val ANALYSIS_LIMITS = SearchLimits(depth = 18, moveTimeMs = 900)
 }

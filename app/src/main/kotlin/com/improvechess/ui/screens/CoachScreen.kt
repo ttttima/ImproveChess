@@ -107,7 +107,7 @@ fun CoachScreen(
                 }
             }
             Section("Results by bot level") {
-                report.resultsByLevel.forEach { (lvl, wdl) -> WdlRow("Level $lvl", wdl) }
+                report.resultsByLevel.forEach { (lvl, wdl) -> WdlRow(com.improvechess.engine.BotLevels.name(lvl).replaceFirstChar { it.uppercase() }, wdl) }
             }
             Section("Accuracy trend") {
                 if (report.trend.size >= 2) TrendChart(report.trend.map { it.accuracy })

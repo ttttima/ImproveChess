@@ -1,5 +1,6 @@
 package com.improvechess.ui.screens
 
+import com.improvechess.engine.AdaptiveProfile
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -151,11 +152,15 @@ fun NewGameScreen(
     var initialised by rememberSaveable { mutableStateOf(false) }
     var color by rememberSaveable { mutableStateOf(ColorChoice.WHITE) }
     var level by rememberSaveable { mutableIntStateOf(3) }
+    var adaptive by rememberSaveable { mutableStateOf(false) }
     var starting by rememberSaveable { mutableStateOf(false) }
+    val profile by vm.adaptiveProfile.collectAsStateWithLifecycle()
     LaunchedEffect(settings) {
         if (!initialised) {
             color = settings.lastColor
-            level = presetLevel ?: settings.lastLevel
+            val initial = presetLevel ?: settings.lastLevel
+            adaptive = presetLevel == null && BotLevels.isAdaptive(initial)
+            level = if (BotLevels.isAdaptive(initial)) 3 else initial
             initialised = true
         }
     }
@@ -180,6 +185,25 @@ fun NewGameScreen(
                 }
             }
             Spacer(Modifier.height(32.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Adaptive bot", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        "Plays moves as good as yours",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(checked = adaptive, onCheckedChange = { adaptive = it })
+            }
+            Spacer(Modifier.height(16.dp))
+            if (adaptive) {
+                Text(
+                    adaptiveDescription(profile),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            } else {
             Row(verticalAlignment = Alignment.Bottom) {
                 Text("Bot level", style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.weight(1f))
@@ -201,6 +225,7 @@ fun NewGameScreen(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            }
             Spacer(Modifier.weight(1f))
             Text(
                 "No hints during the game. Your coach reviews it afterwards.",
@@ -209,12 +234,22 @@ fun NewGameScreen(
             )
             Spacer(Modifier.height(12.dp))
             Button(
-                onClick = { starting = true; vm.startGame(color, level, onStarted) },
+                onClick = { starting = true; vm.startGame(color, if (adaptive) BotLevels.ADAPTIVE else level, onStarted) },
                 enabled = !starting,
                 modifier = Modifier.fillMaxWidth().height(56.dp),
             ) { Text("Start") }
         }
     }
+}
+
+private fun adaptiveDescription(p: AdaptiveProfile?): String = when {
+    p == null -> "Reading your games…"
+    p.usesDefault -> "Not enough analysed games yet (${p.losses.size} of ${AdaptiveProfile.MIN_MOVES} moves). " +
+        "It starts like a casual player and copies you once you have played a few games."
+    else -> "Copies your last ${p.losses.size} analysed moves: you lose about " +
+        String.format(java.util.Locale.ROOT, "%.1f", p.averageLoss / 100.0) + " pawns per move, and " +
+        "${kotlin.math.round(p.seriousShare * 100).toInt()}% of your moves are mistakes or blunders. " +
+        "The bot plays the same way, and gets stronger as you improve."
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -264,7 +299,7 @@ private fun GameRow(g: GameEntity, onClick: () -> Unit) {
     ListItem(
         modifier = Modifier.clickable(onClick = onClick),
         headlineContent = {
-            Text("You (${if (g.color == Color.WHITE) "White" else "Black"}) vs level ${g.botLevel}")
+            Text("You (${if (g.color == Color.WHITE) "White" else "Black"}) vs ${BotLevels.name(g.botLevel)}")
         },
         supportingContent = {
             val analysis = when (g.analysisState) {

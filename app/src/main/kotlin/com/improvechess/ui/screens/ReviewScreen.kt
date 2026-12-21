@@ -202,7 +202,7 @@ private fun Header(st: ReviewState) {
                 Column(Modifier.weight(1f)) {
                     Text(outcome, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                     Text(
-                        listOfNotNull(reason, "level ${game.botLevel}", if (game.color == Side.WHITE) "as White" else "as Black").joinToString(" · "),
+                        listOfNotNull(reason, com.improvechess.engine.BotLevels.name(game.botLevel), if (game.color == Side.WHITE) "as White" else "as Black").joinToString(" · "),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

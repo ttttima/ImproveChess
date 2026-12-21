@@ -62,6 +62,13 @@ interface AnalysisDao {
     @Query("SELECT * FROM move_analysis WHERE isUser = 1")
     fun observeAllUserMoves(): Flow<List<MoveAnalysisEntity>>
 
+    /** Centipawn losses of the user's most recent analysed moves, newest first. */
+    @Query(
+        "SELECT m.cpLoss FROM move_analysis m JOIN games g ON g.id = m.gameId " +
+            "WHERE m.isUser = 1 ORDER BY g.startedAt DESC, m.ply DESC LIMIT :limit"
+    )
+    suspend fun recentUserLosses(limit: Int): List<Int>
+
     @Transaction
     suspend fun replace(gameId: Long, rows: List<MoveAnalysisEntity>) {
         deleteForGame(gameId)

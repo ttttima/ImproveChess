@@ -15,6 +15,11 @@ when the game is over.
   promotion picker, check, checkmate, stalemate, threefold repetition, 50-move rule,
   insufficient material, resign, offer draw.
 - Choose White, Black or Random, and a bot level from 1 to 10.
+- **Adaptive bot** (switch on the New game screen): it reads the centipawn loss of your last
+  300 analysed moves and, for each of its own moves, draws one of those losses and plays the
+  Stockfish candidate (out of 8) that loses about that much. It slips and blunders about as
+  often as you do, and gets stronger as you improve. Until 20 of your moves are analysed it
+  uses a casual-player default.
 - Tap-to-move and drag-to-move, legal-move dots, last-move and check highlights, board flips
   when you play Black, captured pieces with material difference, SAN move list, piece
   animation, optional sounds and haptics.

@@ -69,6 +69,13 @@ class LevelAdvisorTest {
         assertEquals(5, LevelAdvisor.advise(games)!!.suggestedLevel)
     }
 
+    @Test fun adaptiveGamesAreIgnored() {
+        val fixed = List(4) { game("1-0", level = 4) }
+        val adaptive = List(3) { game("0-1", level = com.improvechess.engine.BotLevels.ADAPTIVE) }
+        assertEquals(5, LevelAdvisor.advise(fixed + adaptive)!!.suggestedLevel)
+        assertNull(LevelAdvisor.advise(adaptive))
+    }
+
     @Test fun onlyGamesAtTheCurrentLevelCount() {
         val old = List(5) { game("0-1", level = 2) }
         val now = List(3) { game("1-0", level = 3) }

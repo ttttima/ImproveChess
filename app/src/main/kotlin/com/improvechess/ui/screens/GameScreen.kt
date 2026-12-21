@@ -94,9 +94,9 @@ fun GameScreen(
             TopAppBar(
                 title = {
                     Column {
-                        Text("Bot · level ${st.level}", style = MaterialTheme.typography.titleMedium)
+                        Text("Bot · ${BotLevels.name(st.level)}", style = MaterialTheme.typography.titleMedium)
                         Text(
-                            BotLevels.forLevel(st.level).label,
+                            BotLevels.label(st.level),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
