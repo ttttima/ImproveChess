@@ -4,7 +4,6 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -18,7 +17,13 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.improvechess.data.AppSettings
+import com.improvechess.data.ThemeMode
+import com.improvechess.ui.Motion
+import com.improvechess.ui.Page
+import androidx.activity.BackEventCompat
+import androidx.compose.foundation.background
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.Modifier
 import com.improvechess.ui.screens.AboutScreen
 import com.improvechess.ui.screens.CoachScreen
 import com.improvechess.ui.screens.GameScreen
@@ -40,8 +45,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val container = appContainer
         setContent {
-            val settings by container.settings.settings.collectAsStateWithLifecycle(initialValue = AppSettings())
-            ImproveChessTheme(settings.themeMode) { AppNavigation() }
+            val settings by container.settings.settings.collectAsStateWithLifecycle(initialValue = null)
+            ImproveChessTheme(settings?.themeMode ?: ThemeMode.SYSTEM, loaded = settings != null) { AppNavigation() }
         }
     }
 }
@@ -50,46 +55,59 @@ class MainActivity : ComponentActivity() {
 private fun AppNavigation() {
     val nav = rememberNavController()
     fun back() { if (!nav.popBackStack()) Unit }
-    // Short slide-and-fade between screens: quick enough to feel instant, soft enough not to jar.
-    val ease = tween<Float>(220, easing = FastOutSlowInEasing)
-    val slide = tween<IntOffset>(260, easing = FastOutSlowInEasing)
+    // A new screen slides over the old one, which drifts aside and dims; back is the reverse.
+    val go = tween<IntOffset>(420, easing = Motion.Arrive)
+    val goFade = tween<Float>(420, easing = Motion.Arrive)
+    // The back gesture: the page follows the finger, away from the edge the swipe started at.
+    val follow = tween<IntOffset>(300, easing = Motion.Follow)
+    val followFade = tween<Float>(300, easing = Motion.Follow)
+    fun away(edge: Int) = if (edge == BackEventCompat.EDGE_RIGHT) -1 else 1
     NavHost(
         navController = nav,
         startDestination = "home",
-        enterTransition = { fadeIn(ease) + slideInHorizontally(slide) { it / 10 } },
-        exitTransition = { fadeOut(ease) + slideOutHorizontally(slide) { -it / 20 } },
-        popEnterTransition = { fadeIn(ease) + slideInHorizontally(slide) { -it / 20 } },
-        popExitTransition = { fadeOut(ease) + slideOutHorizontally(slide) { it / 10 } },
+        modifier = Modifier.background(MaterialTheme.colorScheme.background),
+        enterTransition = { slideInHorizontally(go) { it } },
+        exitTransition = { slideOutHorizontally(go) { -it / 4 } + fadeOut(goFade, targetAlpha = 0.4f) },
+        popEnterTransition = { slideInHorizontally(go) { -it / 4 } + fadeIn(goFade, initialAlpha = 0.4f) },
+        popExitTransition = { slideOutHorizontally(go) { it } },
+        predictivePopEnterTransition = { edge -> slideInHorizontally(follow) { -away(edge) * it / 4 } + fadeIn(followFade, initialAlpha = 0.4f) },
+        predictivePopExitTransition = { edge -> slideOutHorizontally(follow) { away(edge) * it } },
     ) {
         composable("home") {
-            HomeScreen(
-                onContinue = { nav.navigate("game/$it") },
-                onNewGame = { nav.navigate("new") },
-                onHistory = { nav.navigate("history") },
-                onCoach = { nav.navigate("coach") },
-                onSettings = { nav.navigate("settings") },
-            )
+            Page {
+                HomeScreen(
+                    onContinue = { nav.navigate("game/$it") },
+                    onNewGame = { nav.navigate("new") },
+                    onHistory = { nav.navigate("history") },
+                    onCoach = { nav.navigate("coach") },
+                    onSettings = { nav.navigate("settings") },
+                )
+            }
         }
         composable(
             "new?level={level}",
             arguments = listOf(navArgument("level") { type = NavType.IntType; defaultValue = -1 }),
         ) { entry ->
-            val preset = entry.arguments?.getInt("level")?.takeIf { it > 0 }
-            NewGameScreen(
-                presetLevel = preset,
-                onBack = ::back,
-                onStarted = { id -> nav.navigate("game/$id") { popUpTo("home") } },
-            )
+            Page {
+                val preset = entry.arguments?.getInt("level")?.takeIf { it > 0 }
+                NewGameScreen(
+                    presetLevel = preset,
+                    onBack = ::back,
+                    onStarted = { id -> nav.navigate("game/$id") { popUpTo("home") } },
+                )
+            }
         }
         composable("game/{id}", arguments = listOf(navArgument("id") { type = NavType.LongType })) {
-            GameScreen(
-                onBack = ::back,
-                onReview = { id -> nav.navigate("review/$id") { popUpTo("home") } },
-                onNewGame = { nav.navigate("new") { popUpTo("home") } },
-            )
+            Page {
+                GameScreen(
+                    onBack = ::back,
+                    onReview = { id -> nav.navigate("review/$id") { popUpTo("home") } },
+                    onNewGame = { nav.navigate("new") { popUpTo("home") } },
+                )
+            }
         }
         composable("history") {
-            HistoryScreen(onBack = ::back, onOpen = { nav.navigate("review/$it") })
+            Page { HistoryScreen(onBack = ::back, onOpen = { nav.navigate("review/$it") }) }
         }
         composable(
             "review/{id}?ply={ply}",
@@ -98,16 +116,18 @@ private fun AppNavigation() {
                 navArgument("ply") { type = NavType.IntType; defaultValue = -1 },
             ),
         ) {
-            ReviewScreen(onBack = ::back)
+            Page { ReviewScreen(onBack = ::back) }
         }
         composable("coach") {
-            CoachScreen(
-                onBack = ::back,
-                onOpenExample = { id, ply -> nav.navigate("review/$id?ply=$ply") },
-                onPlayLevel = { nav.navigate("new?level=$it") },
-            )
+            Page {
+                CoachScreen(
+                    onBack = ::back,
+                    onOpenExample = { id, ply -> nav.navigate("review/$id?ply=$ply") },
+                    onPlayLevel = { nav.navigate("new?level=$it") },
+                )
+            }
         }
-        composable("settings") { SettingsScreen(onBack = ::back, onAbout = { nav.navigate("about") }) }
-        composable("about") { AboutScreen(onBack = ::back) }
+        composable("settings") { Page { SettingsScreen(onBack = ::back, onAbout = { nav.navigate("about") }) } }
+        composable("about") { Page { AboutScreen(onBack = ::back) } }
     }
 }

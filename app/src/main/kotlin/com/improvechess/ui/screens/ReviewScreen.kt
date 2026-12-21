@@ -1,5 +1,14 @@
 package com.improvechess.ui.screens
 
+import com.improvechess.ui.pressScale
+import com.improvechess.ui.drawIn
+import com.improvechess.ui.appear
+import com.improvechess.ui.Motion
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.animateFloatAsState
 import com.improvechess.text.text
@@ -127,19 +136,31 @@ fun ReviewScreen(
                 modifier = Modifier.fillMaxWidth(),
                 lastMove = if (i > 0) st.moves.getOrNull(i - 1) else null,
                 arrows = arrows,
+                animate = index >= 0,
             )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                IconButton(onClick = { index = 0 }) { Icon(Icons.Filled.FirstPage, stringResource(R.string.review_start)) }
-                IconButton(onClick = { index = (i - 1).coerceAtLeast(0) }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.review_previous)) }
-                IconButton(onClick = { index = (i + 1).coerceAtMost(lastIndex) }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.review_next)) }
-                IconButton(onClick = { index = lastIndex }) { Icon(Icons.Filled.LastPage, stringResource(R.string.review_end)) }
+                IconButton(onClick = { index = 0 }, modifier = Modifier.pressScale(pressed = 0.8f)) { Icon(Icons.Filled.FirstPage, stringResource(R.string.review_start)) }
+                IconButton(onClick = { index = (i - 1).coerceAtLeast(0) }, modifier = Modifier.pressScale(pressed = 0.8f)) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.review_previous)) }
+                IconButton(onClick = { index = (i + 1).coerceAtMost(lastIndex) }, modifier = Modifier.pressScale(pressed = 0.8f)) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.review_next)) }
+                IconButton(onClick = { index = lastIndex }, modifier = Modifier.pressScale(pressed = 0.8f)) { Icon(Icons.Filled.LastPage, stringResource(R.string.review_end)) }
             }
             MoveList(st.sans, Modifier.fillMaxWidth().padding(horizontal = 12.dp), current = if (i > 0) i - 1 else null) { index = it + 1 }
 
-            if (focused != null) {
-                KeyMomentCard(focused, expanded = true, onClick = {})
-            } else if (i > 0) {
-                rowByPly[i - 1]?.takeIf { it.isUser }?.let { CurrentMoveLine(it) }
+            val line = focused ?: rowByPly[i - 1]?.takeIf { it.isUser }
+            AnimatedContent(
+                line to (focused != null),
+                transitionSpec = {
+                    (fadeIn(tween(200, delayMillis = 40)) togetherWith fadeOut(tween(90)))
+                        .using(SizeTransform(clip = false) { _, _ -> tween(280, easing = Motion.Arrive) })
+                },
+                contentKey = { (row, open) -> row?.ply to open },
+                label = "moment",
+            ) { (row, open) ->
+                when {
+                    row == null -> Spacer(Modifier.fillMaxWidth())
+                    open -> KeyMomentCard(row, expanded = true, onClick = {})
+                    else -> CurrentMoveLine(row)
+                }
             }
 
             val evals = game.evals
@@ -151,12 +172,12 @@ fun ReviewScreen(
             val key = keyMoments(st.rows)
             if (key.isNotEmpty()) {
                 SectionTitle(stringResource(R.string.review_key_moments))
-                key.forEach { r ->
-                    KeyMomentCard(r, expanded = false, onClick = {
+                key.forEachIndexed { n, r ->
+                    Box(Modifier.appear(n + 1)) { KeyMomentCard(r, expanded = false, onClick = {
                         index = r.ply
                         focusPly = r.ply
-                        scope.launch { scroll.animateScrollTo(0) }
-                    })
+                        scope.launch { scroll.animateScrollTo(0, tween(450, easing = Motion.Arrive)) }
+                    }) }
                 }
             } else if (game.analysisState == AnalysisState.DONE) {
                 Text(
@@ -215,13 +236,22 @@ private fun Header(st: ReviewState, progress: Float?) {
                     )
                 }
                 game.accuracy?.let {
-                    Column(horizontalAlignment = Alignment.End) {
+                    Column(Modifier.appear(1), horizontalAlignment = Alignment.End) {
                         Text(stringResource(R.string.percent, it.roundToInt()), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                         Text(stringResource(R.string.review_accuracy), style = MaterialTheme.typography.labelSmall)
                     }
                 }
             }
-            when (game.analysisState) {
+            // PENDING, RUNNING and NONE look the same: one state, so the bar is not restarted.
+            val phase = if (game.analysisState == AnalysisState.DONE || game.analysisState == AnalysisState.FAILED) game.analysisState else AnalysisState.RUNNING
+            AnimatedContent(
+                phase,
+                transitionSpec = {
+                    (fadeIn(tween(300, delayMillis = 100)) togetherWith fadeOut(tween(120)))
+                        .using(SizeTransform(clip = false) { _, _ -> tween(350, easing = Motion.Arrive) })
+                },
+                label = "analysis",
+            ) { shown -> Column(Modifier.fillMaxWidth()) { when (shown) {
                 AnalysisState.PENDING, AnalysisState.RUNNING, AnalysisState.NONE -> {
                     Spacer(Modifier.height(12.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -243,7 +273,7 @@ private fun Header(st: ReviewState, progress: Float?) {
                         Text(it.text(), style = MaterialTheme.typography.bodyMedium)
                     }
                 }
-            }
+            } } }
         }
     }
 }
@@ -346,8 +376,10 @@ fun EvalGraph(evals: List<Int>, current: Int, userColor: Side, onSelect: (Int) -
     val fill = MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)
     val axis = MaterialTheme.colorScheme.outline
     val cursor = MaterialTheme.colorScheme.tertiary
+    // The cursor glides along the curve to the chosen move.
+    val at = animateFloatAsState(current.toFloat(), tween(220, easing = Motion.Arrive), label = "cursor")
     Canvas(
-        Modifier.fillMaxWidth().height(120.dp).padding(horizontal = 16.dp)
+        Modifier.fillMaxWidth().drawIn(900).height(120.dp).padding(horizontal = 16.dp)
             .pointerInput(evals.size) {
                 detectTapGestures { o ->
                     val idx = (o.x / size.width * (evals.size - 1)).roundToInt().coerceIn(0, evals.size - 1)
@@ -377,9 +409,13 @@ fun EvalGraph(evals: List<Int>, current: Int, userColor: Side, onSelect: (Int) -
             evals.forEachIndexed { k, e -> if (k == 0) moveTo(x(k), y(e)) else lineTo(x(k), y(e)) }
         }
         drawPath(stroke, line, style = Stroke(width = 3f))
-        val cx = x(current.coerceIn(0, n - 1))
+        val pos = at.value.coerceIn(0f, (n - 1).toFloat())
+        val k = pos.toInt().coerceAtMost(n - 1)
+        val next = (k + 1).coerceAtMost(n - 1)
+        val cx = x(k) + (x(next) - x(k)) * (pos - k)
+        val cy = y(evals[k]) + (y(evals[next]) - y(evals[k])) * (pos - k)
         drawLine(cursor, Offset(cx, 0f), Offset(cx, h), strokeWidth = 2f)
-        drawCircle(cursor, radius = 6f, center = Offset(cx, y(evals[current.coerceIn(0, n - 1)])))
+        drawCircle(cursor, radius = 6f, center = Offset(cx, cy))
         drawRect(Color.Transparent)
     }
 }

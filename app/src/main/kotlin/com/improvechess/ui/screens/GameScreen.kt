@@ -1,5 +1,20 @@
 package com.improvechess.ui.screens
 
+import com.improvechess.ui.pressScale
+import com.improvechess.ui.popIn
+import com.improvechess.ui.Motion
+import kotlinx.coroutines.delay
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.runtime.key
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.AnimatedContent
 import com.improvechess.ui.board.pieceName
 import com.improvechess.text.text
 import com.improvechess.text.Labels
@@ -143,6 +158,7 @@ fun GameScreen(
                     }
                 } else emptyList(),
                 arrowWidth = 0.55f,
+                animate = !st.loading,
                 selected = st.selected,
                 legalTargets = st.legalTargets,
                 checkSquare = st.checkSquare,
@@ -160,20 +176,28 @@ fun GameScreen(
             )
             MoveList(st.sanMoves, Modifier.fillMaxWidth().padding(horizontal = 12.dp))
             Spacer(Modifier.weight(1f))
-            if (!st.status.isOver) {
+            AnimatedContent(
+                st.status.isOver,
+                transitionSpec = {
+                    (fadeIn(tween(260, delayMillis = 120)) + slideInVertically(tween(320, delayMillis = 120, easing = Motion.Arrive)) { it / 3 })
+                        .togetherWith(fadeOut(tween(120)))
+                },
+                label = "actions",
+            ) { over ->
+            if (!over) {
                 Row(
                     Modifier.fillMaxWidth().padding(16.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
                 ) {
-                    OutlinedButton(onClick = { confirmResign = true }, enabled = !st.loading) {
+                    OutlinedButton(onClick = { confirmResign = true }, enabled = !st.loading, modifier = Modifier.pressScale(!st.loading)) {
                         Icon(Icons.Filled.Flag, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.game_resign))
                     }
-                    OutlinedButton(onClick = vm::offerDraw, enabled = st.userTurn && !st.drawOfferPending) {
+                    OutlinedButton(onClick = vm::offerDraw, enabled = st.userTurn && !st.drawOfferPending, modifier = Modifier.pressScale(st.userTurn && !st.drawOfferPending)) {
                         Icon(Icons.Filled.Handshake, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp))
                         Text(stringResource(if (st.drawOfferPending) R.string.game_asking else R.string.game_offer_draw))
                     }
                     if (st.canTakeback || (settings?.takebacksEnabled == true)) {
-                        OutlinedButton(onClick = vm::takeback, enabled = st.canTakeback) {
+                        OutlinedButton(onClick = vm::takeback, enabled = st.canTakeback, modifier = Modifier.pressScale(st.canTakeback)) {
                             Icon(Icons.AutoMirrored.Filled.Undo, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.game_undo))
                         }
                     }
@@ -183,9 +207,10 @@ fun GameScreen(
                     Modifier.fillMaxWidth().padding(16.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
                 ) {
-                    Button(onClick = { onReview(st.gameId) }) { Text(stringResource(R.string.game_review)) }
-                    OutlinedButton(onClick = onNewGame) { Text(stringResource(R.string.new_game)) }
+                    Button(onClick = { onReview(st.gameId) }, modifier = Modifier.pressScale()) { Text(stringResource(R.string.game_review)) }
+                    OutlinedButton(onClick = onNewGame, modifier = Modifier.pressScale()) { Text(stringResource(R.string.new_game)) }
                 }
+            }
             }
         }
     }
@@ -204,7 +229,14 @@ fun GameScreen(
         PromotionDialog(color = st.userColor, onPick = vm::choosePromotion)
     }
 
-    if (st.status.isOver && !resultDismissed && !st.loading) {
+    // Let the last move land before the result covers the board.
+    var showResult by remember { mutableStateOf(false) }
+    val finished = st.status.isOver && !st.loading
+    LaunchedEffect(finished) {
+        if (finished) delay(650)
+        showResult = finished
+    }
+    if (showResult && finished && !resultDismissed) {
         val userWon = st.status.result == GameResult.winFor(st.userColor)
         val title = when {
             st.status.result == GameResult.DRAW -> stringResource(R.string.game_draw)
@@ -230,8 +262,11 @@ private fun PlayerStrip(name: String, captured: List<Char>, advantage: Int, thin
             Text(name, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall)
             Spacer(Modifier.width(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy((-6).dp)) {
-                captured.forEach { p ->
-                    Image(painterResource(pieceDrawable(p)), null, Modifier.size(18.dp))
+                captured.forEachIndexed { i, p ->
+                    // The n-th piece of a kind keeps its identity, so only a new capture pops in.
+                    key(p, captured.take(i).count { it == p }) {
+                        Image(painterResource(pieceDrawable(p)), null, Modifier.popIn().size(18.dp))
+                    }
                 }
             }
             if (advantage > 0) {
@@ -240,7 +275,10 @@ private fun PlayerStrip(name: String, captured: List<Char>, advantage: Int, thin
             }
             Spacer(Modifier.weight(1f))
             AnimatedVisibility(thinking, enter = fadeIn(tween(150)), exit = fadeOut(tween(150))) {
-                Text(stringResource(R.string.game_thinking), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                val breath = rememberInfiniteTransition(label = "thinking").animateFloat(
+                    1f, 0.35f, infiniteRepeatable(tween(750, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "breath",
+                )
+                Text(stringResource(R.string.game_thinking), Modifier.graphicsLayer { alpha = breath.value }, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
@@ -257,8 +295,13 @@ fun MoveList(sans: List<String>, modifier: Modifier = Modifier, current: Int? = 
         itemsIndexed(sans) { i, san ->
             val label = if (i % 2 == 0) "${i / 2 + 1}. $san" else san
             val isCurrent = current == i
+            val highlight by animateColorAsState(
+                MaterialTheme.colorScheme.primaryContainer.copy(alpha = if (isCurrent) 1f else 0f), tween(200), label = "move",
+            )
             Surface(
-                color = if (isCurrent) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+                modifier = Modifier.animateItem(),
+                color = highlight,
+                contentColor = MaterialTheme.colorScheme.onSurface,
                 shape = MaterialTheme.shapes.small,
                 onClick = { onSelect?.invoke(i) },
                 enabled = onSelect != null,
@@ -283,7 +326,7 @@ private fun PromotionDialog(color: Color, onPick: (Char?) -> Unit) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                 listOf('q', 'r', 'b', 'n').forEach { p ->
                     val ch = if (color == Color.WHITE) p.uppercaseChar() else p
-                    IconButton(onClick = { onPick(p) }, modifier = Modifier.size(64.dp)) {
+                    IconButton(onClick = { onPick(p) }, modifier = Modifier.popIn().pressScale(pressed = 0.85f).size(64.dp)) {
                         Image(painterResource(pieceDrawable(ch)), contentDescription = pieceName(ch), Modifier.size(56.dp))
                     }
                 }

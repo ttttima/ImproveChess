@@ -1,5 +1,15 @@
 package com.improvechess.ui.theme
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.material3.ColorScheme
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.AnimationSpec
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
@@ -60,14 +70,35 @@ private val DarkColors = darkColorScheme(
 )
 
 @Composable
-fun ImproveChessTheme(mode: ThemeMode = ThemeMode.SYSTEM, content: @Composable () -> Unit) {
+private fun ColorScheme.crossFaded(animate: Boolean): ColorScheme {
+    val spec: AnimationSpec<Color> = if (animate) tween(350) else snap()
+    @Composable
+    fun fade(c: Color) = animateColorAsState(c, spec, label = "theme").value
+    return copy(
+        primary = fade(primary), onPrimary = fade(onPrimary),
+        primaryContainer = fade(primaryContainer), onPrimaryContainer = fade(onPrimaryContainer),
+        secondaryContainer = fade(secondaryContainer), onSecondaryContainer = fade(onSecondaryContainer),
+        background = fade(background), onBackground = fade(onBackground),
+        surface = fade(surface), onSurface = fade(onSurface),
+        surfaceVariant = fade(surfaceVariant), onSurfaceVariant = fade(onSurfaceVariant),
+        surfaceContainer = fade(surfaceContainer), surfaceContainerHigh = fade(surfaceContainerHigh),
+        surfaceContainerHighest = fade(surfaceContainerHighest),
+        outline = fade(outline), outlineVariant = fade(outlineVariant),
+    )
+}
+
+@Composable
+fun ImproveChessTheme(mode: ThemeMode = ThemeMode.SYSTEM, loaded: Boolean = true, content: @Composable () -> Unit) {
     val dark = when (mode) {
         ThemeMode.SYSTEM -> isSystemInDarkTheme()
         ThemeMode.LIGHT -> false
         ThemeMode.DARK -> true
     }
+    // Switching the theme cross-fades; the saved theme read at start-up applies at once.
+    var animate by remember { mutableStateOf(false) }
+    LaunchedEffect(loaded) { animate = loaded }
     MaterialTheme(
-        colorScheme = if (dark) DarkColors else LightColors,
+        colorScheme = (if (dark) DarkColors else LightColors).crossFaded(animate),
         typography = Typography(),
         content = content,
     )

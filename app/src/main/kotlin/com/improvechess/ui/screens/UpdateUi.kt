@@ -1,5 +1,6 @@
 package com.improvechess.ui.screens
 
+import com.improvechess.ui.pressScale
 import com.improvechess.text.text
 import com.improvechess.R
 import androidx.compose.ui.res.stringResource
@@ -94,7 +95,7 @@ private fun UpdateCardContent(state: UpdateState, updater: com.improvechess.upda
                 is UpdateState.Available -> {
                     Header(state.release, stringResource(R.string.update_new_version, state.release.versionName))
                     Spacer(Modifier.height(12.dp))
-                    Button(onClick = { updater.downloadAndInstall(state.release) }) { Text(stringResource(R.string.update_now)) }
+                    Button(onClick = { updater.downloadAndInstall(state.release) }, modifier = Modifier.pressScale()) { Text(stringResource(R.string.update_now)) }
                 }
                 is UpdateState.Downloading -> {
                     Text(stringResource(R.string.update_downloading, state.release.versionName), style = MaterialTheme.typography.titleMedium)

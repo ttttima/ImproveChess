@@ -1,5 +1,14 @@
 package com.improvechess.ui.board
 
+import kotlinx.coroutines.launch
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.key
+import androidx.compose.runtime.SideEffect
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.VectorConverter
+import androidx.compose.animation.core.Spring
 import androidx.compose.ui.res.stringResource
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.Animatable
@@ -23,7 +32,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -82,7 +90,10 @@ fun pieceName(p: Char): String = stringResource(
 /**
  * A chess board. Stateless: the caller owns selection and moves.
  *
- * @param lastMove UCI of the move that led to [fen]; highlighted and animated.
+ * Any change of [fen] is animated (see [BoardDiff]): moves, takebacks, stepping back and forth.
+ *
+ * @param lastMove UCI of the move that led to [fen]; highlighted.
+ * @param animate false while the first position is still loading, so it appears in place.
  * @param arrows UCI moves drawn as arrows with a colour (review, and the optional last-moves trail).
  */
 @Composable
@@ -97,6 +108,7 @@ fun ChessBoard(
     arrows: List<Pair<String, Color>> = emptyList(),
     /** Thickness of [arrows] relative to the default; below 1 draws slimmer lines. */
     arrowWidth: Float = 1f,
+    animate: Boolean = true,
     interactive: Boolean = false,
     canDragFrom: (Int) -> Boolean = { false },
     onSquareTap: (Int) -> Unit = {},
@@ -113,19 +125,45 @@ fun ChessBoard(
 
     var dragFrom by remember { mutableStateOf<Int?>(null) }
     var dragPos by remember { mutableStateOf(Offset.Zero) }
-    // Moves made by dragging are not animated again once dropped.
-    var droppedMove by remember { mutableStateOf<String?>(null) }
+    // A dropped piece: springs home, unless the move is accepted and carries it on from there.
+    var release by remember { mutableStateOf<Release?>(null) }
+    val scope = rememberCoroutineScope()
 
-    val progress = remember { Animatable(1f) }
-    LaunchedEffect(fen) {
-        if (lastMove != null && droppedMove?.let { lastMove.startsWith(it) } != true) {
-            progress.snapTo(0f)
-            progress.animateTo(1f, tween(durationMillis = 180, easing = FastOutSlowInEasing))
-        } else {
-            progress.snapTo(1f)
-        }
-        droppedMove = null
+    // Created during composition so the first frame of a new position already starts from the old one.
+    val previous = remember { Previous() }
+    val move = remember(fen) {
+        val old = previous.pos
+        val diff = if (old == null || !previous.animate || !animate) BoardDiff.NONE else BoardDiff.of(old, pos)
+        val dropped = release?.takeIf { it.square in diff.slides.values }
+        previous.pos = pos
+        MoveAnim(diff, dropped?.square, dropped?.at?.value)
     }
+    SideEffect { previous.animate = animate }
+    LaunchedEffect(move) {
+        release = null
+        move.progress.animateTo(1f, tween(move.durationMs, easing = FastOutSlowInEasing))
+    }
+
+    // Move dots grow in when a piece is picked and fade out when it is put down.
+    var dots by remember { mutableStateOf<Map<Int, Boolean>>(emptyMap()) }
+    val dotSize = remember { Animatable(0f) }
+    LaunchedEffect(legalTargets) {
+        if (legalTargets.isNotEmpty()) {
+            dots = legalTargets.associateWith { !pos.isEmpty(it) }
+            dotSize.snapTo(0.4f)
+            dotSize.animateTo(1f, spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessMedium))
+        } else {
+            dotSize.animateTo(0f, tween(120))
+        }
+    }
+    val checkGlow = animateFloatAsState(if (checkSquare != null) 1f else 0f, tween(350), label = "check")
+
+    // Arrows that were not there before are drawn from tail to head.
+    val arrowKeys = arrows.map { it.first }
+    val arrowAnim = remember(arrowKeys) {
+        ArrowAnim(arrowKeys.toSet() - previous.arrows).also { previous.arrows = arrowKeys.toSet() }
+    }
+    LaunchedEffect(arrowAnim) { arrowAnim.progress.animateTo(1f, tween(320, delayMillis = 60, easing = FastOutSlowInEasing)) }
 
     BoxWithConstraints(
         modifier = modifier
@@ -175,9 +213,14 @@ fun ChessBoard(
                         val from = dragFrom
                         val to = squareAt(dragPos)
                         dragFrom = null
-                        if (from != null && to != null && to != from) {
-                            droppedMove = Pos.squareName(from) + Pos.squareName(to)
-                            dragMove(from, to)
+                        if (from != null) {
+                            val r = Release(from, dragPos - Offset(sq / 2, sq / 2))
+                            release = r
+                            scope.launch {
+                                r.at.animateTo(topLeft(from), spring(dampingRatio = 0.75f, stiffness = Spring.StiffnessMediumLow))
+                                if (release === r) release = null
+                            }
+                            if (to != null && to != from) dragMove(from, to)
                         }
                     },
                     onDragCancel = { dragFrom = null },
@@ -192,10 +235,14 @@ fun ChessBoard(
             }
             lastMove?.let { m ->
                 listOf(m.substring(0, 2), m.substring(2, 4)).forEach {
-                    drawRect(BoardColors.LastMove, topLeft(Pos.squareOf(it)), Size(sq, sq))
+                    drawRect(BoardColors.LastMove, topLeft(Pos.squareOf(it)), Size(sq, sq), alpha = move.progress.value)
                 }
             }
             selected?.let { drawRect(BoardColors.Selected, topLeft(it), Size(sq, sq)) }
+            // The legal square under a dragged piece lights up.
+            if (dragFrom != null) squareAt(dragPos)?.takeIf { it in legalTargets }?.let {
+                drawRect(BoardColors.Selected, topLeft(it), Size(sq, sq))
+            }
             checkSquare?.let { s ->
                 val c = topLeft(s) + Offset(sq / 2, sq / 2)
                 drawCircle(
@@ -203,7 +250,7 @@ fun ChessBoard(
                         listOf(BoardColors.Check, BoardColors.Check.copy(alpha = 0.6f), Color.Transparent),
                         center = c, radius = sq * 0.6f,
                     ),
-                    radius = sq * 0.6f, center = c,
+                    radius = sq * 0.6f * (0.7f + 0.3f * checkGlow.value), center = c, alpha = checkGlow.value,
                 )
             }
             // Coordinates on the edge squares, in the opposite square colour.
@@ -223,49 +270,71 @@ fun ChessBoard(
                 val ltl = topLeft(leftSq)
                 drawText(rt, topLeft = Offset(ltl.x + sq * 0.06f, ltl.y + sq * 0.02f))
             }
-            for (t in legalTargets) {
+            val grow = dotSize.value
+            if (grow > 0f) for ((t, capture) in dots) {
                 val c = topLeft(t) + Offset(sq / 2, sq / 2)
-                if (pos.isEmpty(t)) drawCircle(BoardColors.MoveDot, radius = sq * 0.16f, center = c)
-                else drawCircle(BoardColors.MoveDot, radius = sq * 0.44f, center = c, style = Stroke(width = sq * 0.09f))
+                val a = grow.coerceIn(0f, 1f)
+                if (!capture) drawCircle(BoardColors.MoveDot, radius = sq * 0.16f * grow, center = c, alpha = a)
+                else drawCircle(BoardColors.MoveDot, radius = sq * 0.44f * (0.8f + 0.2f * grow), center = c, style = Stroke(width = sq * 0.09f), alpha = a)
             }
         }
 
-        // Animation: the moved piece (and the rook when castling) slides from its origin.
-        val anim = progress.value
-        val slides = HashMap<Int, Int>() // destination -> origin
-        if (anim < 1f && lastMove != null) {
-            val from = Pos.squareOf(lastMove.substring(0, 2))
-            val to = Pos.squareOf(lastMove.substring(2, 4))
-            slides[to] = from
-            val p = pos[to]
-            if (p.lowercaseChar() == 'k' && kotlin.math.abs(Pos.file(to) - Pos.file(from)) == 2) {
-                val r = Pos.rank(to) * 8
-                if (Pos.file(to) == 6) slides[r + 5] = r + 7 else slides[r + 3] = r
-            }
+        // Captured pieces shrink away as the capturing piece lands.
+        if (move.progress.value < 1f) move.diff.gone.forEach { (s, p) ->
+            Image(
+                painter = painterResource(pieceDrawable(p)),
+                contentDescription = null,
+                modifier = Modifier
+                    .offset { topLeft(s).let { IntOffset(it.x.roundToInt(), it.y.roundToInt()) } }
+                    .size(sqDp)
+                    .graphicsLayer {
+                        val k = 1f - move.progress.value
+                        alpha = k; scaleX = 0.7f + 0.3f * k; scaleY = 0.7f + 0.3f * k
+                    },
+            )
         }
 
         for (s in 0 until 64) {
             if (pos.isEmpty(s)) continue
-            val p = pos[s]
-            val dragging = dragFrom == s
-            val target = topLeft(s)
-            val o = when {
-                dragging -> dragPos - Offset(sq / 2, sq / 2)
-                slides.containsKey(s) -> {
-                    val start = topLeft(slides.getValue(s))
-                    start + (target - start) * anim
-                }
-                else -> target
+            key(s) {
+                val p = pos[s]
+                val dragging = dragFrom == s
+                val released = release?.takeIf { it.square == s }
+                val from = move.diff.slides[s]
+                val appeared = s in move.diff.appeared
+                val lift = animateFloatAsState(
+                    if (dragging) 1.3f else if (selected == s) 1.08f else 1f,
+                    spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessMedium),
+                    label = "lift",
+                )
+                Image(
+                    painter = painterResource(pieceDrawable(p)),
+                    contentDescription = stringResource(R.string.piece_on_square, pieceName(p), Pos.squareName(s)),
+                    // Positions are read while placing, not composing: only the piece itself moves each frame.
+                    modifier = Modifier
+                        .zIndex(if (dragging || released != null) 2f else if (from != null) 1f else 0f)
+                        .offset {
+                            val target = topLeft(s)
+                            val o = when {
+                                dragging -> dragPos - Offset(sq / 2, sq / 2)
+                                released != null -> released.at.value
+                                from != null -> {
+                                    val start = move.dropAt?.takeIf { from == move.dropFrom } ?: topLeft(from)
+                                    start + (target - start) * move.progress.value
+                                }
+                                else -> target
+                            }
+                            IntOffset(o.x.roundToInt(), o.y.roundToInt())
+                        }
+                        .size(sqDp)
+                        .graphicsLayer {
+                            val dropped = if (from != null && from == move.dropFrom) 0.3f * (1f - move.progress.value) else 0f
+                            scaleX = lift.value + dropped
+                            scaleY = scaleX
+                            alpha = if (appeared) move.progress.value else 1f
+                        },
+                )
             }
-            Image(
-                painter = painterResource(pieceDrawable(p)),
-                contentDescription = stringResource(R.string.piece_on_square, pieceName(p), Pos.squareName(s)),
-                modifier = Modifier
-                    .zIndex(if (dragging) 2f else if (slides.containsKey(s)) 1f else 0f)
-                    .offset { IntOffset(o.x.roundToInt(), o.y.roundToInt()) }
-                    .size(sqDp)
-                    .scale(if (dragging) 1.25f else 1f),
-            )
         }
 
         if (arrows.isNotEmpty()) {
@@ -274,7 +343,8 @@ fun ChessBoard(
                     if (uci.length >= 4) {
                         val a = topLeft(Pos.squareOf(uci.substring(0, 2))) + Offset(sq / 2, sq / 2)
                         val b = topLeft(Pos.squareOf(uci.substring(2, 4))) + Offset(sq / 2, sq / 2)
-                        drawArrow(a, b, color, sq, arrowWidth)
+                        val grown = if (uci in arrowAnim.fresh) arrowAnim.progress.value else 1f
+                        if (grown > 0.02f) drawArrow(a, a + (b - a) * grown, color.copy(alpha = color.alpha * grown), sq, arrowWidth)
                     }
                 }
             }
@@ -294,4 +364,30 @@ private fun DrawScope.drawArrow(a: Offset, b: Offset, color: Color, sq: Float, w
         close()
     }
     drawPath(path, color)
+}
+
+/** What the board showed last; plain fields, only read when the position or arrows change. */
+private class Previous {
+    var pos: Pos? = null
+    var animate = false
+    var arrows: Set<String> = emptySet()
+}
+
+private class MoveAnim(val diff: BoardDiff, val dropFrom: Int?, val dropAt: Offset?) {
+    val progress = Animatable(if (diff.isEmpty) 1f else 0f)
+    /** Dropped pieces only settle; the rest take a little longer the further they go. */
+    val durationMs: Int = if (dropFrom != null) 120 else {
+        val far = diff.slides.maxOfOrNull { (to, from) ->
+            maxOf(kotlin.math.abs(Pos.file(to) - Pos.file(from)), kotlin.math.abs(Pos.rank(to) - Pos.rank(from)))
+        } ?: 1
+        190 + 18 * far
+    }
+}
+
+private class ArrowAnim(val fresh: Set<String>) {
+    val progress = Animatable(if (fresh.isEmpty()) 1f else 0f)
+}
+
+private class Release(val square: Int, start: Offset) {
+    val at = Animatable(start, Offset.VectorConverter)
 }

@@ -1,5 +1,9 @@
 package com.improvechess.ui.screens
 
+import com.improvechess.ui.pressScale
+import com.improvechess.ui.drawIn
+import com.improvechess.ui.appear
+import androidx.compose.animation.animateContentSize
 import com.improvechess.text.text
 import com.improvechess.text.Msg
 import com.improvechess.text.Labels
@@ -78,8 +82,8 @@ fun CoachScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             st.summary?.let { s ->
-                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
-                    Column(Modifier.padding(16.dp).fillMaxWidth()) {
+                Card(Modifier.appear(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
+                    Column(Modifier.animateContentSize().padding(16.dp).fillMaxWidth()) {
                         Text(s.headline.text(), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                         s.paragraphs.forEach { Spacer(Modifier.height(6.dp)); Text(it.text(), style = MaterialTheme.typography.bodyMedium) }
                         Spacer(Modifier.height(6.dp))
@@ -106,12 +110,12 @@ fun CoachScreen(
                     Text(a.reason.text(), style = MaterialTheme.typography.bodyMedium)
                     if (a.change != 0) {
                         Spacer(Modifier.height(8.dp))
-                        Button(onClick = { onPlayLevel(a.suggestedLevel) }) { Text(stringResource(R.string.coach_play_at_level, a.suggestedLevel)) }
+                        Button(onClick = { onPlayLevel(a.suggestedLevel) }, modifier = Modifier.pressScale()) { Text(stringResource(R.string.coach_play_at_level, a.suggestedLevel)) }
                     }
                 }
             }
 
-            Text(stringResource(R.string.coach_learn_next), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 8.dp))
+            Text(stringResource(R.string.coach_learn_next), style = MaterialTheme.typography.titleLarge, modifier = Modifier.appear(2).padding(top = 8.dp))
             if (report.topWeaknesses.isEmpty()) {
                 Text(stringResource(R.string.coach_no_weaknesses))
             }
@@ -164,7 +168,7 @@ fun CoachScreen(
 
 @Composable
 private fun Section(title: String, content: @Composable () -> Unit) {
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+    Card(Modifier.appear(2), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
         Column(Modifier.padding(16.dp).fillMaxWidth()) {
             Text(title, style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(8.dp))
@@ -175,7 +179,7 @@ private fun Section(title: String, content: @Composable () -> Unit) {
 
 @Composable
 private fun WeaknessCard(rank: Int, w: WeaknessStat, onOpenExample: (Long, Int) -> Unit) {
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
+    Card(Modifier.appear(rank + 2), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
         Column(Modifier.padding(16.dp).fillMaxWidth()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("$rank", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
@@ -212,7 +216,7 @@ private fun PhaseBars(report: CoachReport) {
         Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(Labels.of(p)), Modifier.width(96.dp), style = MaterialTheme.typography.bodyMedium)
             Box(
-                Modifier.weight(1f).height(14.dp).clip(RoundedCornerShape(7.dp)),
+                Modifier.weight(1f).drawIn().height(14.dp).clip(RoundedCornerShape(7.dp)),
             ) {
                 Canvas(Modifier.fillMaxSize()) {
                     drawRect(QualityColors.Good.copy(alpha = 0.15f))
@@ -228,7 +232,7 @@ private fun PhaseBars(report: CoachReport) {
 private fun WdlRow(label: String, wdl: Wdl) {
     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(label, Modifier.width(80.dp), style = MaterialTheme.typography.bodyMedium)
-        Row(Modifier.weight(1f).height(14.dp).clip(RoundedCornerShape(7.dp))) {
+        Row(Modifier.weight(1f).drawIn().height(14.dp).clip(RoundedCornerShape(7.dp))) {
             if (wdl.total == 0) {
                 Canvas(Modifier.fillMaxSize()) { drawRect(QualityColors.Good.copy(alpha = 0.15f)) }
             } else {
@@ -246,7 +250,7 @@ private fun TrendChart(values: List<Double>) {
     val line = MaterialTheme.colorScheme.primary
     val avg = MaterialTheme.colorScheme.tertiary
     val grid = MaterialTheme.colorScheme.outlineVariant
-    Canvas(Modifier.fillMaxWidth().height(120.dp)) {
+    Canvas(Modifier.fillMaxWidth().drawIn(900).height(120.dp)) {
         val w = size.width
         val h = size.height
         fun x(i: Int) = if (values.size <= 1) 0f else i * w / (values.size - 1)

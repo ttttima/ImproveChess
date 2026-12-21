@@ -1,5 +1,15 @@
 package com.improvechess.ui.screens
 
+import com.improvechess.ui.pressScale
+import com.improvechess.ui.appear
+import com.improvechess.ui.Motion
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.AnimatedContent
 import com.improvechess.engine.NetworkState
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.animation.core.animateFloatAsState
@@ -156,11 +166,12 @@ fun HomeScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Spacer(Modifier.height(32.dp))
-            Image(painterResource(R.drawable.piece_wn), null, Modifier.size(84.dp))
+            Image(painterResource(R.drawable.piece_wn), null, Modifier.appear().size(84.dp))
             Spacer(Modifier.height(12.dp))
-            Text("ImproveChess", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
+            Text("ImproveChess", Modifier.appear(1), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
             Text(
                 stringResource(R.string.home_tagline),
+                Modifier.appear(2),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -172,25 +183,25 @@ fun HomeScreen(
                 Column {
                     val unfinished = loaded?.game
                     unfinished?.let { g ->
-                        Button(onClick = { onContinue(g.id) }, enabled = engineReady, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+                        Button(onClick = { onContinue(g.id) }, enabled = engineReady, modifier = Modifier.pressScale(engineReady).fillMaxWidth().height(56.dp)) {
                             Text(stringResource(R.string.home_continue, g.moves.size / 2 + 1))
                         }
                         Spacer(Modifier.height(12.dp))
                     }
                     val newGameButton: @Composable () -> Unit = { Text(stringResource(R.string.new_game)) }
                     if (unfinished == null) {
-                        Button(onClick = onNewGame, enabled = engineReady, modifier = Modifier.fillMaxWidth().height(56.dp)) { newGameButton() }
+                        Button(onClick = onNewGame, enabled = engineReady, modifier = Modifier.pressScale(engineReady).fillMaxWidth().height(56.dp)) { newGameButton() }
                     } else {
-                        OutlinedButton(onClick = onNewGame, enabled = engineReady, modifier = Modifier.fillMaxWidth().height(56.dp)) { newGameButton() }
+                        OutlinedButton(onClick = onNewGame, enabled = engineReady, modifier = Modifier.pressScale(engineReady).fillMaxWidth().height(56.dp)) { newGameButton() }
                     }
                 }
             }
             Spacer(Modifier.height(24.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                FilledTonalButton(onClick = onHistory, modifier = Modifier.weight(1f).height(52.dp)) {
+            Row(Modifier.appear(4).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                FilledTonalButton(onClick = onHistory, modifier = Modifier.weight(1f).pressScale().height(52.dp)) {
                     Icon(Icons.Filled.History, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.home_history))
                 }
-                FilledTonalButton(onClick = onCoach, modifier = Modifier.weight(1f).height(52.dp)) {
+                FilledTonalButton(onClick = onCoach, modifier = Modifier.weight(1f).pressScale().height(52.dp)) {
                     Icon(Icons.Filled.School, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.home_coach))
                 }
             }
@@ -210,7 +221,7 @@ fun HomeScreen(
                 }
             }
             Spacer(Modifier.height(24.dp))
-            IconButton(onClick = onSettings) { Icon(Icons.Filled.Settings, stringResource(R.string.home_settings)) }
+            IconButton(onClick = onSettings, modifier = Modifier.appear(5).pressScale(pressed = 0.85f)) { Icon(Icons.Filled.Settings, stringResource(R.string.home_settings)) }
         }
     }
 }
@@ -280,7 +291,15 @@ fun NewGameScreen(
                 Switch(checked = adaptive, onCheckedChange = { adaptive = it })
             }
             Spacer(Modifier.height(16.dp))
-            if (adaptive) {
+            AnimatedContent(
+                adaptive,
+                transitionSpec = {
+                    (fadeIn(tween(220, delayMillis = 60)) togetherWith fadeOut(tween(100)))
+                        .using(SizeTransform(clip = false) { _, _ -> tween(300, easing = Motion.Arrive) })
+                },
+                label = "adaptive",
+            ) { isAdaptive -> Column(Modifier.fillMaxWidth()) {
+            if (isAdaptive) {
                 Text(
                     adaptiveDescription(profile).map { it.text() }.joinToString(" "),
                     style = MaterialTheme.typography.bodyMedium,
@@ -290,7 +309,20 @@ fun NewGameScreen(
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(stringResource(R.string.new_bot_level), style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.weight(1f))
-                Text(stringResource(R.string.new_level_value, level, Labels.botLabel(level).text()), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                // The label rolls up for a stronger bot, down for a weaker one.
+                AnimatedContent(
+                    level,
+                    transitionSpec = {
+                        val up = if (targetState > initialState) 1 else -1
+                        (slideInVertically(tween(200)) { up * it / 2 } + fadeIn(tween(200)))
+                            .togetherWith(slideOutVertically(tween(160)) { -up * it / 2 } + fadeOut(tween(120)))
+                            .using(SizeTransform(clip = false))
+                    },
+                    contentAlignment = Alignment.CenterEnd,
+                    label = "level",
+                ) { l ->
+                    Text(stringResource(R.string.new_level_value, l, Labels.botLabel(l).text()), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                }
             }
             Slider(
                 value = level.toFloat(),
@@ -298,17 +330,24 @@ fun NewGameScreen(
                 valueRange = BotLevels.MIN.toFloat()..BotLevels.MAX.toFloat(),
                 steps = BotLevels.MAX - BotLevels.MIN - 1,
             )
-            Text(
+            Crossfade(
                 when {
-                    level <= 3 -> stringResource(R.string.new_level_desc_easy)
-                    level <= 6 -> stringResource(R.string.new_level_desc_club)
-                    level <= 8 -> stringResource(R.string.new_level_desc_strong)
-                    else -> stringResource(R.string.new_level_desc_max)
+                    level <= 3 -> R.string.new_level_desc_easy
+                    level <= 6 -> R.string.new_level_desc_club
+                    level <= 8 -> R.string.new_level_desc_strong
+                    else -> R.string.new_level_desc_max
                 },
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+                animationSpec = tween(220),
+                label = "levelDescription",
+            ) {
+                Text(
+                    stringResource(it),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
+            }
+            } }
             Spacer(Modifier.weight(1f))
             Text(
                 stringResource(R.string.new_no_hints),
@@ -319,7 +358,7 @@ fun NewGameScreen(
             Button(
                 onClick = { starting = true; vm.startGame(color, if (adaptive) BotLevels.ADAPTIVE else level, onStarted) },
                 enabled = !starting,
-                modifier = Modifier.fillMaxWidth().height(56.dp),
+                modifier = Modifier.pressScale(!starting).fillMaxWidth().height(56.dp),
             ) { Text(stringResource(R.string.new_start)) }
         }
     }
@@ -394,7 +433,7 @@ fun HistoryScreen(
         when {
             list == null -> Unit
             list.isEmpty() -> Column(
-                Modifier.fillMaxSize().padding(padding).padding(32.dp),
+                Modifier.appear().fillMaxSize().padding(padding).padding(32.dp),
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
@@ -402,9 +441,12 @@ fun HistoryScreen(
                 Text(stringResource(R.string.history_empty_sub), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             else -> LazyColumn(Modifier.fillMaxSize().padding(padding)) {
-                items(list, key = { it.id }) { g ->
-                    GameRow(g, progress[g.id], onClick = { onOpen(g.id) })
-                    HorizontalDivider()
+                itemsIndexed(list, key = { _, g -> g.id }) { i, g ->
+                    // Only the first screenful arrives one by one; scrolling stays instant.
+                    Column(Modifier.animateItem().then(if (i < 10) Modifier.appear(i) else Modifier)) {
+                        GameRow(g, progress[g.id], onClick = { onOpen(g.id) })
+                        HorizontalDivider()
+                    }
                 }
             }
         }
@@ -433,7 +475,7 @@ private fun GameRow(g: GameEntity, progress: Float?, onClick: () -> Unit) {
                     (progress?.let { " " + stringResource(R.string.percent, (it * 100).toInt()) } ?: "")
             }
             val moves = g.moves.size / 2 + g.moves.size % 2
-            Column {
+            Column(Modifier.animateContentSize()) {
                 Text(
                     listOf(date, pluralStringResource(R.plurals.moves_count, moves, moves), analysis).filter { it.isNotEmpty() }.joinToString(" · "),
                     maxLines = 2,
