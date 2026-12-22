@@ -102,6 +102,7 @@ fun pieceName(p: Char): String = stringResource(
  * @param animate false while the first position is still loading, so it appears in place.
  * @param arrows UCI moves drawn as arrows with a colour (review, and looking back at recent moves).
  * @param captured a taken piece shown as a small badge on the corner of a square.
+ * @param coordinates letters and numbers on the edge squares; off for a small preview.
  */
 @Composable
 fun ChessBoard(
@@ -109,6 +110,7 @@ fun ChessBoard(
     flipped: Boolean,
     modifier: Modifier = Modifier,
     lastMove: String? = null,
+    lastMoveColor: Color = BoardColors.LastMove,
     selected: Int? = null,
     legalTargets: Set<Int> = emptySet(),
     checkSquare: Int? = null,
@@ -117,6 +119,7 @@ fun ChessBoard(
     /** Thickness of [arrows] relative to the default; below 1 draws slimmer lines. */
     arrowWidth: Float = 1f,
     animate: Boolean = true,
+    coordinates: Boolean = true,
     interactive: Boolean = false,
     canDragFrom: (Int) -> Boolean = { false },
     onSquareTap: (Int) -> Unit = {},
@@ -243,13 +246,17 @@ fun ChessBoard(
             }
             lastMove?.let { m ->
                 listOf(m.substring(0, 2), m.substring(2, 4)).forEach {
-                    drawRect(BoardColors.LastMove, topLeft(Pos.squareOf(it)), Size(sq, sq), alpha = move.progress.value)
+                    drawRect(lastMoveColor, topLeft(Pos.squareOf(it)), Size(sq, sq), alpha = move.progress.value)
                 }
             }
-            selected?.let { drawRect(BoardColors.Selected, topLeft(it), Size(sq, sq)) }
-            // The legal square under a dragged piece lights up.
+            fun ring(s: Int) {
+                val w = sq * 0.07f
+                drawRect(BoardColors.Selected, topLeft(s) + Offset(w / 2, w / 2), Size(sq - w, sq - w), style = Stroke(w))
+            }
+            selected?.let { ring(it) }
+            // So does the legal square under a dragged piece.
             if (dragFrom != null) squareAt(dragPos)?.takeIf { it in legalTargets }?.let {
-                drawRect(BoardColors.Selected, topLeft(it), Size(sq, sq))
+                ring(it)
             }
             checkSquare?.let { s ->
                 val c = topLeft(s) + Offset(sq / 2, sq / 2)
@@ -263,7 +270,7 @@ fun ChessBoard(
             }
             // Coordinates on the edge squares, in the opposite square colour.
             val style = TextStyle(fontSize = (sq / 5.2f).toSp(), fontWeight = FontWeight.SemiBold)
-            for (i in 0..7) {
+            if (coordinates) for (i in 0..7) {
                 // Bottom row, i-th column from the left; left column, i-th row from the bottom.
                 val bottomSq = if (!flipped) i else 63 - i
                 val fileLight = (Pos.file(bottomSq) + Pos.rank(bottomSq)) % 2 == 1
@@ -373,8 +380,8 @@ fun ChessBoard(
                         }
                         .popIn()
                         .size(with(density) { badge.toDp() })
-                        .background(BoardColors.Captured, CircleShape)
-                        .border(1.5.dp, Color.White, CircleShape)
+                        .background(BoardColors.Badge, CircleShape)
+                        .border(1.5.dp, BoardColors.BadgeEdge, CircleShape)
                         .padding(2.dp),
                 )
             }

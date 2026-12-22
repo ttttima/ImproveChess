@@ -1,5 +1,18 @@
 package com.improvechess.ui.screens
 
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.expandVertically
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.PaddingValues
+import com.improvechess.ui.theme.Accent
+import com.improvechess.ui.MainButton
+import com.improvechess.ui.ActionTile
+import com.improvechess.ui.TileTopBar
+import com.improvechess.ui.TileColumn
+import com.improvechess.ui.Tile
 import com.improvechess.chess.Pos
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material.icons.filled.Close
@@ -33,10 +46,8 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -51,20 +62,15 @@ import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.Handshake
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -76,7 +82,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -85,13 +90,11 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.improvechess.appContainer
 import com.improvechess.chess.Color
 import com.improvechess.chess.GameResult
-import com.improvechess.engine.BotLevels
 import com.improvechess.ui.board.ChessBoard
 import com.improvechess.ui.board.TrailMove
 import com.improvechess.ui.theme.BoardColors
 import com.improvechess.ui.board.pieceDrawable
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GameScreen(
     onBack: () -> Unit,
@@ -123,73 +126,66 @@ fun GameScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = {
-                    Column {
-                        Text(stringResource(R.string.game_title, Labels.botName(st.level).text()), style = MaterialTheme.typography.titleMedium)
-                        Text(
-                            Labels.botLabel(st.level).text(),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                },
-                navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) }
-                },
-            )
+            TileTopBar(stringResource(R.string.game_title, Labels.botName(st.level).text()), onBack, Labels.botLabel(st.level).text())
         },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
-        Column(
-            Modifier.fillMaxSize().padding(padding),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
+        TileColumn(padding, edge = 8.dp) {
             val botColor = st.userColor.opposite
             // Which recent move is being looked at (0 = the last one); any new move puts it away.
             var back by remember(st.sanMoves.size) { mutableStateOf<Int?>(null) }
             val lookBack = settings?.moveArrows == true
             val viewed = if (lookBack) back?.let { st.trail.getOrNull(it) } else null
-            PlayerStrip(
-                name = stringResource(R.string.bot),
-                captured = if (botColor == Color.WHITE) st.material.capturedByWhite else st.material.capturedByBlack,
-                advantage = st.material.balance * botColor.sign,
-                thinking = st.botThinking,
-            )
-            ChessBoard(
-                fen = st.fen,
-                flipped = st.userColor == Color.BLACK,
-                modifier = Modifier.fillMaxWidth(),
-                lastMove = viewed?.uci ?: st.lastMove,
-                arrows = listOfNotNull(
-                    viewed?.let { it.uci to (if (it.byUser) BoardColors.TrailUser else BoardColors.TrailBot).copy(alpha = 0.85f) },
-                ),
-                captured = viewed?.let { m -> m.captured?.let { Pos.squareOf(m.uci.substring(2, 4)) to it } },
-                arrowWidth = 0.75f,
-                animate = !st.loading,
-                selected = st.selected,
-                legalTargets = st.legalTargets,
-                checkSquare = st.checkSquare,
-                interactive = !st.loading && !st.status.isOver,
-                canDragFrom = vm::canDragFrom,
-                onSquareTap = vm::onSquareTap,
-                onDragStart = vm::select,
-                onDragMove = vm::attemptMove,
-            )
-            PlayerStrip(
-                name = stringResource(R.string.you),
-                captured = if (st.userColor == Color.WHITE) st.material.capturedByWhite else st.material.capturedByBlack,
-                advantage = st.material.balance * st.userColor.sign,
-                thinking = false,
-            )
-            MoveList(st.sanMoves, Modifier.fillMaxWidth().padding(horizontal = 12.dp))
-            if (lookBack) {
-                LookBackBar(
-                    viewed = viewed,
-                    count = st.trail.size,
-                    onOlder = { back = ((back ?: -1) + 1).coerceAtMost(st.trail.size - 1) },
-                    onNewer = { back = back?.let { if (it > 0) it - 1 else null } },
+            Tile(padding = PaddingValues(0.dp)) {
+                PlayerStrip(
+                    name = stringResource(R.string.bot),
+                    color = botColor,
+                    captured = if (botColor == Color.WHITE) st.material.capturedByWhite else st.material.capturedByBlack,
+                    advantage = st.material.balance * botColor.sign,
+                    thinking = st.botThinking,
                 )
+                ChessBoard(
+                    fen = st.fen,
+                    flipped = st.userColor == Color.BLACK,
+                    modifier = Modifier.fillMaxWidth(),
+                    lastMove = viewed?.uci ?: st.lastMove,
+                    arrows = listOfNotNull(viewed?.let { it.uci to BoardColors.Trail }),
+                    captured = viewed?.let { m -> m.captured?.let { Pos.squareOf(m.uci.substring(2, 4)) to it } },
+                    arrowWidth = 0.75f,
+                    animate = !st.loading,
+                    selected = st.selected,
+                    legalTargets = st.legalTargets,
+                    checkSquare = st.checkSquare,
+                    interactive = !st.loading && !st.status.isOver,
+                    canDragFrom = vm::canDragFrom,
+                    onSquareTap = vm::onSquareTap,
+                    onDragStart = vm::select,
+                    onDragMove = vm::attemptMove,
+                )
+                PlayerStrip(
+                    name = stringResource(R.string.you),
+                    color = st.userColor,
+                    captured = if (st.userColor == Color.WHITE) st.material.capturedByWhite else st.material.capturedByBlack,
+                    advantage = st.material.balance * st.userColor.sign,
+                    thinking = false,
+                )
+            }
+            AnimatedVisibility(
+                st.sanMoves.isNotEmpty(),
+                enter = fadeIn(tween(260)) + expandVertically(tween(320, easing = Motion.Arrive)),
+                exit = fadeOut(tween(120)) + shrinkVertically(tween(240)),
+            ) {
+                Tile(padding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)) {
+                    MoveList(st.sanMoves, Modifier.fillMaxWidth())
+                    if (lookBack) {
+                        LookBackBar(
+                            viewed = viewed,
+                            count = st.trail.size,
+                            onOlder = { back = ((back ?: -1) + 1).coerceAtMost(st.trail.size - 1) },
+                            onNewer = { back = back?.let { if (it > 0) it - 1 else null } },
+                        )
+                    }
+                }
             }
             Spacer(Modifier.weight(1f))
             AnimatedContent(
@@ -200,33 +196,24 @@ fun GameScreen(
                 },
                 label = "actions",
             ) { over ->
-            if (!over) {
-                Row(
-                    Modifier.fillMaxWidth().padding(16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
-                ) {
-                    OutlinedButton(onClick = { confirmResign = true }, enabled = !st.loading, modifier = Modifier.pressScale(!st.loading)) {
-                        Icon(Icons.Filled.Flag, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.game_resign))
-                    }
-                    OutlinedButton(onClick = vm::offerDraw, enabled = st.userTurn && !st.drawOfferPending, modifier = Modifier.pressScale(st.userTurn && !st.drawOfferPending)) {
-                        Icon(Icons.Filled.Handshake, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp))
-                        Text(stringResource(if (st.drawOfferPending) R.string.game_asking else R.string.game_offer_draw))
-                    }
-                    if (st.canTakeback || (settings?.takebacksEnabled == true)) {
-                        OutlinedButton(onClick = vm::takeback, enabled = st.canTakeback, modifier = Modifier.pressScale(st.canTakeback)) {
-                            Icon(Icons.AutoMirrored.Filled.Undo, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.game_undo))
+                if (!over) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        ActionTile(Icons.Filled.Flag, stringResource(R.string.game_resign), { confirmResign = true }, Modifier.weight(1f), !st.loading)
+                        ActionTile(
+                            Icons.Filled.Handshake,
+                            stringResource(if (st.drawOfferPending) R.string.game_asking else R.string.game_offer_draw),
+                            vm::offerDraw, Modifier.weight(1f), st.userTurn && !st.drawOfferPending,
+                        )
+                        if (st.canTakeback || (settings?.takebacksEnabled == true)) {
+                            ActionTile(Icons.AutoMirrored.Filled.Undo, stringResource(R.string.game_undo), vm::takeback, Modifier.weight(1f), st.canTakeback)
                         }
                     }
+                } else {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        ActionTile(Icons.Filled.Add, stringResource(R.string.new_game), onNewGame, Modifier.weight(1f))
+                        MainButton(stringResource(R.string.game_review), { onReview(st.gameId) }, Modifier.weight(2f))
+                    }
                 }
-            } else {
-                Row(
-                    Modifier.fillMaxWidth().padding(16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
-                ) {
-                    Button(onClick = { onReview(st.gameId) }, modifier = Modifier.pressScale()) { Text(stringResource(R.string.game_review)) }
-                    OutlinedButton(onClick = onNewGame, modifier = Modifier.pressScale()) { Text(stringResource(R.string.new_game)) }
-                }
-            }
             }
         }
     }
@@ -271,30 +258,43 @@ fun GameScreen(
     }
 }
 
+/** One side of the board: a disc in the side's colour, the name, what it has taken. */
 @Composable
-private fun PlayerStrip(name: String, captured: List<Char>, advantage: Int, thinking: Boolean) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(name, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall)
-            Spacer(Modifier.width(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy((-6).dp)) {
-                captured.forEachIndexed { i, p ->
-                    // The n-th piece of a kind keeps its identity, so only a new capture pops in.
-                    key(p, captured.take(i).count { it == p }) {
-                        Image(painterResource(pieceDrawable(p)), null, Modifier.popIn().size(18.dp))
-                    }
+private fun PlayerStrip(name: String, color: Color, captured: List<Char>, advantage: Int, thinking: Boolean) {
+    Row(Modifier.fillMaxWidth().height(40.dp).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(
+            Modifier.size(12.dp)
+                .background(if (color == Color.WHITE) androidx.compose.ui.graphics.Color.White else androidx.compose.ui.graphics.Color.Black, CircleShape)
+                .border(1.5.dp, MaterialTheme.colorScheme.outline, CircleShape),
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(name, style = MaterialTheme.typography.titleSmall)
+        Spacer(Modifier.width(10.dp))
+        // On the board's grey, where pieces of both colours show in either theme.
+        if (captured.isNotEmpty()) Row(
+            Modifier.background(BoardColors.Dark, CircleShape).padding(horizontal = 7.dp, vertical = 2.dp),
+            horizontalArrangement = Arrangement.spacedBy((-6).dp),
+        ) {
+            captured.forEachIndexed { i, p ->
+                // The n-th piece of a kind keeps its identity, so only a new capture pops in.
+                key(p, captured.take(i).count { it == p }) {
+                    Image(painterResource(pieceDrawable(p)), null, Modifier.popIn().size(18.dp))
                 }
             }
-            if (advantage > 0) {
-                Spacer(Modifier.width(6.dp))
-                Text("+$advantage", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            Spacer(Modifier.weight(1f))
-            AnimatedVisibility(thinking, enter = fadeIn(tween(150)), exit = fadeOut(tween(150))) {
-                val breath = rememberInfiniteTransition(label = "thinking").animateFloat(
-                    1f, 0.35f, infiniteRepeatable(tween(750, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "breath",
-                )
-                Text(stringResource(R.string.game_thinking), Modifier.graphicsLayer { alpha = breath.value }, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        if (advantage > 0) {
+            Spacer(Modifier.width(6.dp))
+            Text("+$advantage", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Spacer(Modifier.weight(1f))
+        AnimatedVisibility(thinking, enter = fadeIn(tween(150)), exit = fadeOut(tween(150))) {
+            val breath = rememberInfiniteTransition(label = "thinking").animateFloat(
+                1f, 0.25f, infiniteRepeatable(tween(750, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "breath",
+            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.game_thinking), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.width(7.dp))
+                Box(Modifier.graphicsLayer { alpha = breath.value }.size(9.dp).background(Accent, CircleShape))
             }
         }
     }
@@ -307,8 +307,8 @@ private fun PlayerStrip(name: String, captured: List<Char>, advantage: Int, thin
 @Composable
 private fun LookBackBar(viewed: TrailMove?, count: Int, onOlder: () -> Unit, onNewer: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = 12.dp),
-        horizontalArrangement = Arrangement.Center,
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val canGoBack = count > 0 && (viewed == null || viewed.age < count - 1)
@@ -323,7 +323,7 @@ private fun LookBackBar(viewed: TrailMove?, count: Int, onOlder: () -> Unit, onN
                 (slideInHorizontally(tween(220, easing = Motion.Arrive)) { dir * it / 5 } + fadeIn(tween(180)))
                     .togetherWith(slideOutHorizontally(tween(180)) { -dir * it / 5 } + fadeOut(tween(110)))
             },
-            modifier = Modifier.width(230.dp),
+            modifier = Modifier.weight(1f),
             contentAlignment = Alignment.Center,
             label = "lookBack",
         ) { m ->
@@ -342,7 +342,6 @@ private fun LookBackBar(viewed: TrailMove?, count: Int, onOlder: () -> Unit, onN
                     Text(
                         stringResource(if (m.byUser) R.string.you else R.string.bot),
                         style = MaterialTheme.typography.titleSmall,
-                        color = if (m.byUser) BoardColors.TrailUser else BoardColors.TrailBot,
                     )
                     Text("${m.uci.substring(0, 2)} → ${m.uci.substring(2, 4)}", style = MaterialTheme.typography.titleSmall)
                     m.captured?.let {
@@ -375,22 +374,21 @@ fun MoveList(sans: List<String>, modifier: Modifier = Modifier, current: Int? = 
         itemsIndexed(sans) { i, san ->
             val label = if (i % 2 == 0) "${i / 2 + 1}. $san" else san
             val isCurrent = current == i
-            val highlight by animateColorAsState(
-                MaterialTheme.colorScheme.primaryContainer.copy(alpha = if (isCurrent) 1f else 0f), tween(200), label = "move",
-            )
+            val ink = MaterialTheme.colorScheme.primary
+            val highlight by animateColorAsState(ink.copy(alpha = if (isCurrent) 1f else 0f), tween(200), label = "move")
+            val text by animateColorAsState(if (isCurrent) MaterialTheme.colorScheme.onPrimary else ink, tween(200), label = "moveText")
             Surface(
                 modifier = Modifier.animateItem(),
                 color = highlight,
-                contentColor = MaterialTheme.colorScheme.onSurface,
-                shape = MaterialTheme.shapes.small,
+                contentColor = text,
+                shape = CircleShape,
                 onClick = { onSelect?.invoke(i) },
                 enabled = onSelect != null,
             ) {
                 Text(
                     label,
-                    Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
+                    Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
                     style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Normal,
                 )
             }
         }

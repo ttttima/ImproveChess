@@ -1,5 +1,6 @@
 package com.improvechess.ui.screens
 
+import com.improvechess.data.Outcome
 import com.improvechess.data.AnalysisState
 import com.improvechess.text.Msg
 import com.improvechess.R
@@ -67,8 +68,11 @@ class HomeViewModel(private val c: AppContainer) : ViewModel() {
 
     /** The unfinished game; [Loading] until the database has answered. */
     val unfinished: StateFlow<HomeGame> = c.games.observeUnfinished()
-        .map { HomeGame.Loaded(it) as HomeGame }
+        .map { g -> HomeGame.Loaded(g, g?.let(::currentFen)) as HomeGame }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), HomeGame.Loading)
+
+    val stats: StateFlow<HomeStats> = c.games.observeHistory().map(HomeStats::of)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), HomeStats())
 
     val levelAdvice: StateFlow<LevelAdvice?> = c.games.observeHistory()
         .map { LevelAdvisor.advise(it.sortedBy { g -> g.startedAt }) }
@@ -216,5 +220,21 @@ class SettingsViewModel(private val c: AppContainer) : ViewModel() {
 
 sealed interface HomeGame {
     data object Loading : HomeGame
-    data class Loaded(val game: GameEntity?) : HomeGame
+    /** [fen] is the position the game was left in. */
+    data class Loaded(val game: GameEntity?, val fen: String?) : HomeGame
+}
+
+private fun currentFen(g: GameEntity): String =
+    runCatching { GameSession.fromMoves(g.startFen, g.moves).fens.last() }.getOrDefault(g.startFen)
+
+/** What the Home tiles say about past games: how many, how the last ones ended (newest last), and their accuracy. */
+data class HomeStats(val games: Int = 0, val lastOutcomes: List<Outcome> = emptyList(), val accuracies: List<Double> = emptyList()) {
+    companion object {
+        /** [games] newest first. */
+        fun of(games: List<GameEntity>) = HomeStats(
+            games.size,
+            games.mapNotNull { it.outcome }.take(5).reversed(),
+            games.mapNotNull { it.accuracy }.take(10).reversed(),
+        )
+    }
 }

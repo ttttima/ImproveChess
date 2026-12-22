@@ -1,5 +1,13 @@
 package com.improvechess.ui.screens
 
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.PathEffect
+import com.improvechess.ui.theme.Accent
+import com.improvechess.ui.LiveBar
+import com.improvechess.ui.TileTopBar
+import com.improvechess.ui.TileColumn
+import com.improvechess.ui.Tile
 import com.improvechess.ui.pressScale
 import com.improvechess.ui.drawIn
 import com.improvechess.ui.appear
@@ -22,22 +30,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -46,7 +44,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -57,10 +54,8 @@ import com.improvechess.analysis.Trend
 import com.improvechess.analysis.Wdl
 import com.improvechess.analysis.WeaknessStat
 import com.improvechess.chess.Color
-import com.improvechess.ui.theme.QualityColors
 import kotlin.math.roundToInt
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CoachScreen(
     onBack: () -> Unit,
@@ -70,21 +65,13 @@ fun CoachScreen(
 ) {
     val st by vm.state.collectAsStateWithLifecycle()
     val running by vm.progress.collectAsStateWithLifecycle()
-    Scaffold(topBar = {
-        TopAppBar(
-            title = { Text(stringResource(R.string.coach_title)) },
-            navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) } },
-        )
-    }) { padding ->
+    Scaffold(topBar = { TileTopBar(stringResource(R.string.coach_title), onBack) }) { padding ->
         val report = st.report ?: return@Scaffold
-        Column(
-            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
+        TileColumn(padding) {
             st.summary?.let { s ->
-                Card(Modifier.appear(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
-                    Column(Modifier.animateContentSize().padding(16.dp).fillMaxWidth()) {
-                        Text(s.headline.text(), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Tile(Modifier.appear(), inverted = true) {
+                    Column(Modifier.animateContentSize().fillMaxWidth()) {
+                        Text(s.headline.text(), style = MaterialTheme.typography.titleLarge)
                         s.paragraphs.forEach { Spacer(Modifier.height(6.dp)); Text(it.text(), style = MaterialTheme.typography.bodyMedium) }
                         Spacer(Modifier.height(6.dp))
                         Text(
@@ -93,17 +80,18 @@ fun CoachScreen(
                             } else {
                                 stringResource(R.string.coach_x_of_y_analysed, report.gamesAnalyzed, report.gamesPlayed)
                             },
-                            style = MaterialTheme.typography.labelSmall,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         // Games still being analysed: overall progress across all of them.
                         if (st.pending.isNotEmpty()) {
                             Spacer(Modifier.height(8.dp))
-                            AnalysisBar(AnalysisProgress.overall(report.gamesPlayed, st.pending, running), Modifier.fillMaxWidth())
+                            LiveBar(AnalysisProgress.overall(report.gamesPlayed, st.pending, running))
                         }
                     }
                 }
             }
-            if (report.gamesAnalyzed == 0) return@Column
+            if (report.gamesAnalyzed == 0) return@TileColumn
 
             report.levelAdvice?.let { a ->
                 Section(stringResource(R.string.coach_bot_level)) {
@@ -115,9 +103,9 @@ fun CoachScreen(
                 }
             }
 
-            Text(stringResource(R.string.coach_learn_next), style = MaterialTheme.typography.titleLarge, modifier = Modifier.appear(2).padding(top = 8.dp))
+            Text(stringResource(R.string.coach_learn_next), style = MaterialTheme.typography.titleLarge, modifier = Modifier.appear(2).padding(start = 6.dp, top = 10.dp))
             if (report.topWeaknesses.isEmpty()) {
-                Text(stringResource(R.string.coach_no_weaknesses))
+                Text(stringResource(R.string.coach_no_weaknesses), Modifier.padding(horizontal = 6.dp))
             }
             report.topWeaknesses.forEachIndexed { i, w -> WeaknessCard(i + 1, w, onOpenExample) }
 
@@ -161,31 +149,28 @@ fun CoachScreen(
                     }
                 }
             }
-            Spacer(Modifier.height(24.dp))
         }
     }
 }
 
 @Composable
 private fun Section(title: String, content: @Composable () -> Unit) {
-    Card(Modifier.appear(2), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
-        Column(Modifier.padding(16.dp).fillMaxWidth()) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
-            Spacer(Modifier.height(8.dp))
-            content()
-        }
+    Tile(Modifier.appear(2)) {
+        Text(title, style = MaterialTheme.typography.titleMedium)
+        Spacer(Modifier.height(10.dp))
+        content()
     }
 }
 
 @Composable
 private fun WeaknessCard(rank: Int, w: WeaknessStat, onOpenExample: (Long, Int) -> Unit) {
-    Card(Modifier.appear(rank + 2), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
-        Column(Modifier.padding(16.dp).fillMaxWidth()) {
+    Tile(Modifier.appear(rank + 2)) {
+        Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("$rank", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.width(12.dp))
+                Text("$rank", style = MaterialTheme.typography.displayMedium)
+                Spacer(Modifier.width(16.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.coach_learn, stringResource(w.weakness.skill)), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.coach_learn, stringResource(w.weakness.skill)), style = MaterialTheme.typography.titleMedium)
                     Text(
                         pluralStringResource(
                             R.plurals.coach_cost, w.gamesAffected,
@@ -211,6 +196,8 @@ private fun WeaknessCard(rank: Int, w: WeaknessStat, onOpenExample: (Long, Int) 
 
 @Composable
 private fun PhaseBars(report: CoachReport) {
+    val ink = MaterialTheme.colorScheme.onSurface
+    val track = MaterialTheme.colorScheme.outlineVariant
     Phase.entries.forEach { p ->
         val acc = report.phaseAccuracy[p] ?: return@forEach
         Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -219,8 +206,8 @@ private fun PhaseBars(report: CoachReport) {
                 Modifier.weight(1f).drawIn().height(14.dp).clip(RoundedCornerShape(7.dp)),
             ) {
                 Canvas(Modifier.fillMaxSize()) {
-                    drawRect(QualityColors.Good.copy(alpha = 0.15f))
-                    drawRect(QualityColors.Good, size = size.copy(width = size.width * (acc / 100).toFloat()))
+                    drawRect(track)
+                    drawRect(ink, size = size.copy(width = size.width * (acc / 100).toFloat()))
                 }
             }
             Text(stringResource(R.string.percent, acc.roundToInt()), Modifier.width(48.dp).padding(start = 8.dp), style = MaterialTheme.typography.bodyMedium)
@@ -228,17 +215,19 @@ private fun PhaseBars(report: CoachReport) {
     }
 }
 
+/** Wins in ink, draws in grey, losses in the lightest grey, in the order of the numbers beside them. */
 @Composable
 private fun WdlRow(label: String, wdl: Wdl) {
+    val c = MaterialTheme.colorScheme
     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(label, Modifier.width(80.dp), style = MaterialTheme.typography.bodyMedium)
-        Row(Modifier.weight(1f).drawIn().height(14.dp).clip(RoundedCornerShape(7.dp))) {
+        Row(Modifier.weight(1f).drawIn().height(14.dp).clip(RoundedCornerShape(7.dp)), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
             if (wdl.total == 0) {
-                Canvas(Modifier.fillMaxSize()) { drawRect(QualityColors.Good.copy(alpha = 0.15f)) }
+                Canvas(Modifier.fillMaxSize()) { drawRect(c.outlineVariant) }
             } else {
-                if (wdl.wins > 0) Canvas(Modifier.weight(wdl.wins.toFloat()).fillMaxHeight()) { drawRect(QualityColors.Best) }
-                if (wdl.draws > 0) Canvas(Modifier.weight(wdl.draws.toFloat()).fillMaxHeight()) { drawRect(androidx.compose.ui.graphics.Color.Gray) }
-                if (wdl.losses > 0) Canvas(Modifier.weight(wdl.losses.toFloat()).fillMaxHeight()) { drawRect(QualityColors.Blunder) }
+                if (wdl.wins > 0) Canvas(Modifier.weight(wdl.wins.toFloat()).fillMaxHeight()) { drawRect(c.onSurface) }
+                if (wdl.draws > 0) Canvas(Modifier.weight(wdl.draws.toFloat()).fillMaxHeight()) { drawRect(c.outline) }
+                if (wdl.losses > 0) Canvas(Modifier.weight(wdl.losses.toFloat()).fillMaxHeight()) { drawRect(c.outlineVariant) }
             }
         }
         Text(stringResource(R.string.wdl, wdl.wins, wdl.draws, wdl.losses), Modifier.padding(start = 8.dp), style = MaterialTheme.typography.bodySmall)
@@ -247,18 +236,16 @@ private fun WdlRow(label: String, wdl: Wdl) {
 
 @Composable
 private fun TrendChart(values: List<Double>) {
-    val line = MaterialTheme.colorScheme.primary
-    val avg = MaterialTheme.colorScheme.tertiary
+    val line = MaterialTheme.colorScheme.onSurface
+    val avg = MaterialTheme.colorScheme.outline
     val grid = MaterialTheme.colorScheme.outlineVariant
-    Canvas(Modifier.fillMaxWidth().drawIn(900).height(120.dp)) {
+    Canvas(Modifier.fillMaxWidth().drawIn(900).padding(end = 8.dp).height(120.dp)) {
         val w = size.width
         val h = size.height
         fun x(i: Int) = if (values.size <= 1) 0f else i * w / (values.size - 1)
         fun y(v: Double) = (h - (v / 100.0 * h)).toFloat()
-        listOf(50.0, 75.0, 100.0).forEach { drawLine(grid, Offset(0f, y(it)), Offset(w, y(it)), strokeWidth = 1f) }
+        listOf(50.0, 75.0, 100.0).forEach { drawLine(grid, Offset(0f, y(it)), Offset(w, y(it)), strokeWidth = 1.dp.toPx()) }
         val p = Path().apply { values.forEachIndexed { i, v -> if (i == 0) moveTo(x(i), y(v)) else lineTo(x(i), y(v)) } }
-        drawPath(p, line, style = Stroke(width = 3f))
-        values.forEachIndexed { i, v -> drawCircle(line, 4f, Offset(x(i), y(v))) }
         // 5-game moving average
         if (values.size >= 5) {
             val ma = Path()
@@ -266,8 +253,13 @@ private fun TrendChart(values: List<Double>) {
                 val m = values.subList(i - 4, i + 1).average()
                 if (i == 4) ma.moveTo(x(i), y(m)) else ma.lineTo(x(i), y(m))
             }
-            drawPath(ma, avg, style = Stroke(width = 2f))
+            drawPath(ma, avg, style = Stroke(1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx()))))
         }
+        drawPath(p, line, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+        // The latest game.
+        val last = Offset(x(values.lastIndex), y(values.last()))
+        drawCircle(Accent, 11.dp.toPx(), last, alpha = 0.22f)
+        drawCircle(Accent, 5.dp.toPx(), last)
     }
 }
 

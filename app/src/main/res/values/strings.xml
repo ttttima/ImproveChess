@@ -65,7 +65,8 @@
 
     <!-- Home -->
     <string name="home_tagline">Play. Review. Get better.</string>
-    <string name="home_continue">Continue game · move %1$d</string>
+    <string name="home_continue">Continue game</string>
+    <string name="home_move">move %1$d</string>
     <string name="home_history">History</string>
     <string name="home_coach">Coach</string>
     <string name="home_settings">Settings</string>
@@ -209,7 +210,7 @@
     <string name="review_you_played">You played %1$s</string>
     <string name="review_better_was">You played %1$s · better was %2$s</string>
     <string name="review_skill">Skill: %1$s</string>
-    <string name="review_arrows_legend">Red arrow: your move. Green arrow: the engine\'s choice. Think %1$ds.</string>
+    <string name="review_arrows_legend">Black arrow: your move. Orange arrow: the engine\'s choice. Think %1$ds.</string>
 
     <!-- Coach screen -->
     <string name="coach_title">Coach</string>

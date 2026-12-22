@@ -63,7 +63,8 @@
 
     <!-- Home -->
     <string name="home_tagline">Играйте. Разбирайте. Растите.</string>
-    <string name="home_continue">Продолжить партию · ход %1$d</string>
+    <string name="home_continue">Продолжить партию</string>
+    <string name="home_move">ход %1$d</string>
     <string name="home_history">История</string>
     <string name="home_coach">Тренер</string>
     <string name="home_settings">Настройки</string>
@@ -212,7 +213,7 @@
     <string name="review_you_played">Ваш ход: %1$s</string>
     <string name="review_better_was">Ваш ход: %1$s · лучше было %2$s</string>
     <string name="review_skill">Навык: %1$s</string>
-    <string name="review_arrows_legend">Красная стрелка: ваш ход. Зелёная стрелка: выбор движка. Время на ход: %1$d с.</string>
+    <string name="review_arrows_legend">Чёрная стрелка: ваш ход. Оранжевая стрелка: выбор движка. Время на ход: %1$d с.</string>
 
     <!-- Coach screen -->
     <string name="coach_title">Тренер</string>

@@ -33,6 +33,9 @@ import com.improvechess.ui.screens.NewGameScreen
 import com.improvechess.ui.screens.ReviewScreen
 import com.improvechess.ui.screens.SettingsScreen
 import com.improvechess.ui.theme.ImproveChessTheme
+import com.improvechess.ui.theme.isDark
+import androidx.activity.SystemBarStyle
+import androidx.compose.runtime.LaunchedEffect
 
 class MainActivity : ComponentActivity() {
     // Android 12 and older: apply the language chosen in Settings (13+ does this itself).
@@ -46,7 +49,14 @@ class MainActivity : ComponentActivity() {
         val container = appContainer
         setContent {
             val settings by container.settings.settings.collectAsStateWithLifecycle(initialValue = null)
-            ImproveChessTheme(settings?.themeMode ?: ThemeMode.SYSTEM, loaded = settings != null) { AppNavigation() }
+            val mode = settings?.themeMode ?: ThemeMode.SYSTEM
+            // The status bar icons follow the app's theme, which may differ from the phone's.
+            val dark = mode.isDark()
+            LaunchedEffect(dark) {
+                val style = SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT) { dark }
+                enableEdgeToEdge(style, style)
+            }
+            ImproveChessTheme(mode, loaded = settings != null) { AppNavigation() }
         }
     }
 }

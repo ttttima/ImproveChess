@@ -1,5 +1,7 @@
 package com.improvechess.ui.screens
 
+import com.improvechess.ui.LiveBar
+import com.improvechess.ui.Tile
 import com.improvechess.ui.pressScale
 import com.improvechess.text.text
 import com.improvechess.R
@@ -17,15 +19,11 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -40,7 +38,6 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import com.improvechess.appContainer
 import com.improvechess.update.ReleaseInfo
 import com.improvechess.update.UpdateState
-import java.util.Locale
 
 /**
  * Shows the updater's state. With [showIdle] false (Home screen) nothing is drawn unless
@@ -72,15 +69,8 @@ fun UpdateCard(state: UpdateState, showIdle: Boolean, modifier: Modifier = Modif
 
 @Composable
 private fun UpdateCardContent(state: UpdateState, updater: com.improvechess.update.Updater, context: android.content.Context) {
-    val actionable = state is UpdateState.Available || state is UpdateState.Downloading ||
-        state is UpdateState.Installing || state is UpdateState.NeedsInstallPermission ||
-        (state is UpdateState.Failed && state.release != null)
-    Card(
-        Modifier.fillMaxWidth().animateContentSize(),
-        colors = if (actionable) CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
-        else CardDefaults.cardColors(),
-    ) {
-        Column(Modifier.padding(16.dp)) {
+    Tile(Modifier.animateContentSize()) {
+        Column {
             when (state) {
                 UpdateState.Idle -> Unit
                 UpdateState.Checking -> Row(verticalAlignment = Alignment.CenterVertically) {
@@ -101,8 +91,7 @@ private fun UpdateCardContent(state: UpdateState, updater: com.improvechess.upda
                     Text(stringResource(R.string.update_downloading, state.release.versionName), style = MaterialTheme.typography.titleMedium)
                     Spacer(Modifier.height(8.dp))
                     val p = state.progress
-                    if (p == null) LinearProgressIndicator(Modifier.fillMaxWidth())
-                    else LinearProgressIndicator(progress = { p }, modifier = Modifier.fillMaxWidth())
+                    LiveBar(p)
                     Spacer(Modifier.height(4.dp))
                     Text(
                         run {
@@ -128,7 +117,7 @@ private fun UpdateCardContent(state: UpdateState, updater: com.improvechess.upda
                     Button(onClick = { context.startActivity(updater.installPermissionIntent()) }) { Text(stringResource(R.string.update_allow)) }
                 }
                 is UpdateState.Failed -> {
-                    Text(state.message.text(), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                    Text(state.message.text(), style = MaterialTheme.typography.bodyMedium)
                     Spacer(Modifier.height(8.dp))
                     TextButton(onClick = {
                         state.release?.let { updater.downloadAndInstall(it) } ?: updater.check()

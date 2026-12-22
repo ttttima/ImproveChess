@@ -63,7 +63,8 @@
 
     <!-- Home -->
     <string name="home_tagline">Graj. Analizuj. Rozwijaj się.</string>
-    <string name="home_continue">Kontynuuj partię · ruch %1$d</string>
+    <string name="home_continue">Kontynuuj partię</string>
+    <string name="home_move">ruch %1$d</string>
     <string name="home_history">Historia</string>
     <string name="home_coach">Trener</string>
     <string name="home_settings">Ustawienia</string>
@@ -212,7 +213,7 @@
     <string name="review_you_played">Twój ruch: %1$s</string>
     <string name="review_better_was">Twój ruch: %1$s · lepszy był %2$s</string>
     <string name="review_skill">Umiejętność: %1$s</string>
-    <string name="review_arrows_legend">Czerwona strzałka: Twój ruch. Zielona strzałka: wybór silnika. Czas namysłu %1$d s.</string>
+    <string name="review_arrows_legend">Czarna strzałka: Twój ruch. Pomarańczowa strzałka: wybór silnika. Czas namysłu %1$d s.</string>
 
     <!-- Coach screen -->
     <string name="coach_title">Trener</string>

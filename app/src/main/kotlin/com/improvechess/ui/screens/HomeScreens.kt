@@ -1,49 +1,29 @@
 package com.improvechess.ui.screens
 
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material.icons.filled.DeleteForever
-import com.improvechess.ui.pressScale
-import com.improvechess.ui.appear
-import com.improvechess.ui.Motion
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.togetherWith
-import androidx.compose.animation.SizeTransform
-import androidx.compose.animation.Crossfade
-import androidx.compose.animation.AnimatedContent
-import com.improvechess.engine.NetworkState
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.animateContentSize
-import com.improvechess.text.AppLanguage
-import com.improvechess.text.text
-import com.improvechess.text.Msg
-import com.improvechess.text.Labels
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.material.icons.filled.Refresh
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.runtime.remember
-import androidx.compose.material.icons.filled.Upload
-import androidx.compose.material.icons.filled.Download
-import com.improvechess.engine.AdaptiveProfile
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -53,63 +33,92 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.DeleteForever
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Upload
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.improvechess.BuildConfig
 import com.improvechess.R
-import com.improvechess.analysis.MoveClass
 import com.improvechess.chess.Color
 import com.improvechess.data.AnalysisState
 import com.improvechess.data.ColorChoice
 import com.improvechess.data.GameEntity
 import com.improvechess.data.Outcome
 import com.improvechess.data.ThemeMode
+import com.improvechess.engine.AdaptiveProfile
 import com.improvechess.engine.BotLevels
-import com.improvechess.ui.theme.QualityColors
+import com.improvechess.engine.NetworkState
+import com.improvechess.text.AppLanguage
+import com.improvechess.text.Labels
+import com.improvechess.text.Msg
+import com.improvechess.text.text
+import com.improvechess.ui.GoArrow
+import com.improvechess.ui.LiveBar
+import com.improvechess.ui.MainButton
+import com.improvechess.ui.Motion
+import com.improvechess.ui.PillPicker
+import com.improvechess.ui.RoundButton
+import com.improvechess.ui.ScreenEdge
+import com.improvechess.ui.Tile
+import com.improvechess.ui.TileColumn
+import com.improvechess.ui.TileGap
+import com.improvechess.ui.TileTopBar
+import com.improvechess.ui.appear
+import com.improvechess.ui.board.ChessBoard
 import java.text.DateFormat
 import java.util.Date
 
@@ -117,32 +126,27 @@ import java.util.Date
 @Composable
 private fun EngineDownloadCard(state: NetworkState, onRetry: () -> Unit) {
     AnimatedVisibility(state !is NetworkState.Ready, enter = fadeIn(), exit = fadeOut() + shrinkVertically()) {
-        Card(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
-            Column(Modifier.padding(16.dp).animateContentSize()) {
-                Text(stringResource(R.string.net_title), style = MaterialTheme.typography.titleMedium)
-                Spacer(Modifier.height(4.dp))
-                when (state) {
-                    is NetworkState.Failed -> {
-                        Text(state.message.text(), style = MaterialTheme.typography.bodyMedium)
-                        Spacer(Modifier.height(8.dp))
-                        Button(onClick = onRetry) { Text(stringResource(R.string.net_retry)) }
-                    }
-                    else -> {
-                        Text(stringResource(R.string.net_body), style = MaterialTheme.typography.bodyMedium)
-                        Spacer(Modifier.height(12.dp))
-                        val p = (state as? NetworkState.Downloading)?.progress
-                        if (p == null) {
-                            LinearProgressIndicator(Modifier.fillMaxWidth())
-                        } else {
-                            val shown by animateFloatAsState(p, label = "net")
-                            LinearProgressIndicator({ shown }, Modifier.fillMaxWidth())
-                            Spacer(Modifier.height(4.dp))
-                            Text(
-                                stringResource(R.string.net_progress, (p * 100).toInt()),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
+        Tile(Modifier.animateContentSize()) {
+            Text(stringResource(R.string.net_title), style = MaterialTheme.typography.titleMedium)
+            Spacer(Modifier.height(4.dp))
+            when (state) {
+                is NetworkState.Failed -> {
+                    Text(state.message.text(), style = MaterialTheme.typography.bodyMedium)
+                    Spacer(Modifier.height(10.dp))
+                    Button(onClick = onRetry) { Text(stringResource(R.string.net_retry)) }
+                }
+                else -> {
+                    Text(stringResource(R.string.net_body), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(Modifier.height(14.dp))
+                    val p = (state as? NetworkState.Downloading)?.progress
+                    LiveBar(p)
+                    if (p != null) {
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            stringResource(R.string.net_progress, (p * 100).toInt()),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 }
             }
@@ -160,77 +164,180 @@ fun HomeScreen(
     vm: HomeViewModel = viewModel(factory = AppViewModels.Factory),
 ) {
     val home by vm.unfinished.collectAsStateWithLifecycle()
+    val stats by vm.stats.collectAsStateWithLifecycle()
     val advice by vm.levelAdvice.collectAsStateWithLifecycle()
     val update by vm.update.collectAsStateWithLifecycle()
     val network by vm.network.collectAsStateWithLifecycle()
     val engineReady = network is NetworkState.Ready
     Scaffold { padding ->
-        Column(
-            Modifier.fillMaxSize().padding(padding).padding(24.dp).verticalScroll(rememberScrollState()),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Spacer(Modifier.height(32.dp))
-            Image(painterResource(R.drawable.piece_wn), null, Modifier.appear().size(84.dp))
-            Spacer(Modifier.height(12.dp))
-            Text("ImproveChess", Modifier.appear(1), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
-            Text(
-                stringResource(R.string.home_tagline),
-                Modifier.appear(2),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(Modifier.height(36.dp))
+        TileColumn(padding) { screen ->
+            Row(Modifier.appear().padding(start = 6.dp, top = 14.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("ImproveChess", style = MaterialTheme.typography.headlineMedium)
+                    Text(
+                        stringResource(R.string.home_tagline),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                RoundButton(Icons.Filled.Settings, stringResource(R.string.home_settings), onSettings)
+            }
             EngineDownloadCard(network, vm::retryNetwork)
-            // Wait for the database before drawing the play buttons, so they never jump.
+            // Wait for the database before drawing the play tile, so the tiles never jump.
             val loaded = home as? HomeGame.Loaded
-            AnimatedVisibility(loaded != null, enter = fadeIn(tween(200))) {
-                Column {
-                    val unfinished = loaded?.game
-                    unfinished?.let { g ->
-                        Button(onClick = { onContinue(g.id) }, enabled = engineReady, modifier = Modifier.pressScale(engineReady).fillMaxWidth().height(56.dp)) {
-                            Text(stringResource(R.string.home_continue, g.moves.size / 2 + 1))
-                        }
-                        Spacer(Modifier.height(12.dp))
-                    }
-                    val newGameButton: @Composable () -> Unit = { Text(stringResource(R.string.new_game)) }
-                    if (unfinished == null) {
-                        Button(onClick = onNewGame, enabled = engineReady, modifier = Modifier.pressScale(engineReady).fillMaxWidth().height(56.dp)) { newGameButton() }
-                    } else {
-                        OutlinedButton(onClick = onNewGame, enabled = engineReady, modifier = Modifier.pressScale(engineReady).fillMaxWidth().height(56.dp)) { newGameButton() }
-                    }
+            if (loaded != null) {
+                HomeTiles(loaded, stats, engineReady, screen, onContinue, onNewGame, onHistory, onCoach)
+            }
+            UpdateCard(update, showIdle = false)
+            advice?.takeIf { it.change != 0 }?.let { a ->
+                Tile(Modifier.appear(5)) {
+                    Text(
+                        if (a.change > 0) stringResource(R.string.home_ready_for_level, a.suggestedLevel) else stringResource(R.string.home_try_level, a.suggestedLevel),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(a.reason.text(), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-            Spacer(Modifier.height(24.dp))
-            Row(Modifier.appear(4).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                FilledTonalButton(onClick = onHistory, modifier = Modifier.weight(1f).pressScale().height(52.dp)) {
-                    Icon(Icons.Filled.History, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.home_history))
-                }
-                FilledTonalButton(onClick = onCoach, modifier = Modifier.weight(1f).pressScale().height(52.dp)) {
-                    Icon(Icons.Filled.School, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.home_coach))
-                }
-            }
-            UpdateCard(update, showIdle = false, modifier = Modifier.padding(top = 24.dp))
-            val shownAdvice = advice?.takeIf { it.change != 0 }
-            AnimatedVisibility(shownAdvice != null, enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) {
-                val a = shownAdvice ?: return@AnimatedVisibility
-                Card(Modifier.fillMaxWidth().padding(top = 24.dp)) {
-                    Column(Modifier.padding(16.dp)) {
-                        Text(
-                            if (a.change > 0) stringResource(R.string.home_ready_for_level, a.suggestedLevel) else stringResource(R.string.home_try_level, a.suggestedLevel),
-                            style = MaterialTheme.typography.titleMedium,
-                        )
-                        Spacer(Modifier.height(4.dp))
-                        Text(a.reason.text(), style = MaterialTheme.typography.bodyMedium)
-                    }
-                }
-            }
-            Spacer(Modifier.height(24.dp))
-            IconButton(onClick = onSettings, modifier = Modifier.appear(5).pressScale(pressed = 0.85f)) { Icon(Icons.Filled.Settings, stringResource(R.string.home_settings)) }
         }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun HomeTiles(
+    home: HomeGame.Loaded, stats: HomeStats, engineReady: Boolean, screen: Dp,
+    onContinue: (Long) -> Unit, onNewGame: () -> Unit, onHistory: () -> Unit, onCoach: () -> Unit,
+) {
+    val unfinished = home.game
+    val big = (screen * 0.36f).coerceIn(200.dp, 300.dp)
+    val small = (screen * 0.19f).coerceIn(122.dp, 160.dp)
+    PlayTile(
+        home, engineReady, big,
+        onClick = { if (unfinished != null) onContinue(unfinished.id) else onNewGame() },
+        modifier = Modifier.appear(1),
+    )
+    val history: @Composable (Modifier) -> Unit = { m ->
+        HomeTile(
+            Icons.Filled.History, stringResource(R.string.home_history),
+            if (stats.games > 0) pluralStringResource(R.plurals.games_count, stats.games, stats.games) else null,
+            small, onHistory, m,
+        ) { OutcomeDots(stats.lastOutcomes) }
+    }
+    val coach: @Composable (Modifier, Dp) -> Unit = { m, chart ->
+        HomeTile(
+            Icons.Filled.School, stringResource(R.string.home_coach),
+            stats.accuracies.takeIf { it.isNotEmpty() }?.let {
+                stringResource(R.string.history_accuracy, kotlin.math.round(it.average()).toInt())
+            },
+            small, onCoach, m,
+        ) { Sparkline(stats.accuracies, Modifier.width(chart).height(32.dp)) }
+    }
+    if (unfinished != null) {
+        Row(horizontalArrangement = Arrangement.spacedBy(TileGap)) {
+            HomeTile(Icons.Filled.Add, stringResource(R.string.new_game), null, small, onNewGame, Modifier.weight(1f).appear(2), engineReady)
+            history(Modifier.weight(1f).appear(3))
+        }
+        coach(Modifier.appear(4), 170.dp)
+    } else {
+        Row(horizontalArrangement = Arrangement.spacedBy(TileGap)) {
+            history(Modifier.weight(1f).appear(2))
+            coach(Modifier.weight(1f).appear(3), 76.dp)
+        }
+    }
+}
+
+/** The way into a game: the one left unfinished, with its position, or a new one. */
+@Composable
+private fun PlayTile(home: HomeGame.Loaded, enabled: Boolean, height: Dp, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Tile(modifier.height(height), onClick, enabled, inverted = true) {
+        val game = home.game
+        val picture = (height - 36.dp - 56.dp - 12.dp).coerceAtMost(172.dp)
+        Row(Modifier.weight(1f)) {
+            Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                if (game != null) {
+                    Text(Labels.botNameCap(game.botLevel).text(), style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        stringResource(R.string.home_move, game.moves.size / 2 + 1),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            if (game != null && home.fen != null) {
+                Box(Modifier.size(picture).clip(RoundedCornerShape(14.dp)).clearAndSetSemantics {}) {
+                    ChessBoard(home.fen, flipped = game.color == Color.BLACK, coordinates = false)
+                }
+            } else {
+                // The knight in the colour that shows on this tile.
+                val onDark = MaterialTheme.colorScheme.surfaceContainer.luminance() < 0.5f
+                Image(painterResource(if (onDark) R.drawable.piece_wn else R.drawable.piece_bn), null, Modifier.size(picture))
+            }
+        }
+        Row(verticalAlignment = Alignment.Bottom) {
+            Text(
+                stringResource(if (game != null) R.string.home_continue else R.string.new_game),
+                Modifier.weight(1f).padding(end = 12.dp),
+                style = MaterialTheme.typography.headlineMedium,
+            )
+            GoArrow(enabled = enabled)
+        }
+    }
+}
+
+@Composable
+private fun HomeTile(
+    icon: ImageVector, title: String, detail: String?, height: Dp, onClick: () -> Unit,
+    modifier: Modifier = Modifier, enabled: Boolean = true, corner: @Composable () -> Unit = {},
+) {
+    Tile(modifier.height(height), onClick, enabled) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Icon(icon, null, Modifier.size(26.dp))
+            corner()
+        }
+        Spacer(Modifier.weight(1f))
+        Text(title, style = MaterialTheme.typography.titleLarge, maxLines = if (detail == null) 2 else 1, overflow = TextOverflow.Ellipsis)
+        detail?.let {
+            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+/** The last results, newest last: solid for a win, grey for a draw, a ring for a loss. */
+@Composable
+private fun OutcomeDots(outcomes: List<Outcome>) {
+    val ink = MaterialTheme.colorScheme.onSurface
+    val soft = MaterialTheme.colorScheme.outline
+    Row(Modifier.height(26.dp), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
+        outcomes.forEach { o ->
+            Box(
+                when (o) {
+                    Outcome.WIN -> Modifier.size(11.dp).background(ink, CircleShape)
+                    Outcome.DRAW -> Modifier.size(11.dp).background(soft, CircleShape)
+                    Outcome.LOSS -> Modifier.size(11.dp).border(1.5.dp, ink, CircleShape)
+                }
+            )
+        }
+    }
+}
+
+@Composable
+private fun Sparkline(values: List<Double>, modifier: Modifier = Modifier) {
+    if (values.size < 2) return
+    val ink = MaterialTheme.colorScheme.onSurface
+    Canvas(modifier) {
+        val low = values.min()
+        val span = (values.max() - low).coerceAtLeast(1.0)
+        val r = 3.5.dp.toPx()
+        fun at(i: Int) = Offset(
+            r + (size.width - 2 * r) * i / (values.size - 1),
+            r + (size.height - 2 * r) * (1 - ((values[i] - low) / span).toFloat()),
+        )
+        val path = Path().apply { values.indices.forEach { i -> at(i).let { if (i == 0) moveTo(it.x, it.y) else lineTo(it.x, it.y) } } }
+        drawPath(path, ink, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+        drawCircle(ink, r, at(values.lastIndex))
+    }
+}
+
 @Composable
 fun NewGameScreen(
     presetLevel: Int?,
@@ -254,116 +361,113 @@ fun NewGameScreen(
             initialised = true
         }
     }
-    Scaffold(topBar = {
-        TopAppBar(
-            title = { Text(stringResource(R.string.new_game)) },
-            navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) } },
-        )
-    }) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).padding(24.dp)) {
-            Text(stringResource(R.string.new_play_as), style = MaterialTheme.typography.titleMedium)
-            Spacer(Modifier.height(12.dp))
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                ColorChoice.entries.forEachIndexed { i, c ->
-                    SegmentedButton(
-                        selected = color == c,
-                        onClick = { color = c },
-                        shape = SegmentedButtonDefaults.itemShape(i, ColorChoice.entries.size),
-                    ) {
+    Scaffold(topBar = { TileTopBar(stringResource(R.string.new_game), onBack) }) { padding ->
+        TileColumn(padding) {
+            Tile(Modifier.appear()) {
+                Text(stringResource(R.string.new_play_as), style = MaterialTheme.typography.titleMedium)
+                Spacer(Modifier.height(12.dp))
+                PillPicker(ColorChoice.entries, color, { color = it }) { c ->
+                    stringResource(
+                        when (c) {
+                            ColorChoice.WHITE -> R.string.white
+                            ColorChoice.BLACK -> R.string.black
+                            ColorChoice.RANDOM -> R.string.random
+                        }
+                    )
+                }
+            }
+            Tile(Modifier.appear(1), padding = PaddingValues(0.dp)) {
+                Row(
+                    Modifier.selectable(adaptive, role = Role.Switch) { adaptive = !adaptive }.padding(18.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                        Text(stringResource(R.string.new_adaptive), style = MaterialTheme.typography.titleMedium)
                         Text(
-                            stringResource(
-                                when (c) {
-                                    ColorChoice.WHITE -> R.string.white
-                                    ColorChoice.BLACK -> R.string.black
-                                    ColorChoice.RANDOM -> R.string.random
-                                }
-                            )
+                            stringResource(R.string.new_adaptive_sub),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                    }
+                    Switch(checked = adaptive, onCheckedChange = null)
+                }
+            }
+            Tile(Modifier.appear(2)) {
+                AnimatedContent(
+                    adaptive,
+                    transitionSpec = {
+                        (fadeIn(tween(220, delayMillis = 60)) togetherWith fadeOut(tween(100)))
+                            .using(SizeTransform(clip = false) { _, _ -> tween(300, easing = Motion.Arrive) })
+                    },
+                    label = "adaptive",
+                ) { isAdaptive ->
+                    if (isAdaptive) {
+                        Text(
+                            adaptiveDescription(profile).map { it.text() }.joinToString(" "),
+                            Modifier.fillMaxWidth(),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    } else {
+                        LevelPicker(level) { level = it }
                     }
                 }
             }
-            Spacer(Modifier.height(32.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.new_adaptive), style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        stringResource(R.string.new_adaptive_sub),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Switch(checked = adaptive, onCheckedChange = { adaptive = it })
-            }
-            Spacer(Modifier.height(16.dp))
-            AnimatedContent(
-                adaptive,
-                transitionSpec = {
-                    (fadeIn(tween(220, delayMillis = 60)) togetherWith fadeOut(tween(100)))
-                        .using(SizeTransform(clip = false) { _, _ -> tween(300, easing = Motion.Arrive) })
-                },
-                label = "adaptive",
-            ) { isAdaptive -> Column(Modifier.fillMaxWidth()) {
-            if (isAdaptive) {
-                Text(
-                    adaptiveDescription(profile).map { it.text() }.joinToString(" "),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            } else {
-            Row(verticalAlignment = Alignment.Bottom) {
-                Text(stringResource(R.string.new_bot_level), style = MaterialTheme.typography.titleMedium)
-                Spacer(Modifier.weight(1f))
-                // The label rolls up for a stronger bot, down for a weaker one.
-                AnimatedContent(
-                    level,
-                    transitionSpec = {
-                        val up = if (targetState > initialState) 1 else -1
-                        (slideInVertically(tween(200)) { up * it / 2 } + fadeIn(tween(200)))
-                            .togetherWith(slideOutVertically(tween(160)) { -up * it / 2 } + fadeOut(tween(120)))
-                            .using(SizeTransform(clip = false))
-                    },
-                    contentAlignment = Alignment.CenterEnd,
-                    label = "level",
-                ) { l ->
-                    Text(stringResource(R.string.new_level_value, l, Labels.botLabel(l).text()), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-                }
-            }
-            Slider(
-                value = level.toFloat(),
-                onValueChange = { level = it.toInt().coerceIn(BotLevels.MIN, BotLevels.MAX) },
-                valueRange = BotLevels.MIN.toFloat()..BotLevels.MAX.toFloat(),
-                steps = BotLevels.MAX - BotLevels.MIN - 1,
-            )
-            Crossfade(
-                when {
-                    level <= 3 -> R.string.new_level_desc_easy
-                    level <= 6 -> R.string.new_level_desc_club
-                    level <= 8 -> R.string.new_level_desc_strong
-                    else -> R.string.new_level_desc_max
-                },
-                animationSpec = tween(220),
-                label = "levelDescription",
-            ) {
-                Text(
-                    stringResource(it),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            }
-            } }
             Spacer(Modifier.weight(1f))
             Text(
                 stringResource(R.string.new_no_hints),
+                Modifier.padding(horizontal = 6.dp),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Spacer(Modifier.height(12.dp))
-            Button(
+            MainButton(
+                stringResource(R.string.new_start),
                 onClick = { starting = true; vm.startGame(color, if (adaptive) BotLevels.ADAPTIVE else level, onStarted) },
                 enabled = !starting,
-                modifier = Modifier.pressScale(!starting).fillMaxWidth().height(56.dp),
-            ) { Text(stringResource(R.string.new_start)) }
+            )
+        }
+    }
+}
+
+/** The level as a big number that rolls up for a stronger bot, down for a weaker one. */
+@Composable
+private fun LevelPicker(level: Int, onChange: (Int) -> Unit) {
+    Column(Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.new_bot_level), style = MaterialTheme.typography.titleMedium)
+        AnimatedContent(
+            level,
+            transitionSpec = {
+                val up = if (targetState > initialState) 1 else -1
+                (slideInVertically(tween(200)) { up * it / 2 } + fadeIn(tween(200)))
+                    .togetherWith(slideOutVertically(tween(160)) { -up * it / 2 } + fadeOut(tween(120)))
+                    .using(SizeTransform(clip = false))
+            },
+            label = "level",
+        ) { l ->
+            Row {
+                Text("$l", Modifier.alignByBaseline(), style = MaterialTheme.typography.displayLarge)
+                Text(
+                    Labels.botLabel(l).text(), Modifier.alignByBaseline().padding(start = 10.dp),
+                    style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        Slider(
+            value = level.toFloat(),
+            onValueChange = { onChange(it.toInt().coerceIn(BotLevels.MIN, BotLevels.MAX)) },
+            valueRange = BotLevels.MIN.toFloat()..BotLevels.MAX.toFloat(),
+            steps = BotLevels.MAX - BotLevels.MIN - 1,
+        )
+        Crossfade(
+            when {
+                level <= 3 -> R.string.new_level_desc_easy
+                level <= 6 -> R.string.new_level_desc_club
+                level <= 8 -> R.string.new_level_desc_strong
+                else -> R.string.new_level_desc_max
+            },
+            animationSpec = tween(220),
+            label = "levelDescription",
+        ) {
+            Text(stringResource(it), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -386,7 +490,6 @@ private fun adaptiveDescription(p: AdaptiveProfile?): List<Msg> = when {
 private fun LanguagePicker() {
     val context = LocalContext.current
     val current = remember { AppLanguage.current(context) }
-    Text(stringResource(R.string.settings_language), Modifier.padding(16.dp), style = MaterialTheme.typography.titleSmall)
     (listOf("") + AppLanguage.SUPPORTED).forEach { tag ->
         val selected = current == tag || (current !in AppLanguage.SUPPORTED && tag.isEmpty())
         Row(
@@ -394,11 +497,9 @@ private fun LanguagePicker() {
                 .selectable(selected = selected, role = Role.RadioButton, onClick = {
                     if (!selected) context.findActivity()?.let { AppLanguage.set(it, tag) }
                 })
-                .padding(horizontal = 16.dp, vertical = 4.dp),
+                .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            RadioButton(selected = selected, onClick = null)
-            Spacer(Modifier.width(12.dp))
             Text(
                 when (tag) {
                     "" -> stringResource(R.string.settings_language_system)
@@ -406,8 +507,10 @@ private fun LanguagePicker() {
                     "pl" -> "Polski"
                     "ru" -> "Русский"
                     else -> tag
-                }
+                },
+                Modifier.weight(1f),
             )
+            RadioButton(selected = selected, onClick = null)
         }
     }
 }
@@ -418,7 +521,6 @@ private tailrec fun android.content.Context.findActivity(): android.app.Activity
     else -> null
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HistoryScreen(
     onBack: () -> Unit,
@@ -427,12 +529,7 @@ fun HistoryScreen(
 ) {
     val games by vm.games.collectAsStateWithLifecycle()
     val progress by vm.progress.collectAsStateWithLifecycle()
-    Scaffold(topBar = {
-        TopAppBar(
-            title = { Text(stringResource(R.string.history_title)) },
-            navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) } },
-        )
-    }) { padding ->
+    Scaffold(topBar = { TileTopBar(stringResource(R.string.history_title), onBack) }) { padding ->
         val list = games
         when {
             list == null -> Unit
@@ -444,12 +541,18 @@ fun HistoryScreen(
                 Text(stringResource(R.string.history_empty), style = MaterialTheme.typography.titleMedium)
                 Text(stringResource(R.string.history_empty_sub), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            else -> LazyColumn(Modifier.fillMaxSize().padding(padding)) {
+            else -> LazyColumn(
+                Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(
+                    start = ScreenEdge, end = ScreenEdge,
+                    top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding() + ScreenEdge,
+                ),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 itemsIndexed(list, key = { _, g -> g.id }) { i, g ->
                     // Only the first screenful arrives one by one; scrolling stays instant.
-                    Column(Modifier.animateItem().then(if (i < 10) Modifier.appear(i) else Modifier)) {
+                    Box(Modifier.animateItem().then(if (i < 10) Modifier.appear(i) else Modifier)) {
                         GameRow(g, progress[g.id], onClick = { onOpen(g.id) })
-                        HorizontalDivider()
                     }
                 }
             }
@@ -460,38 +563,32 @@ fun HistoryScreen(
 @Composable
 private fun GameRow(g: GameEntity, progress: Float?, onClick: () -> Unit) {
     val date = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(g.startedAt))
-    val (label, color) = when (g.outcome) {
-        Outcome.WIN -> stringResource(R.string.history_won) to QualityColors.Best
-        Outcome.LOSS -> stringResource(R.string.history_lost) to QualityColors.Blunder
-        Outcome.DRAW -> stringResource(R.string.history_draw) to MaterialTheme.colorScheme.onSurfaceVariant
-        null -> "—" to MaterialTheme.colorScheme.onSurfaceVariant
-    }
-    ListItem(
-        modifier = Modifier.clickable(onClick = onClick),
-        headlineContent = {
-            Text(stringResource(R.string.history_vs, if (g.color == Color.WHITE) stringResource(R.string.white) else stringResource(R.string.black), Labels.botName(g.botLevel).text()))
-        },
-        supportingContent = {
-            val analysis = when (g.analysisState) {
-                AnalysisState.DONE -> g.accuracy?.let { stringResource(R.string.history_accuracy, kotlin.math.round(it).toInt()) } ?: ""
-                AnalysisState.FAILED -> stringResource(R.string.history_analysis_failed)
-                else -> stringResource(R.string.history_analysing) +
-                    (progress?.let { " " + stringResource(R.string.percent, (it * 100).toInt()) } ?: "")
-            }
-            val moves = g.moves.size / 2 + g.moves.size % 2
-            Column(Modifier.animateContentSize()) {
+    Tile(onClick = onClick, padding = PaddingValues(horizontal = 18.dp, vertical = 14.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f).padding(end = 12.dp).animateContentSize()) {
+                Text(
+                    stringResource(R.string.history_vs, if (g.color == Color.WHITE) stringResource(R.string.white) else stringResource(R.string.black), Labels.botName(g.botLevel).text()),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                val analysis = when (g.analysisState) {
+                    AnalysisState.DONE -> g.accuracy?.let { stringResource(R.string.history_accuracy, kotlin.math.round(it).toInt()) } ?: ""
+                    AnalysisState.FAILED -> stringResource(R.string.history_analysis_failed)
+                    else -> stringResource(R.string.history_analysing) +
+                        (progress?.let { " " + stringResource(R.string.percent, (it * 100).toInt()) } ?: "")
+                }
+                val moves = g.moves.size / 2 + g.moves.size % 2
                 Text(
                     listOf(date, pluralStringResource(R.plurals.moves_count, moves, moves), analysis).filter { it.isNotEmpty() }.joinToString(" · "),
                     maxLines = 2,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 if (g.analysisState != AnalysisState.DONE && g.analysisState != AnalysisState.FAILED) {
-                    AnalysisBar(progress, Modifier.fillMaxWidth().padding(top = 6.dp))
+                    LiveBar(progress, Modifier.padding(top = 8.dp))
                 }
             }
-        },
-        trailingContent = {
-            Column(horizontalAlignment = Alignment.End) {
-                Text(label, color = color, fontWeight = FontWeight.SemiBold)
+            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                OutcomeChip(g.outcome)
                 g.endReason?.let {
                     Text(
                         runCatching { com.improvechess.chess.EndReason.valueOf(it) }.getOrNull()?.let { r -> stringResource(Labels.of(r)) } ?: "",
@@ -500,11 +597,32 @@ private fun GameRow(g: GameEntity, progress: Float?, onClick: () -> Unit) {
                     )
                 }
             }
+        }
+    }
+}
+
+/** Solid for a win, grey for a draw, an outline for a loss. */
+@Composable
+private fun OutcomeChip(outcome: Outcome?) {
+    val c = MaterialTheme.colorScheme
+    val (look, on) = when (outcome) {
+        Outcome.WIN -> Modifier.background(c.primary, CircleShape) to c.onPrimary
+        Outcome.LOSS -> Modifier.border(1.5.dp, c.onSurface, CircleShape) to c.onSurface
+        else -> Modifier.background(c.outlineVariant, CircleShape) to c.onSurface
+    }
+    Text(
+        when (outcome) {
+            Outcome.WIN -> stringResource(R.string.history_won)
+            Outcome.LOSS -> stringResource(R.string.history_lost)
+            Outcome.DRAW -> stringResource(R.string.history_draw)
+            null -> "—"
         },
+        look.padding(horizontal = 12.dp, vertical = 5.dp),
+        color = on,
+        style = MaterialTheme.typography.labelLarge,
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
     onBack: () -> Unit,
@@ -527,103 +645,88 @@ fun SettingsScreen(
     LaunchedEffect(message) {
         message?.let { snackbar.showSnackbar(it.resolve(context.resources)); vm.messageShown() }
     }
-    Scaffold(snackbarHost = { SnackbarHost(snackbar) }, topBar = {
-        TopAppBar(
-            title = { Text(stringResource(R.string.settings_title)) },
-            navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) } },
-        )
-    }) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
-            SwitchRow(stringResource(R.string.settings_takebacks), stringResource(R.string.settings_takebacks_sub), s.takebacksEnabled, vm::setTakebacks)
-            SwitchRow(stringResource(R.string.settings_arrows), stringResource(R.string.settings_arrows_sub), s.moveArrows, vm::setMoveArrows)
-            SwitchRow(stringResource(R.string.settings_sounds), stringResource(R.string.settings_sounds_sub), s.soundEnabled, vm::setSound)
-            SwitchRow(stringResource(R.string.settings_haptics), stringResource(R.string.settings_haptics_sub), s.hapticsEnabled, vm::setHaptics)
-            HorizontalDivider()
-            LanguagePicker()
-            HorizontalDivider(Modifier.padding(top = 8.dp))
-            Text(stringResource(R.string.settings_theme), Modifier.padding(16.dp), style = MaterialTheme.typography.titleSmall)
-            ThemeMode.entries.forEach { mode ->
-                Row(
-                    Modifier.fillMaxWidth()
-                        .selectable(selected = s.themeMode == mode, onClick = { vm.setTheme(mode) }, role = Role.RadioButton)
-                        .padding(horizontal = 16.dp, vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    RadioButton(selected = s.themeMode == mode, onClick = null)
-                    Spacer(Modifier.width(12.dp))
-                    Text(
+    Scaffold(
+        snackbarHost = { SnackbarHost(snackbar) },
+        topBar = { TileTopBar(stringResource(R.string.settings_title), onBack) },
+    ) { padding ->
+        TileColumn(padding) {
+            RowsTile {
+                SwitchRow(stringResource(R.string.settings_takebacks), stringResource(R.string.settings_takebacks_sub), s.takebacksEnabled, vm::setTakebacks)
+                SwitchRow(stringResource(R.string.settings_arrows), stringResource(R.string.settings_arrows_sub), s.moveArrows, vm::setMoveArrows)
+                SwitchRow(stringResource(R.string.settings_sounds), stringResource(R.string.settings_sounds_sub), s.soundEnabled, vm::setSound)
+                SwitchRow(stringResource(R.string.settings_haptics), stringResource(R.string.settings_haptics_sub), s.hapticsEnabled, vm::setHaptics)
+            }
+            GroupTitle(stringResource(R.string.settings_theme))
+            Tile(padding = PaddingValues(12.dp)) {
+                PillPicker(ThemeMode.entries, s.themeMode, vm::setTheme) { mode ->
+                    stringResource(
                         when (mode) {
-                            ThemeMode.SYSTEM -> stringResource(R.string.settings_theme_system)
-                            ThemeMode.LIGHT -> stringResource(R.string.settings_theme_light)
-                            ThemeMode.DARK -> stringResource(R.string.settings_theme_dark)
+                            ThemeMode.SYSTEM -> R.string.settings_theme_system
+                            ThemeMode.LIGHT -> R.string.settings_theme_light
+                            ThemeMode.DARK -> R.string.settings_theme_dark
                         }
                     )
                 }
             }
-            HorizontalDivider(Modifier.padding(top = 8.dp))
-            Text(stringResource(R.string.settings_updates), Modifier.padding(16.dp), style = MaterialTheme.typography.titleSmall)
-            SwitchRow(
-                stringResource(R.string.settings_auto_update),
-                stringResource(R.string.settings_auto_update_sub),
-                s.autoUpdateCheck,
-                vm::setAutoUpdateCheck,
-            )
-            ListItem(
-                modifier = Modifier.clickable { vm.checkForUpdate() },
-                leadingContent = { Icon(Icons.Filled.Refresh, null) },
-                headlineContent = { Text(stringResource(R.string.settings_check_updates)) },
-                supportingContent = { Text(stringResource(R.string.settings_installed, BuildConfig.VERSION_NAME)) },
-            )
-            UpdateCard(update, showIdle = true, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp))
-            HorizontalDivider(Modifier.padding(top = 8.dp))
-            Text(stringResource(R.string.settings_your_games), Modifier.padding(16.dp), style = MaterialTheme.typography.titleSmall)
-            ListItem(
-                modifier = Modifier.clickable {
-                    val day = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.ROOT).format(java.util.Date())
+            GroupTitle(stringResource(R.string.settings_language))
+            RowsTile { LanguagePicker() }
+            GroupTitle(stringResource(R.string.settings_updates))
+            RowsTile {
+                SwitchRow(
+                    stringResource(R.string.settings_auto_update),
+                    stringResource(R.string.settings_auto_update_sub),
+                    s.autoUpdateCheck,
+                    vm::setAutoUpdateCheck,
+                )
+                ActionRow(
+                    Icons.Filled.Refresh, stringResource(R.string.settings_check_updates),
+                    stringResource(R.string.settings_installed, BuildConfig.VERSION_NAME),
+                ) { vm.checkForUpdate() }
+            }
+            UpdateCard(update, showIdle = true)
+            GroupTitle(stringResource(R.string.settings_your_games))
+            RowsTile {
+                ActionRow(Icons.Filled.Upload, stringResource(R.string.settings_export), stringResource(R.string.settings_export_sub)) {
+                    val day = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.ROOT).format(Date())
                     exportLauncher.launch("improvechess-games-$day.pgn")
-                },
-                leadingContent = { Icon(Icons.Filled.Upload, null) },
-                headlineContent = { Text(stringResource(R.string.settings_export)) },
-                supportingContent = { Text(stringResource(R.string.settings_export_sub)) },
-            )
-            ListItem(
-                modifier = Modifier.clickable { importLauncher.launch(arrayOf("*/*")) },
-                leadingContent = { Icon(Icons.Filled.Download, null) },
-                headlineContent = { Text(stringResource(R.string.settings_import)) },
-                supportingContent = { Text(stringResource(R.string.settings_import_sub)) },
-            )
-            ListItem(
-                modifier = Modifier.clickable { confirmReset = true },
-                leadingContent = { Icon(Icons.Filled.DeleteForever, null, tint = MaterialTheme.colorScheme.error) },
-                headlineContent = { Text(stringResource(R.string.settings_reset), color = MaterialTheme.colorScheme.error) },
-                supportingContent = { Text(stringResource(R.string.settings_reset_sub)) },
-            )
-            HorizontalDivider(Modifier.padding(top = 8.dp))
-            ListItem(
-                modifier = Modifier.clickable(onClick = onAbout),
-                leadingContent = { Icon(Icons.Filled.Info, null) },
-                headlineContent = { Text(stringResource(R.string.settings_about)) },
-                supportingContent = { Text(stringResource(R.string.settings_version, BuildConfig.VERSION_NAME)) },
-            )
+                }
+                ActionRow(Icons.Filled.Download, stringResource(R.string.settings_import), stringResource(R.string.settings_import_sub)) {
+                    importLauncher.launch(arrayOf("*/*"))
+                }
+                ActionRow(Icons.Filled.DeleteForever, stringResource(R.string.settings_reset), stringResource(R.string.settings_reset_sub)) { confirmReset = true }
+            }
+            RowsTile {
+                ActionRow(Icons.Filled.Info, stringResource(R.string.settings_about), stringResource(R.string.settings_version, BuildConfig.VERSION_NAME), onAbout)
+            }
         }
     }
 
     if (confirmReset) {
         AlertDialog(
             onDismissRequest = { confirmReset = false },
-            icon = { Icon(Icons.Filled.DeleteForever, null, tint = MaterialTheme.colorScheme.error) },
+            icon = { Icon(Icons.Filled.DeleteForever, null) },
             title = { Text(stringResource(R.string.reset_title)) },
             text = { Text(stringResource(R.string.reset_text)) },
-            confirmButton = {
-                TextButton(
-                    onClick = { confirmReset = false; vm.resetData() },
-                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                ) { Text(stringResource(R.string.reset_confirm)) }
-            },
+            confirmButton = { TextButton(onClick = { confirmReset = false; vm.resetData() }) { Text(stringResource(R.string.reset_confirm)) } },
             dismissButton = { TextButton(onClick = { confirmReset = false }) { Text(stringResource(R.string.cancel)) } },
         )
     }
 }
+
+@Composable
+private fun GroupTitle(text: String) {
+    Text(
+        text, Modifier.padding(start = 18.dp, top = 8.dp),
+        style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+/** A tile of rows that reach its edges. */
+@Composable
+private fun RowsTile(rows: @Composable ColumnScope.() -> Unit) = Tile(padding = PaddingValues(vertical = 6.dp), content = rows)
+
+@Composable
+private fun rowColors() = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent)
 
 @Composable
 private fun SwitchRow(title: String, subtitle: String, checked: Boolean, onChange: (Boolean) -> Unit) {
@@ -632,25 +735,31 @@ private fun SwitchRow(title: String, subtitle: String, checked: Boolean, onChang
         headlineContent = { Text(title) },
         supportingContent = { Text(subtitle) },
         trailingContent = { Switch(checked = checked, onCheckedChange = null) },
+        colors = rowColors(),
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ActionRow(icon: ImageVector, title: String, subtitle: String, onClick: () -> Unit) {
+    ListItem(
+        modifier = Modifier.clickable(onClick = onClick),
+        leadingContent = { Icon(icon, null, tint = MaterialTheme.colorScheme.onSurface) },
+        headlineContent = { Text(title) },
+        supportingContent = { Text(subtitle) },
+        colors = rowColors(),
+    )
+}
+
 @Composable
 fun AboutScreen(onBack: () -> Unit) {
     val uri = LocalUriHandler.current
-    Scaffold(topBar = {
-        TopAppBar(
-            title = { Text(stringResource(R.string.about_title)) },
-            navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) } },
-        )
-    }) { padding ->
-        Column(
-            Modifier.fillMaxSize().padding(padding).padding(20.dp).verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            Text("ImproveChess ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.titleLarge)
-            Text(stringResource(R.string.about_intro))
+    Scaffold(topBar = { TileTopBar(stringResource(R.string.about_title), onBack) }) { padding ->
+        TileColumn(padding) {
+            Tile(inverted = true) {
+                Text("ImproveChess ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.titleLarge)
+                Spacer(Modifier.height(6.dp))
+                Text(stringResource(R.string.about_intro), style = MaterialTheme.typography.bodyMedium)
+            }
             Credit(
                 "Stockfish",
                 stringResource(R.string.about_stockfish),
@@ -673,6 +782,7 @@ fun AboutScreen(onBack: () -> Unit) {
             ) { uri.openUri(it) }
             Text(
                 stringResource(R.string.about_model),
+                Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -682,23 +792,9 @@ fun AboutScreen(onBack: () -> Unit) {
 
 @Composable
 private fun Credit(title: String, body: String, url: String, open: (String) -> Unit) {
-    Card(
-        Modifier.fillMaxWidth().clickable { open(url) },
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-    ) {
-        Column(Modifier.padding(16.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
-            Spacer(Modifier.height(4.dp))
-            Text(body, style = MaterialTheme.typography.bodyMedium)
-        }
+    Tile(onClick = { open(url) }) {
+        Text(title, style = MaterialTheme.typography.titleMedium)
+        Spacer(Modifier.height(4.dp))
+        Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
-}
-
-fun moveClassColor(cls: String): androidx.compose.ui.graphics.Color = when (runCatching { MoveClass.valueOf(cls) }.getOrNull()) {
-    MoveClass.BEST -> QualityColors.Best
-    MoveClass.GOOD -> QualityColors.Good
-    MoveClass.INACCURACY -> QualityColors.Inaccuracy
-    MoveClass.MISTAKE -> QualityColors.Mistake
-    MoveClass.BLUNDER -> QualityColors.Blunder
-    null -> androidx.compose.ui.graphics.Color.Gray
 }
