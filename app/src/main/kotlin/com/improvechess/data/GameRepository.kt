@@ -17,11 +17,14 @@ import java.util.Locale
 class GameRepository(private val db: AppDatabase) {
     private val games = db.games()
     private val analysis = db.analysis()
+    private val puzzles = db.puzzles()
 
     fun observeGame(id: Long) = games.observe(id)
     fun observeHistory(): Flow<List<GameEntity>> = games.observeFinished()
     fun observeUnfinished(): Flow<GameEntity?> = games.observeUnfinished()
     fun observeAnalysis(gameId: Long) = analysis.observeForGame(gameId)
+    fun observePuzzleProgress() = puzzles.observeAll()
+    suspend fun savePuzzleProgress(p: PuzzleProgressEntity) = puzzles.save(p)
     fun observeAllUserMoves() = analysis.observeAllUserMoves()
 
     suspend fun get(id: Long) = games.get(id)

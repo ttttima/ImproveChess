@@ -51,6 +51,21 @@ data class GameEntity(
     }
 }
 
+/** How far the user has got with one Autolearn puzzle, which is the position before a move of a game. */
+@Entity(
+    tableName = "puzzle_progress",
+    primaryKeys = ["gameId", "ply"],
+    foreignKeys = [ForeignKey(GameEntity::class, ["id"], ["gameId"], onDelete = ForeignKey.CASCADE)],
+)
+data class PuzzleProgressEntity(
+    val gameId: Long,
+    val ply: Int,
+    /** Times solved in a row at the first try and without a hint. */
+    val streak: Int,
+    /** When it is worth seeing again. */
+    val dueAt: Long,
+)
+
 /** One analysed ply. Classification and tags are only filled for the user's moves. */
 @Entity(
     tableName = "move_analysis",

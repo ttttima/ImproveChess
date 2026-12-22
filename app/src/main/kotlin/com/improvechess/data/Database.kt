@@ -10,6 +10,8 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.Transaction
 import androidx.room.Update
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -93,15 +95,36 @@ interface AnalysisDao {
     }
 }
 
+@Dao
+interface PuzzleDao {
+    @Query("SELECT * FROM puzzle_progress")
+    fun observeAll(): Flow<List<PuzzleProgressEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun save(progress: PuzzleProgressEntity)
+}
+
 data class GameAccuracy(val gameId: Long, val accuracy: Double)
 
-@Database(entities = [GameEntity::class, MoveAnalysisEntity::class], version = 1, exportSchema = true)
+@Database(entities = [GameEntity::class, MoveAnalysisEntity::class, PuzzleProgressEntity::class], version = 2, exportSchema = true)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun games(): GameDao
     abstract fun analysis(): AnalysisDao
+    abstract fun puzzles(): PuzzleDao
 
     companion object {
+        /** Version 2 adds the Autolearn progress. */
+        private val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) = db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `puzzle_progress` (`gameId` INTEGER NOT NULL, `ply` INTEGER NOT NULL, " +
+                    "`streak` INTEGER NOT NULL, `dueAt` INTEGER NOT NULL, PRIMARY KEY(`gameId`, `ply`), " +
+                    "FOREIGN KEY(`gameId`) REFERENCES `games`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )"
+            )
+        }
+
         fun create(context: Context): AppDatabase =
-            Room.databaseBuilder(context, AppDatabase::class.java, "improvechess.db").build()
+            Room.databaseBuilder(context, AppDatabase::class.java, "improvechess.db")
+                .addMigrations(MIGRATION_1_2)
+                .build()
     }
 }

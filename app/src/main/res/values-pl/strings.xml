@@ -84,7 +84,7 @@
     <string name="new_no_hints">Bez podpowiedzi w trakcie partii. Trener omówi ją po grze.</string>
     <string name="new_start">Start</string>
     <string name="adaptive_reading">Wczytuję Twoje partie…</string>
-    <string name="adaptive_default">Za mało przeanalizowanych partii (%1$d z %2$d ruchów). Na początku gra jak amator, a po kilku Twoich partiach zaczyna Cię naśladować.</string>
+    <string name="adaptive_default">Ma %1$d z %2$d potrzebnych przeanalizowanych ruchów. Zagraj %3$s, a zacznie Cię naśladować; do tego czasu gra jak amator.</string>
     <string name="adaptive_profile">Naśladuje Twoje ostatnie %1$d przeanalizowane ruchy: tracisz średnio ok. %2$.1f pionka na ruch, a %3$d%% Twoich ruchów to błędy lub poważne błędy. Bot gra tak samo i staje się silniejszy, gdy Ty się poprawiasz.</string>
     <string name="adaptive_weaker_now">Przegrywasz większość partii adaptacyjnych, więc teraz gra nieco słabiej.</string>
     <string name="adaptive_stronger_now">Wygrywasz większość partii adaptacyjnych, więc teraz gra nieco mocniej.</string>
@@ -112,7 +112,7 @@
     <string name="settings_takebacks">Cofanie ruchów</string>
     <string name="settings_takebacks_sub">Cofnij swój ostatni ruch w trakcie partii</string>
     <string name="settings_arrows">Pokazuj ostatnie ruchy</string>
-    <string name="settings_arrows_sub">Strzałkami pod szachownicą obejrzysz 5 ostatnich ruchów, po jednym naraz</string>
+    <string name="settings_arrows_sub">Przyciskami pod szachownicą cofniesz się w trakcie partii o maksymalnie 5 pozycji</string>
     <string name="settings_sounds">Dźwięki</string>
     <string name="settings_sounds_sub">Dźwięki ruchów i bicia</string>
     <string name="settings_haptics">Wibracje</string>
@@ -230,7 +230,7 @@
     <string name="coach_bot_level">Poziom bota</string>
     <string name="coach_play_at_level">Graj na poziomie %1$d</string>
     <string name="coach_learn_next">Czego uczyć się dalej</string>
-    <string name="coach_no_weaknesses">Brak powtarzających się słabości. Graj dalej; wzorce pojawią się po kilku partiach.</string>
+    <string name="coach_no_weaknesses">W dotychczasowych partiach nie widać powtarzających się słabości.</string>
     <string name="coach_phase_accuracy">Celność wg fazy gry</string>
     <string name="coach_by_colour">Wyniki wg koloru</string>
     <string name="coach_adaptive">Bot adaptacyjny</string>
@@ -245,7 +245,6 @@
     <string name="coach_trend_up">Poprawa: 5 ostatnich partii jest celniejszych niż 5 wcześniejszych.</string>
     <string name="coach_trend_down">Spadek: 5 ostatnich partii jest mniej celnych niż 5 wcześniejszych.</string>
     <string name="coach_trend_steady">Stabilnie w 10 ostatnich partiach.</string>
-    <string name="coach_trend_none">Zagraj co najmniej 6 partii, aby zobaczyć trend.</string>
     <string name="coach_all_patterns">Wszystkie wzorce</string>
     <string name="coach_times">%1$d×</string>
     <string name="coach_learn">Ucz się: %1$s</string>
@@ -294,7 +293,6 @@
     </plurals>
     <string name="sum_blunders_mistakes">%1$s, %2$s</string>
     <string name="sum_main_theme">Główny motyw tej partii: %1$s. %2$s</string>
-    <string name="advice_more_games">Zagraj jeszcze kilka partii na poziomie %1$d, aby dostać rekomendację.</string>
     <string name="advice_up">Wygrane: %1$d z %2$d ostatnich partii na poziomie %3$d. Czas na silniejszego przeciwnika.</string>
     <string name="advice_down">Porażki: %1$d z %2$d ostatnich partii na poziomie %3$d. Nieco łatwiejszy bot pozwoli Ci ćwiczyć technikę wygrywania.</string>
     <string name="advice_keep">Poziom %1$d jest teraz dla Ciebie w sam raz.</string>
@@ -392,10 +390,10 @@
     <string name="net_progress">Pobrano %1$d%%</string>
     <string name="net_retry">Spróbuj ponownie</string>
     <string name="net_failed">Nie udało się pobrać silnika szachowego. Sprawdź połączenie z internetem i spróbuj ponownie.</string>
-    <string name="trail_title">Ostatnie ruchy</string>
+    <string name="trail_title">Poprzednie pozycje</string>
     <string name="trail_older">Starszy ruch</string>
     <string name="trail_newer">Nowszy ruch</string>
-    <string name="trail_hide">Ukryj ruch</string>
+    <string name="trail_hide">Wróć do partii</string>
     <string name="trail_captured">zbito: %1$s</string>
     <string name="settings_reset">Wyzeruj dane</string>
     <string name="settings_reset_sub">Usuń wszystkie partie, analizy i statystyki</string>
@@ -404,4 +402,85 @@
     <string name="reset_confirm">Wyzeruj</string>
     <string name="reset_done">Dane wyzerowane. Zaczynasz od nowa.</string>
     <string name="reset_failed">Nie udało się wyzerować danych: %1$s</string>
+
+    <!-- Exactly how much more play is needed -->
+    <plurals name="need_more_moves">
+        <item quantity="one">jeszcze %1$d ruch</item>
+        <item quantity="few">jeszcze %1$d ruchy</item>
+        <item quantity="many">jeszcze %1$d ruchów</item>
+        <item quantity="other">jeszcze %1$d ruchu</item>
+    </plurals>
+    <plurals name="advice_games_left">
+        <item quantity="one">Zagraj jeszcze %1$d partię na poziomie %2$d, aby dostać rekomendację.</item>
+        <item quantity="few">Zagraj jeszcze %1$d partie na poziomie %2$d, aby dostać rekomendację.</item>
+        <item quantity="many">Zagraj jeszcze %1$d partii na poziomie %2$d, aby dostać rekomendację.</item>
+        <item quantity="other">Zagraj jeszcze %1$d partii na poziomie %2$d, aby dostać rekomendację.</item>
+    </plurals>
+    <plurals name="coach_trend_games_left">
+        <item quantity="one">Zagraj jeszcze %1$d partię, aby zobaczyć trend (przeanalizowano %2$d z %3$d).</item>
+        <item quantity="few">Zagraj jeszcze %1$d partie, aby zobaczyć trend (przeanalizowano %2$d z %3$d).</item>
+        <item quantity="many">Zagraj jeszcze %1$d partii, aby zobaczyć trend (przeanalizowano %2$d z %3$d).</item>
+        <item quantity="other">Zagraj jeszcze %1$d partii, aby zobaczyć trend (przeanalizowano %2$d z %3$d).</item>
+    </plurals>
+    <plurals name="coach_adaptive_games_left">
+        <item quantity="one">Zagraj jeszcze %1$d partię z botem adaptacyjnym, a zacznie dostosowywać się do Twoich wyników.</item>
+        <item quantity="few">Zagraj jeszcze %1$d partie z botem adaptacyjnym, a zacznie dostosowywać się do Twoich wyników.</item>
+        <item quantity="many">Zagraj jeszcze %1$d partii z botem adaptacyjnym, a zacznie dostosowywać się do Twoich wyników.</item>
+        <item quantity="other">Zagraj jeszcze %1$d partii z botem adaptacyjnym, a zacznie dostosowywać się do Twoich wyników.</item>
+    </plurals>
+    <plurals name="data_left_games">
+        <item quantity="one">Zagraj %1$s, aby porady były dokładne (około %2$d partii)</item>
+        <item quantity="few">Zagraj %1$s, aby porady były dokładne (około %2$d partii)</item>
+        <item quantity="many">Zagraj %1$s, aby porady były dokładne (około %2$d partii)</item>
+        <item quantity="other">Zagraj %1$s, aby porady były dokładne (około %2$d partii)</item>
+    </plurals>
+    <plurals name="learn_ready">
+        <item quantity="one">%1$d zadanie czeka</item>
+        <item quantity="few">%1$d zadania czekają</item>
+        <item quantity="many">%1$d zadań czeka</item>
+        <item quantity="other">%1$d zadania czeka</item>
+    </plurals>
+
+    <!-- Autolearn, looking back -->
+    <string name="trail_start">Pozycja początkowa</string>
+    <string name="coach_phase_needs">zagraj %1$s</string>
+    <string name="data_left">Zagraj %1$s, aby porady były dokładne</string>
+    <string name="data_have">%1$d z %2$d przeanalizowanych ruchów. Ruchy po rozstrzygnięciu partii się nie liczą.</string>
+    <string name="learn_title">Autonauka</string>
+    <string name="learn_find">Znajdź lepszy ruch</string>
+    <string name="learn_checking">Sprawdzam…</string>
+    <string name="learn_correct">Dobrze!</string>
+    <string name="learn_answer">Odpowiedź: %1$s</string>
+    <string name="learn_same_move">Tak było w partii. Pomyśl inaczej.</string>
+    <string name="learn_wrong">To za mało. Spróbuj innego ruchu.</string>
+    <string name="learn_not_checked">Silnik nie mógł sprawdzić tego ruchu. Spróbuj ponownie.</string>
+    <string name="learn_from_white">Grasz białymi. Z Twojej partii: %1$s.</string>
+    <string name="learn_from_black">Grasz czarnymi. Z Twojej partii: %1$s.</string>
+    <string name="learn_in_game">W partii padł ruch %1$s, a Twoje szanse na wygraną spadły o %2$d pkt proc.</string>
+    <string name="learn_engine_choice">Twój ruch jest dobry. Silnik wybrałby %1$s.</string>
+    <string name="learn_hint">Podpowiedź</string>
+    <string name="learn_hint_more">Kolejna podpowiedź</string>
+    <string name="learn_show_answer">Pokaż odpowiedź</string>
+    <string name="learn_hint_piece">Figura, którą trzeba ruszyć, jest zaznaczona na szachownicy.</string>
+    <string name="learn_skip">Pomiń</string>
+    <string name="learn_next">Następne</string>
+    <string name="learn_see_game">Partia</string>
+    <string name="learn_none_title">Zakończ 1 partię, aby dostać pierwsze zadania</string>
+    <string name="learn_none_text">Po analizie partii Twoje błędy staną się tu zadaniami. Im więcej grasz, tym lepiej są dopasowane.</string>
+    <string name="learn_clean_title">Brak poważnych błędów do ćwiczenia</string>
+    <string name="learn_clean_text">Zadania powstają z pozycji, w których ruch kosztował Cię co najmniej 10 pkt proc. szans na wygraną. Następna taka pozycja pojawi się tutaj.</string>
+    <string name="learn_done_title">Na razie wszystko zrobione</string>
+    <string name="learn_done_text">Następne zadanie: %1$s. Nowe błędy w partiach dodadzą kolejne.</string>
+    <string name="learn_practise_anyway">Ćwicz mimo to</string>
+    <string name="learn_you_title">Dobrane dla Ciebie</string>
+    <string name="learn_you_skills">Najwięcej kosztują Cię: %1$s</string>
+    <string name="learn_you_phase">Najsłabsza faza: %1$s</string>
+    <string name="learn_you_piece">Najwięcej kosztują ruchy figurą: %1$s</string>
+    <string name="learn_you_rush">W ważnych momentach często grasz za szybko. Tutaj się nie spiesz.</string>
+    <string name="kind_king">król</string>
+    <string name="kind_queen">hetman</string>
+    <string name="kind_rook">wieża</string>
+    <string name="kind_bishop">goniec</string>
+    <string name="kind_knight">skoczek</string>
+    <string name="kind_pawn">pion</string>
 </resources>

@@ -43,6 +43,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Refresh
@@ -107,6 +108,7 @@ import com.improvechess.engine.NetworkState
 import com.improvechess.text.AppLanguage
 import com.improvechess.text.Labels
 import com.improvechess.text.Msg
+import com.improvechess.analysis.DataNeeds
 import com.improvechess.text.text
 import com.improvechess.ui.GoArrow
 import com.improvechess.ui.LiveBar
@@ -162,11 +164,13 @@ fun HomeScreen(
     onNewGame: () -> Unit,
     onHistory: () -> Unit,
     onCoach: () -> Unit,
+    onAutolearn: () -> Unit,
     onSettings: () -> Unit,
     vm: HomeViewModel = viewModel(factory = AppViewModels.Factory),
 ) {
     val home by vm.unfinished.collectAsStateWithLifecycle()
     val stats by vm.stats.collectAsStateWithLifecycle()
+    val puzzles by vm.puzzlesDue.collectAsStateWithLifecycle()
     val advice by vm.levelAdvice.collectAsStateWithLifecycle()
     val update by vm.update.collectAsStateWithLifecycle()
     val network by vm.network.collectAsStateWithLifecycle()
@@ -188,7 +192,7 @@ fun HomeScreen(
             // Wait for the database before drawing the play tile, so the tiles never jump.
             val loaded = home as? HomeGame.Loaded
             if (loaded != null) {
-                HomeTiles(loaded, stats, engineReady, screen, onContinue, onNewGame, onHistory, onCoach)
+                HomeTiles(loaded, stats, puzzles, engineReady, screen, onContinue, onNewGame, onHistory, onCoach, onAutolearn)
             }
             UpdateCard(update, showIdle = false)
             advice?.takeIf { it.change != 0 }?.let { a ->
@@ -207,8 +211,8 @@ fun HomeScreen(
 
 @Composable
 private fun HomeTiles(
-    home: HomeGame.Loaded, stats: HomeStats, engineReady: Boolean, screen: Dp,
-    onContinue: (Long) -> Unit, onNewGame: () -> Unit, onHistory: () -> Unit, onCoach: () -> Unit,
+    home: HomeGame.Loaded, stats: HomeStats, puzzles: Int, engineReady: Boolean, screen: Dp,
+    onContinue: (Long) -> Unit, onNewGame: () -> Unit, onHistory: () -> Unit, onCoach: () -> Unit, onAutolearn: () -> Unit,
 ) {
     val unfinished = home.game
     val big = (screen * 0.36f).coerceIn(200.dp, 300.dp)
@@ -225,26 +229,37 @@ private fun HomeTiles(
             small, onHistory, m,
         ) { OutcomeDots(stats.lastOutcomes) }
     }
-    val coach: @Composable (Modifier, Dp) -> Unit = { m, chart ->
+    val coach: @Composable (Modifier) -> Unit = { m ->
         HomeTile(
             Icons.Filled.School, stringResource(R.string.home_coach),
             stats.accuracies.takeIf { it.isNotEmpty() }?.let {
                 stringResource(R.string.history_accuracy, kotlin.math.round(it.average()).toInt())
             },
             small, onCoach, m,
-        ) { Sparkline(stats.accuracies, Modifier.width(chart).height(32.dp)) }
+        ) { Sparkline(stats.accuracies, Modifier.width(76.dp).height(32.dp)) }
+    }
+    val autolearn: @Composable (Modifier) -> Unit = { m ->
+        HomeTile(
+            Icons.Filled.Extension, stringResource(R.string.learn_title),
+            if (puzzles > 0) pluralStringResource(R.plurals.learn_ready, puzzles, puzzles) else null,
+            small, onAutolearn, m,
+        )
     }
     if (unfinished != null) {
         Row(horizontalArrangement = Arrangement.spacedBy(TileGap)) {
             HomeTile(Icons.Filled.Add, stringResource(R.string.new_game), null, small, onNewGame, Modifier.weight(1f).appear(2), engineReady)
             history(Modifier.weight(1f).appear(3))
         }
-        coach(Modifier.appear(4), 170.dp)
+        Row(horizontalArrangement = Arrangement.spacedBy(TileGap)) {
+            autolearn(Modifier.weight(1f).appear(4))
+            coach(Modifier.weight(1f).appear(5))
+        }
     } else {
         Row(horizontalArrangement = Arrangement.spacedBy(TileGap)) {
             history(Modifier.weight(1f).appear(2))
-            coach(Modifier.weight(1f).appear(3), 76.dp)
+            coach(Modifier.weight(1f).appear(3))
         }
+        autolearn(Modifier.appear(4))
     }
 }
 
@@ -481,7 +496,12 @@ private fun LevelPicker(level: Int, onChange: (Int) -> Unit) {
 
 private fun adaptiveDescription(p: AdaptiveProfile?): List<Msg> = when {
     p == null -> listOf(Msg.of(R.string.adaptive_reading))
-    p.usesDefault -> listOf(Msg.of(R.string.adaptive_default, p.losses.size, AdaptiveProfile.MIN_MOVES))
+    p.usesDefault -> listOf(
+        Msg.of(
+            R.string.adaptive_default, p.losses.size, AdaptiveProfile.MIN_MOVES,
+            DataNeeds.moreMoves(DataNeeds.left(p.losses.size, AdaptiveProfile.MIN_MOVES)),
+        )
+    )
     else -> listOfNotNull(
         Msg.of(R.string.adaptive_profile, p.losses.size, p.averageLoss / 100.0, kotlin.math.round(p.seriousShare * 100).toInt()),
         when {

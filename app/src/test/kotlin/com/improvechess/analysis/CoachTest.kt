@@ -52,6 +52,7 @@ class LevelAdvisorTest {
     @Test fun tooFewGamesKeepsLevel() {
         val a = LevelAdvisor.advise(listOf(game("1-0"), game("1-0")))!!
         assertEquals(0, a.change)
+        assertEquals(1, a.reason.quantity) // exactly one more game
     }
 
     @Test fun winningStreakRaisesLevel() {
@@ -152,7 +153,8 @@ class CoachAggregatorTest {
         assertNull(CoachAggregator.build(listOf(fixed), emptyList()).adaptive)
     }
 
-    @Test fun trendNeedsSixGames() {
+    @Test fun trendNeedsTenGames() {
+        assertEquals(Trend.NOT_ENOUGH_DATA, CoachAggregator.trendOf(List(9) { 50.0 + it }))
         assertEquals(Trend.NOT_ENOUGH_DATA, CoachAggregator.trendOf(listOf(50.0, 60.0, 70.0)))
         assertEquals(Trend.IMPROVING, CoachAggregator.trendOf(List(5) { 50.0 } + List(5) { 60.0 }))
         assertEquals(Trend.DECLINING, CoachAggregator.trendOf(List(5) { 70.0 } + List(5) { 60.0 }))

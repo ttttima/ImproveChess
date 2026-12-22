@@ -22,6 +22,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.improvechess.AppContainer
 import com.improvechess.ImproveChessApp
 import com.improvechess.analysis.AnalysisWorker
+import com.improvechess.analysis.Autolearn
 import com.improvechess.analysis.CoachAggregator
 import com.improvechess.analysis.CoachReport
 import com.improvechess.analysis.CoachSummary
@@ -38,6 +39,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -50,6 +52,7 @@ object AppViewModels {
         initializer { HistoryViewModel(container()) }
         initializer { ReviewViewModel(createSavedStateHandle(), container()) }
         initializer { CoachViewModel(container()) }
+        initializer { AutolearnViewModel(container()) }
         initializer { SettingsViewModel(container()) }
     }
 
@@ -74,6 +77,15 @@ class HomeViewModel(private val c: AppContainer) : ViewModel() {
 
     val stats: StateFlow<HomeStats> = c.games.observeHistory().map(HomeStats::of)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), HomeStats())
+
+    /** Autolearn puzzles waiting to be solved. */
+    val puzzlesDue: StateFlow<Int> = combine(
+        c.games.observeHistory(), c.games.observeAllUserMoves(), c.games.observePuzzleProgress(),
+    ) { games, moves, seen ->
+        val progress = seen.associateBy { it.gameId to it.ply }
+        val now = System.currentTimeMillis()
+        Autolearn.puzzles(games, moves).count { Autolearn.isDue(progress[it.key], now) }
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
 
     val levelAdvice: StateFlow<LevelAdvice?> = c.games.observeHistory()
         .map { LevelAdvisor.advise(it.sortedBy { g -> g.startedAt }) }

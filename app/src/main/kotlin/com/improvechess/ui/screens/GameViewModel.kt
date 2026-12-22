@@ -12,8 +12,6 @@ import com.improvechess.chess.EndReason
 import com.improvechess.chess.GameResult
 import com.improvechess.chess.GameSession
 import com.improvechess.chess.GameStatus
-import com.improvechess.chess.Material
-import com.improvechess.chess.MaterialInfo
 import com.improvechess.chess.Pos
 import com.improvechess.engine.AdaptiveProfile
 import com.improvechess.engine.BotLevels
@@ -31,7 +29,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import com.improvechess.ui.board.MoveTrail
-import com.improvechess.ui.board.TrailMove
+import com.improvechess.ui.board.PastPosition
 
 data class GameUiState(
     val loading: Boolean = true,
@@ -41,15 +39,14 @@ data class GameUiState(
     val fen: String = Pos.START_FEN,
     val sanMoves: List<String> = emptyList(),
     val lastMove: String? = null,
-    /** The last few moves, newest first, for looking back one at a time. */
-    val trail: List<TrailMove> = emptyList(),
+    /** The last few positions, newest first, for looking back one at a time. */
+    val trail: List<PastPosition> = emptyList(),
     val selected: Int? = null,
     val legalTargets: Set<Int> = emptySet(),
     val checkSquare: Int? = null,
     val userTurn: Boolean = false,
     val botThinking: Boolean = false,
     val status: GameStatus = GameStatus(GameResult.ONGOING, null),
-    val material: MaterialInfo = MaterialInfo(emptyList(), emptyList(), 0),
     val pendingPromotion: Pair<Int, Int>? = null,
     val canTakeback: Boolean = false,
     val drawOfferPending: Boolean = false,
@@ -130,7 +127,6 @@ class GameViewModel(
                 trail = MoveTrail.of(s.movesUci, s.fens, userMovedFirst = moverOf(0) == userColor),
                 checkSquare = check,
                 userTurn = userTurn && !it.botThinking,
-                material = Material.of(s.fen),
                 canTakeback = takebacksEnabled.value && userTurn && !it.botThinking && userPlies > 0,
             )
         }

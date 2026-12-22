@@ -50,6 +50,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.improvechess.analysis.AnalysisProgress
 import com.improvechess.analysis.CoachReport
+import com.improvechess.analysis.DataNeeds
+import com.improvechess.engine.AdaptiveTuner
 import com.improvechess.analysis.Phase
 import com.improvechess.analysis.Trend
 import com.improvechess.analysis.Wdl
@@ -92,6 +94,7 @@ fun CoachScreen(
                     }
                 }
             }
+            DataMeter(report.movesCounted, report.gamesAnalyzed)
             if (report.gamesAnalyzed == 0) return@TileColumn
 
             report.levelAdvice?.let { a ->
@@ -110,7 +113,7 @@ fun CoachScreen(
             }
             report.topWeaknesses.forEachIndexed { i, w -> WeaknessCard(i + 1, w, onOpenExample) }
 
-            if (report.phaseAccuracy.values.any { it != null }) Section(stringResource(R.string.coach_phase_accuracy)) { PhaseBars(report) }
+            if (report.phaseAccuracy.isNotEmpty()) Section(stringResource(R.string.coach_phase_accuracy)) { PhaseBars(report) }
             Section(stringResource(R.string.coach_by_colour)) {
                 listOf(Color.WHITE, Color.BLACK).forEach { c ->
                     val wdl = report.resultsByColor[c] ?: Wdl()
@@ -130,12 +133,14 @@ fun CoachScreen(
             Section(stringResource(R.string.coach_trend)) {
                 if (report.trend.size >= 2) TrendChart(report.trend.map { it.accuracy })
                 Spacer(Modifier.height(6.dp))
+                val games = report.trend.size
+                val missing = DataNeeds.left(games, DataNeeds.TREND_GAMES)
                 Text(
                     when (report.trendDirection) {
                         Trend.IMPROVING -> stringResource(R.string.coach_trend_up)
                         Trend.DECLINING -> stringResource(R.string.coach_trend_down)
                         Trend.STEADY -> stringResource(R.string.coach_trend_steady)
-                        Trend.NOT_ENOUGH_DATA -> stringResource(R.string.coach_trend_none)
+                        Trend.NOT_ENOUGH_DATA -> pluralStringResource(R.plurals.coach_trend_games_left, missing, missing, games, DataNeeds.TREND_GAMES)
                     },
                     style = MaterialTheme.typography.bodyMedium,
                 )
@@ -151,6 +156,34 @@ fun CoachScreen(
                 }
             }
         }
+    }
+}
+
+/** How much of the play that dependable advice needs is there, and exactly how much is missing. Gone once it is complete. */
+@Composable
+internal fun DataMeter(moves: Int, games: Int) {
+    val left = DataNeeds.left(moves, DataNeeds.PROFILE_MOVES)
+    if (left == 0) return
+    val ink = MaterialTheme.colorScheme.onSurface
+    val track = MaterialTheme.colorScheme.outlineVariant
+    Tile(Modifier.appear(1)) {
+        val more = DataNeeds.moreMoves(left).text()
+        val about = DataNeeds.gamesFor(left, moves, games)
+        Text(
+            if (about == null) stringResource(R.string.data_left, more)
+            else pluralStringResource(R.plurals.data_left_games, about, more, about),
+            style = MaterialTheme.typography.titleMedium,
+        )
+        Spacer(Modifier.height(10.dp))
+        Canvas(Modifier.fillMaxWidth().drawIn().height(8.dp).clip(RoundedCornerShape(4.dp))) {
+            drawRect(track)
+            drawRect(ink, size = size.copy(width = size.width * moves / DataNeeds.PROFILE_MOVES))
+        }
+        Spacer(Modifier.height(6.dp))
+        Text(
+            stringResource(R.string.data_have, moves, DataNeeds.PROFILE_MOVES),
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
@@ -200,9 +233,17 @@ private fun PhaseBars(report: CoachReport) {
     val ink = LocalLook.current.quality?.good ?: MaterialTheme.colorScheme.onSurface
     val track = MaterialTheme.colorScheme.outlineVariant
     Phase.entries.forEach { p ->
-        val acc = report.phaseAccuracy[p] ?: return@forEach
+        val acc = report.phaseAccuracy[p] ?: 0.0
         Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(Labels.of(p)), Modifier.width(96.dp), style = MaterialTheme.typography.bodyMedium)
+            if (!report.phaseIsReliable(p)) {
+                val left = DataNeeds.moreMoves(DataNeeds.left(report.phaseMoves[p] ?: 0, DataNeeds.PHASE_MOVES))
+                Text(
+                    stringResource(R.string.coach_phase_needs, left.text()),
+                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                return@Row
+            }
             Box(
                 Modifier.weight(1f).drawIn().height(14.dp).clip(RoundedCornerShape(7.dp)),
             ) {
@@ -274,8 +315,10 @@ private fun adaptiveSummary(a: com.improvechess.analysis.AdaptiveStats): List<Ms
     if (a.userAccuracy != null && a.botAccuracy != null) {
         add(Msg.of(R.string.coach_adaptive_accuracy, kotlin.math.round(a.userAccuracy).toInt(), kotlin.math.round(a.botAccuracy).toInt()))
     }
+    val left = DataNeeds.left(a.results.total, AdaptiveTuner.MIN_GAMES)
     add(
         when {
+            left > 0 -> Msg.plural(R.plurals.coach_adaptive_games_left, left, left)
             a.scale > 1.0 -> Msg.of(R.string.coach_adaptive_weaker, kotlin.math.round((a.scale - 1) * 100).toInt())
             a.scale < 1.0 -> Msg.of(R.string.coach_adaptive_stronger, kotlin.math.round((1 - a.scale) * 100).toInt())
             else -> Msg.of(R.string.coach_adaptive_even)

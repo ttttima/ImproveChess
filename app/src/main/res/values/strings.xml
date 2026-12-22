@@ -86,7 +86,7 @@
     <string name="new_no_hints">No hints during the game. Your coach reviews it afterwards.</string>
     <string name="new_start">Start</string>
     <string name="adaptive_reading">Reading your games…</string>
-    <string name="adaptive_default">Not enough analysed games yet (%1$d of %2$d moves). It starts like a casual player and copies you once you have played a few games.</string>
+    <string name="adaptive_default">It has %1$d of the %2$d analysed moves it needs. Play %3$s and it starts copying you; until then it plays like a casual player.</string>
     <string name="adaptive_profile">Copies your last %1$d analysed moves: you lose about %2$.1f pawns per move, and %3$d%% of your moves are mistakes or blunders. The bot plays the same way, and gets stronger as you improve.</string>
     <string name="adaptive_weaker_now">You have been losing most adaptive games, so it currently plays a little weaker.</string>
     <string name="adaptive_stronger_now">You have been winning most adaptive games, so it currently plays a little stronger.</string>
@@ -112,7 +112,7 @@
     <string name="settings_takebacks">Allow takebacks</string>
     <string name="settings_takebacks_sub">Undo your last move during a game</string>
     <string name="settings_arrows">Show last moves</string>
-    <string name="settings_arrows_sub">Look back at the last 5 moves in a game, one at a time, with the arrows under the board</string>
+    <string name="settings_arrows_sub">Step back through the last 5 positions during a game, with the buttons under the board</string>
     <string name="settings_sounds">Sounds</string>
     <string name="settings_sounds_sub">Move and capture sounds</string>
     <string name="settings_haptics">Haptics</string>
@@ -225,7 +225,7 @@
     <string name="coach_bot_level">Bot level</string>
     <string name="coach_play_at_level">Play at level %1$d</string>
     <string name="coach_learn_next">What to learn next</string>
-    <string name="coach_no_weaknesses">No recurring weaknesses yet. Keep playing; patterns show up after a few games.</string>
+    <string name="coach_no_weaknesses">No recurring weaknesses found in your games so far.</string>
     <string name="coach_phase_accuracy">Accuracy by phase</string>
     <string name="coach_by_colour">Results by colour</string>
     <string name="coach_adaptive">Adaptive bot</string>
@@ -238,7 +238,6 @@
     <string name="coach_trend_up">Improving: your last 5 games are more accurate than the 5 before.</string>
     <string name="coach_trend_down">Dipping: your last 5 games are less accurate than the 5 before.</string>
     <string name="coach_trend_steady">Steady over your last 10 games.</string>
-    <string name="coach_trend_none">Play at least 6 games to see a trend.</string>
     <string name="coach_all_patterns">All patterns</string>
     <string name="coach_times">%1$d×</string>
     <string name="coach_learn">Learn: %1$s</string>
@@ -279,7 +278,6 @@
     </plurals>
     <string name="sum_blunders_mistakes">%1$s, %2$s</string>
     <string name="sum_main_theme">Main theme this game: %1$s. %2$s</string>
-    <string name="advice_more_games">Play a few more games at level %1$d to get a recommendation.</string>
     <string name="advice_up">You won %1$d of your last %2$d games at level %3$d. Time for a stronger opponent.</string>
     <string name="advice_down">You lost %1$d of your last %2$d games at level %3$d. A slightly easier bot lets you practise winning technique.</string>
     <string name="advice_keep">Level %1$d is a good match for you right now.</string>
@@ -377,10 +375,10 @@
     <string name="net_progress">%1$d%% downloaded</string>
     <string name="net_retry">Try again</string>
     <string name="net_failed">Couldn’t download the chess engine. Check your internet connection and try again.</string>
-    <string name="trail_title">Last moves</string>
+    <string name="trail_title">Look back</string>
     <string name="trail_older">Older move</string>
     <string name="trail_newer">Newer move</string>
-    <string name="trail_hide">Hide the move</string>
+    <string name="trail_hide">Back to the game</string>
     <string name="trail_captured">captured: %1$s</string>
     <string name="settings_reset">Reset data</string>
     <string name="settings_reset_sub">Delete all games, analysis and statistics</string>
@@ -389,4 +387,73 @@
     <string name="reset_confirm">Reset</string>
     <string name="reset_done">Data reset. You start from scratch.</string>
     <string name="reset_failed">Reset failed: %1$s</string>
+
+    <!-- Exactly how much more play is needed -->
+    <plurals name="need_more_moves">
+        <item quantity="one">%1$d more move</item>
+        <item quantity="other">%1$d more moves</item>
+    </plurals>
+    <plurals name="advice_games_left">
+        <item quantity="one">Play %1$d more game at level %2$d to get a recommendation.</item>
+        <item quantity="other">Play %1$d more games at level %2$d to get a recommendation.</item>
+    </plurals>
+    <plurals name="coach_trend_games_left">
+        <item quantity="one">Play %1$d more game to see a trend (%2$d of %3$d analysed).</item>
+        <item quantity="other">Play %1$d more games to see a trend (%2$d of %3$d analysed).</item>
+    </plurals>
+    <plurals name="coach_adaptive_games_left">
+        <item quantity="one">Play %1$d more adaptive game and the bot starts adjusting to your results.</item>
+        <item quantity="other">Play %1$d more adaptive games and the bot starts adjusting to your results.</item>
+    </plurals>
+    <plurals name="data_left_games">
+        <item quantity="one">Play %1$s for accurate advice (about %2$d game)</item>
+        <item quantity="other">Play %1$s for accurate advice (about %2$d games)</item>
+    </plurals>
+    <plurals name="learn_ready">
+        <item quantity="one">%1$d puzzle ready</item>
+        <item quantity="other">%1$d puzzles ready</item>
+    </plurals>
+
+    <!-- Autolearn, looking back -->
+    <string name="trail_start">Start position</string>
+    <string name="coach_phase_needs">needs %1$s</string>
+    <string name="data_left">Play %1$s for accurate advice</string>
+    <string name="data_have">%1$d of %2$d analysed moves. Moves made after a game is already decided do not count.</string>
+    <string name="learn_title">Autolearn</string>
+    <string name="learn_find">Find a better move</string>
+    <string name="learn_checking">Checking…</string>
+    <string name="learn_correct">Correct!</string>
+    <string name="learn_answer">The answer: %1$s</string>
+    <string name="learn_same_move">That is what you played in the game. Think differently.</string>
+    <string name="learn_wrong">Not good enough. Try another move.</string>
+    <string name="learn_not_checked">The engine could not check this move. Try again.</string>
+    <string name="learn_from_white">You are White. From your game on %1$s.</string>
+    <string name="learn_from_black">You are Black. From your game on %1$s.</string>
+    <string name="learn_in_game">In the game you played %1$s and your winning chances fell by %2$d points.</string>
+    <string name="learn_engine_choice">Your move works. The engine would choose %1$s.</string>
+    <string name="learn_hint">Hint</string>
+    <string name="learn_hint_more">Next hint</string>
+    <string name="learn_show_answer">Show answer</string>
+    <string name="learn_hint_piece">The piece to move is marked on the board.</string>
+    <string name="learn_skip">Skip</string>
+    <string name="learn_next">Next puzzle</string>
+    <string name="learn_see_game">See game</string>
+    <string name="learn_none_title">Finish 1 game to get your first puzzles</string>
+    <string name="learn_none_text">Your mistakes become puzzles here once the game is analysed. The more you play, the better they fit you.</string>
+    <string name="learn_clean_title">No serious mistakes to practise</string>
+    <string name="learn_clean_text">Puzzles come from positions where a move cost you at least 10 points of winning chances. The next one will appear here.</string>
+    <string name="learn_done_title">All done for now</string>
+    <string name="learn_done_text">Next puzzle: %1$s. New mistakes in your games add new ones.</string>
+    <string name="learn_practise_anyway">Practise anyway</string>
+    <string name="learn_you_title">Chosen for you</string>
+    <string name="learn_you_skills">Skills that cost you most: %1$s</string>
+    <string name="learn_you_phase">Weakest phase: %1$s</string>
+    <string name="learn_you_piece">Piece you lose most with: %1$s</string>
+    <string name="learn_you_rush">You often move too fast when it matters. Take your time here.</string>
+    <string name="kind_king">king</string>
+    <string name="kind_queen">queen</string>
+    <string name="kind_rook">rook</string>
+    <string name="kind_bishop">bishop</string>
+    <string name="kind_knight">knight</string>
+    <string name="kind_pawn">pawn</string>
 </resources>

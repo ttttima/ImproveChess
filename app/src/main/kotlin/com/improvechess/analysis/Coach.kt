@@ -62,7 +62,12 @@ data class CoachReport(
     val trendDirection: Trend,
     val levelAdvice: LevelAdvice?,
     val adaptive: AdaptiveStats? = null,
-)
+    /** The user's analysed moves this report rests on, see [DataNeeds.PROFILE_MOVES]. */
+    val movesCounted: Int = 0,
+    val phaseMoves: Map<Phase, Int> = emptyMap(),
+) {
+    fun phaseIsReliable(p: Phase) = (phaseMoves[p] ?: 0) >= DataNeeds.PHASE_MOVES
+}
 
 object CoachAggregator {
     fun build(
@@ -127,6 +132,8 @@ object CoachAggregator {
             trendDirection = trendOf(trend.map { it.accuracy }),
             levelAdvice = LevelAdvisor.advise(finished),
             adaptive = adaptiveStats(finished, botAccuracy),
+            movesCounted = moves.size,
+            phaseMoves = Phase.entries.associateWith { p -> moves.count { it.phase == p.name } },
         )
     }
 
@@ -145,9 +152,9 @@ object CoachAggregator {
         )
     }
 
-    /** Compares the mean of the last 5 games with the 5 before (needs at least 6 games). */
+    /** Compares the mean of the last 5 games with the 5 before (needs all [DataNeeds.TREND_GAMES]). */
     fun trendOf(accuracies: List<Double>, window: Int = 5, threshold: Double = 3.0): Trend {
-        if (accuracies.size < window + 1) return Trend.NOT_ENOUGH_DATA
+        if (accuracies.size < 2 * window) return Trend.NOT_ENOUGH_DATA
         val recent = accuracies.takeLast(window).average()
         val earlier = accuracies.dropLast(window).takeLast(window).average()
         return when {
@@ -174,7 +181,10 @@ object LevelAdvisor {
         val latest = fixed.lastOrNull() ?: return null
         val level = latest.botLevel
         val recent = fixed.filter { it.botLevel == level }.takeLast(WINDOW)
-        if (recent.size < MIN_GAMES) return LevelAdvice(level, level, Msg.of(R.string.advice_more_games, level))
+        if (recent.size < MIN_GAMES) {
+            val left = MIN_GAMES - recent.size
+            return LevelAdvice(level, level, Msg.plural(R.plurals.advice_games_left, left, left, level))
+        }
         val need = ceil(recent.size * SHARE).toInt()
         val wins = recent.count { it.outcome == Outcome.WIN }
         val losses = recent.count { it.outcome == Outcome.LOSS }
@@ -215,7 +225,7 @@ class RuleBasedSummaryProvider : CoachSummaryProvider {
                 report.gamesAnalyzed, top.map { Msg.of(it.weakness.skill).lowercase() },
             )
         }
-        val phases = report.phaseAccuracy
+        val phases = report.phaseAccuracy.filterKeys(report::phaseIsReliable)
         if (phases.size >= 2) {
             val weakest = phases.minBy { it.value }
             val strongest = phases.maxBy { it.value }

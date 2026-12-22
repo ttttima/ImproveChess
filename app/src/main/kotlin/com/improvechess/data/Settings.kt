@@ -19,7 +19,7 @@ enum class ColorChoice { WHITE, BLACK, RANDOM }
 
 data class AppSettings(
     val takebacksEnabled: Boolean = false,
-    /** Draw the last 5 moves as arrows during a game (display only). */
+    /** Buttons under the board that step back through the last 5 positions of a game (display only). */
     val moveArrows: Boolean = false,
     val soundEnabled: Boolean = true,
     val hapticsEnabled: Boolean = true,

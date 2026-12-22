@@ -26,6 +26,7 @@ import androidx.compose.foundation.background
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.Modifier
 import com.improvechess.ui.screens.AboutScreen
+import com.improvechess.ui.screens.AutolearnScreen
 import com.improvechess.ui.screens.CoachScreen
 import com.improvechess.ui.screens.GameScreen
 import com.improvechess.ui.screens.HistoryScreen
@@ -91,6 +92,7 @@ private fun AppNavigation() {
                     onNewGame = { nav.navigate("new") },
                     onHistory = { nav.navigate("history") },
                     onCoach = { nav.navigate("coach") },
+                    onAutolearn = { nav.navigate("autolearn") },
                     onSettings = { nav.navigate("settings") },
                 )
             }
@@ -137,6 +139,9 @@ private fun AppNavigation() {
                     onPlayLevel = { nav.navigate("new?level=$it") },
                 )
             }
+        }
+        composable("autolearn") {
+            Page { AutolearnScreen(onBack = ::back, onOpenGame = { id, ply -> nav.navigate("review/$id?ply=$ply") }) }
         }
         composable("settings") { Page { SettingsScreen(onBack = ::back, onAbout = { nav.navigate("about") }) } }
         composable("about") { Page { AboutScreen(onBack = ::back) } }

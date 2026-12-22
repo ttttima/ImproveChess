@@ -27,10 +27,9 @@ when the game is over.
   when you play Black, captured pieces with material difference, SAN move list, piece
   animation, optional sounds and haptics.
 - Takebacks are off by default (Settings). No clocks in v1.
-- "Show last moves" (Settings, off by default) adds two arrows under the board. The left one
-  shows the last move on the board: from where, to where, and what it captured; pressing it again
-  goes back, up to 5 moves, always one at a time. It only draws; the game is unchanged, and any
-  new move puts it away.
+- "Show last moves" (Settings, off by default) adds two buttons under the board that step it back
+  through the last 5 positions, with the move that led there highlighted. The game is unchanged:
+  a tap on the board, or any new move, returns to it.
 - English, Polish and Russian. Settings → Language picks one or follows the phone; on
   Android 13+ the choice also appears in the phone's per-app language settings. All text,
   including the coach's advice, lives in `res/values*/strings.xml`, and a unit test fails if
@@ -83,6 +82,14 @@ when the game is over.
   accuracy by phase, results by colour and by bot level, an accuracy trend, and for each
   weakness a plain-language explanation of what to study plus a concrete practice exercise.
   It suggests raising the bot level when you keep winning and lowering it when you keep losing.
+- **Autolearn** turns your own serious mistakes into puzzles. It starts with the skills that cost
+  you most (recent games weigh more) and with your habits: weakest phase, the piece you lose most
+  with, moving too fast. Hints come only on request: the skill, then the piece, then the answer.
+  Stockfish accepts any move about as good as the best one. A puzzle solved at the first try
+  without a hint returns after 3, 7, 21, then 60 days; otherwise the next day.
+- Advice that needs more data says exactly how much: 200 of your moves for weaknesses and style,
+  30 per phase for its accuracy, 10 games for the trend, 3 at a level for level advice
+  ([`DataNeeds.kt`](app/src/main/kotlin/com/improvechess/analysis/DataNeeds.kt)).
 - Text generation sits behind `CoachSummaryProvider`; v1 ships an offline rule-based
   implementation, so an LLM-written summary can be added later without touching the analysis.
   No API keys are needed, and analysis runs offline.

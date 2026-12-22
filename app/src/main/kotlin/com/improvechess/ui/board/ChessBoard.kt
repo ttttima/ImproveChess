@@ -1,11 +1,5 @@
 package com.improvechess.ui.board
 
-import com.improvechess.ui.popIn
-import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.border
-import androidx.compose.foundation.background
 import kotlinx.coroutines.launch
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.rememberCoroutineScope
@@ -100,8 +94,7 @@ fun pieceName(p: Char): String = stringResource(
  *
  * @param lastMove UCI of the move that led to [fen]; highlighted.
  * @param animate false while the first position is still loading, so it appears in place.
- * @param arrows UCI moves drawn as arrows with a colour (review, and looking back at recent moves).
- * @param captured a taken piece shown as a small badge on the corner of a square.
+ * @param arrows UCI moves drawn as arrows with a colour (review).
  * @param coordinates letters and numbers on the edge squares; off for a small preview.
  */
 @Composable
@@ -115,9 +108,6 @@ fun ChessBoard(
     legalTargets: Set<Int> = emptySet(),
     checkSquare: Int? = null,
     arrows: List<Pair<String, Color>> = emptyList(),
-    captured: Pair<Int, Char>? = null,
-    /** Thickness of [arrows] relative to the default; below 1 draws slimmer lines. */
-    arrowWidth: Float = 1f,
     animate: Boolean = true,
     coordinates: Boolean = true,
     interactive: Boolean = false,
@@ -360,41 +350,19 @@ fun ChessBoard(
                         val a = topLeft(Pos.squareOf(uci.substring(0, 2))) + Offset(sq / 2, sq / 2)
                         val b = topLeft(Pos.squareOf(uci.substring(2, 4))) + Offset(sq / 2, sq / 2)
                         val grown = if (uci in arrowAnim.fresh) arrowAnim.progress.value else 1f
-                        if (grown > 0.02f) drawArrow(a, a + (b - a) * grown, color.copy(alpha = color.alpha * grown), sq, arrowWidth)
+                        if (grown > 0.02f) drawArrow(a, a + (b - a) * grown, color.copy(alpha = color.alpha * grown), sq)
                     }
                 }
-            }
-        }
-
-        captured?.let { (square, piece) ->
-            key(square, piece, arrowKeys) {
-                val badge = sq * 0.52f
-                Image(
-                    painter = painterResource(pieceDrawable(piece)),
-                    contentDescription = stringResource(R.string.trail_captured, pieceName(piece)),
-                    modifier = Modifier
-                        .zIndex(4f)
-                        .offset {
-                            // On the square's top right corner, kept inside the board.
-                            val at = topLeft(square) + Offset(sq - badge * 0.7f, -badge * 0.3f)
-                            IntOffset(at.x.coerceIn(0f, boardPx - badge).roundToInt(), at.y.coerceIn(0f, boardPx - badge).roundToInt())
-                        }
-                        .popIn()
-                        .size(with(density) { badge.toDp() })
-                        .background(board.Badge, CircleShape)
-                        .border(1.5.dp, board.BadgeEdge, CircleShape)
-                        .padding(2.dp),
-                )
             }
         }
     }
 }
 
-private fun DrawScope.drawArrow(a: Offset, b: Offset, color: Color, sq: Float, width: Float = 1f) {
+private fun DrawScope.drawArrow(a: Offset, b: Offset, color: Color, sq: Float) {
     val angle = atan2(b.y - a.y, b.x - a.x)
-    val head = sq * 0.38f * (0.5f + width / 2)
+    val head = sq * 0.38f
     val end = Offset(b.x - cos(angle) * head * 0.8f, b.y - sin(angle) * head * 0.8f)
-    drawLine(color, a, end, strokeWidth = sq * 0.16f * width, cap = StrokeCap.Round)
+    drawLine(color, a, end, strokeWidth = sq * 0.16f, cap = StrokeCap.Round)
     val path = Path().apply {
         moveTo(b.x, b.y)
         lineTo(b.x - cos(angle - 0.5f) * head, b.y - sin(angle - 0.5f) * head)

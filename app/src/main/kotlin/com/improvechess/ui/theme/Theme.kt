@@ -49,11 +49,8 @@ class BoardPalette(
     val Selected: Color,
     val MoveDot: Color, val Check: Color,
     /** A recent move looked back at during a game. */
-    val TrailUser: Color, val TrailBot: Color,
     /** Review arrows: the engine's choice, and what was played. */
     val Better: Color, val Played: Color,
-    /** Behind a captured piece's badge. */
-    val Badge: Color, val BadgeEdge: Color,
 )
 
 /** Green to red for good to bad; only the classic style has these. */
@@ -79,9 +76,7 @@ private val ModernLook = Look(
         Light = Color(0xFFE2E2E2), Dark = Color(0xFF8E8E8E),
         LastMove = Orange.copy(alpha = 0.5f), LastMoveQuiet = Ink.copy(alpha = 0.22f),
         Selected = Ink, MoveDot = Ink.copy(alpha = 0.38f), Check = Orange,
-        TrailUser = Orange.copy(alpha = 0.9f), TrailBot = Orange.copy(alpha = 0.9f),
         Better = Orange.copy(alpha = 0.92f), Played = Ink.copy(alpha = 0.85f),
-        Badge = Color.White, BadgeEdge = Ink,
     ),
     quality = null,
 )
@@ -90,9 +85,7 @@ private val WoodBoard = BoardPalette(
     Light = Color(0xFFF0D9B5), Dark = Color(0xFFB58863),
     LastMove = Color(0x66CDD26A), LastMoveQuiet = Color(0x66CDD26A),
     Selected = Color(0xFF20804A), MoveDot = Color(0x40000000), Check = Color(0xFFE53935),
-    TrailUser = Color(0xD91E6FD9), TrailBot = Color(0xD9E8710A),
     Better = Color(0xCC2E7D32), Played = Color(0xCCC62828),
-    Badge = Color(0xFFEF9A9A), BadgeEdge = Color.White,
 )
 private val ClassicLightLook = Look(
     accent = Color(0xFF7A5230), onAccent = Color.White, buttonArrow = Color(0xFFF0D9B5), onButtonArrow = Color(0xFF3B2412),

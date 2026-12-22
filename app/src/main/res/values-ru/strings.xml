@@ -84,7 +84,7 @@
     <string name="new_no_hints">Во время партии подсказок нет. Тренер разберёт её после игры.</string>
     <string name="new_start">Начать</string>
     <string name="adaptive_reading">Читаю ваши партии…</string>
-    <string name="adaptive_default">Пока мало разобранных партий (%1$d из %2$d ходов). Сначала бот играет как любитель, а после нескольких ваших партий начинает подражать вам.</string>
+    <string name="adaptive_default">У него %1$d из %2$d нужных разобранных ходов. Сделайте %3$s, и он начнёт подражать вам; до этого он играет как любитель.</string>
     <string name="adaptive_profile">Подражает вашим последним %1$d разобранным ходам: в среднем вы теряете около %2$.1f пешки за ход, а %3$d%% ваших ходов — ошибки или зевки. Бот играет так же и становится сильнее по мере вашего роста.</string>
     <string name="adaptive_weaker_now">Вы проигрываете большинство адаптивных партий, поэтому сейчас бот играет немного слабее.</string>
     <string name="adaptive_stronger_now">Вы выигрываете большинство адаптивных партий, поэтому сейчас бот играет немного сильнее.</string>
@@ -112,7 +112,7 @@
     <string name="settings_takebacks">Разрешить отмену хода</string>
     <string name="settings_takebacks_sub">Отменить свой последний ход во время партии</string>
     <string name="settings_arrows">Показывать последние ходы</string>
-    <string name="settings_arrows_sub">Стрелками под доской можно просмотреть 5 последних ходов, по одному</string>
+    <string name="settings_arrows_sub">Кнопками под доской можно во время партии вернуться на 5 последних позиций назад</string>
     <string name="settings_sounds">Звуки</string>
     <string name="settings_sounds_sub">Звуки ходов и взятий</string>
     <string name="settings_haptics">Вибрация</string>
@@ -230,7 +230,7 @@
     <string name="coach_bot_level">Уровень бота</string>
     <string name="coach_play_at_level">Играть на уровне %1$d</string>
     <string name="coach_learn_next">Что изучать дальше</string>
-    <string name="coach_no_weaknesses">Повторяющихся слабостей пока нет. Продолжайте играть: закономерности видны после нескольких партий.</string>
+    <string name="coach_no_weaknesses">В сыгранных партиях повторяющихся слабостей не найдено.</string>
     <string name="coach_phase_accuracy">Точность по стадиям</string>
     <string name="coach_by_colour">Результаты по цвету</string>
     <string name="coach_adaptive">Адаптивный бот</string>
@@ -245,7 +245,6 @@
     <string name="coach_trend_up">Рост: последние 5 партий точнее, чем 5 предыдущих.</string>
     <string name="coach_trend_down">Спад: последние 5 партий менее точны, чем 5 предыдущих.</string>
     <string name="coach_trend_steady">Стабильно за последние 10 партий.</string>
-    <string name="coach_trend_none">Сыграйте хотя бы 6 партий, чтобы увидеть динамику.</string>
     <string name="coach_all_patterns">Все закономерности</string>
     <string name="coach_times">%1$d×</string>
     <string name="coach_learn">Изучить: %1$s</string>
@@ -294,7 +293,6 @@
     </plurals>
     <string name="sum_blunders_mistakes">%1$s, %2$s</string>
     <string name="sum_main_theme">Главная тема партии: %1$s. %2$s</string>
-    <string name="advice_more_games">Сыграйте ещё несколько партий на уровне %1$d, чтобы получить рекомендацию.</string>
     <string name="advice_up">Побед: %1$d из %2$d последних партий на уровне %3$d. Пора на соперника посильнее.</string>
     <string name="advice_down">Поражений: %1$d из %2$d последних партий на уровне %3$d. Чуть более лёгкий бот поможет отработать технику реализации.</string>
     <string name="advice_keep">Уровень %1$d сейчас вам подходит.</string>
@@ -392,10 +390,10 @@
     <string name="net_progress">Загружено %1$d%%</string>
     <string name="net_retry">Повторить</string>
     <string name="net_failed">Не удалось загрузить шахматный движок. Проверьте подключение к интернету и попробуйте снова.</string>
-    <string name="trail_title">Последние ходы</string>
+    <string name="trail_title">Прошлые позиции</string>
     <string name="trail_older">Предыдущий ход</string>
     <string name="trail_newer">Следующий ход</string>
-    <string name="trail_hide">Скрыть ход</string>
+    <string name="trail_hide">Вернуться к партии</string>
     <string name="trail_captured">взято: %1$s</string>
     <string name="settings_reset">Сбросить данные</string>
     <string name="settings_reset_sub">Удалить все партии, анализ и статистику</string>
@@ -404,4 +402,85 @@
     <string name="reset_confirm">Сбросить</string>
     <string name="reset_done">Данные сброшены. Вы начинаете с нуля.</string>
     <string name="reset_failed">Не удалось сбросить данные: %1$s</string>
+
+    <!-- Exactly how much more play is needed -->
+    <plurals name="need_more_moves">
+        <item quantity="one">ещё %1$d ход</item>
+        <item quantity="few">ещё %1$d хода</item>
+        <item quantity="many">ещё %1$d ходов</item>
+        <item quantity="other">ещё %1$d хода</item>
+    </plurals>
+    <plurals name="advice_games_left">
+        <item quantity="one">Сыграйте ещё %1$d партию на уровне %2$d, чтобы получить рекомендацию.</item>
+        <item quantity="few">Сыграйте ещё %1$d партии на уровне %2$d, чтобы получить рекомендацию.</item>
+        <item quantity="many">Сыграйте ещё %1$d партий на уровне %2$d, чтобы получить рекомендацию.</item>
+        <item quantity="other">Сыграйте ещё %1$d партии на уровне %2$d, чтобы получить рекомендацию.</item>
+    </plurals>
+    <plurals name="coach_trend_games_left">
+        <item quantity="one">Сыграйте ещё %1$d партию, чтобы увидеть динамику (разобрано %2$d из %3$d).</item>
+        <item quantity="few">Сыграйте ещё %1$d партии, чтобы увидеть динамику (разобрано %2$d из %3$d).</item>
+        <item quantity="many">Сыграйте ещё %1$d партий, чтобы увидеть динамику (разобрано %2$d из %3$d).</item>
+        <item quantity="other">Сыграйте ещё %1$d партии, чтобы увидеть динамику (разобрано %2$d из %3$d).</item>
+    </plurals>
+    <plurals name="coach_adaptive_games_left">
+        <item quantity="one">Сыграйте ещё %1$d партию с адаптивным ботом, и он начнёт подстраиваться под ваши результаты.</item>
+        <item quantity="few">Сыграйте ещё %1$d партии с адаптивным ботом, и он начнёт подстраиваться под ваши результаты.</item>
+        <item quantity="many">Сыграйте ещё %1$d партий с адаптивным ботом, и он начнёт подстраиваться под ваши результаты.</item>
+        <item quantity="other">Сыграйте ещё %1$d партии с адаптивным ботом, и он начнёт подстраиваться под ваши результаты.</item>
+    </plurals>
+    <plurals name="data_left_games">
+        <item quantity="one">Сделайте %1$s, чтобы советы были точными (примерно %2$d партия)</item>
+        <item quantity="few">Сделайте %1$s, чтобы советы были точными (примерно %2$d партии)</item>
+        <item quantity="many">Сделайте %1$s, чтобы советы были точными (примерно %2$d партий)</item>
+        <item quantity="other">Сделайте %1$s, чтобы советы были точными (примерно %2$d партии)</item>
+    </plurals>
+    <plurals name="learn_ready">
+        <item quantity="one">%1$d задача ждёт</item>
+        <item quantity="few">%1$d задачи ждут</item>
+        <item quantity="many">%1$d задач ждут</item>
+        <item quantity="other">%1$d задачи ждут</item>
+    </plurals>
+
+    <!-- Autolearn, looking back -->
+    <string name="trail_start">Начальная позиция</string>
+    <string name="coach_phase_needs">нужно %1$s</string>
+    <string name="data_left">Сделайте %1$s, чтобы советы были точными</string>
+    <string name="data_have">%1$d из %2$d разобранных ходов. Ходы после того, как исход партии решён, не считаются.</string>
+    <string name="learn_title">Автообучение</string>
+    <string name="learn_find">Найдите ход лучше</string>
+    <string name="learn_checking">Проверяю…</string>
+    <string name="learn_correct">Верно!</string>
+    <string name="learn_answer">Ответ: %1$s</string>
+    <string name="learn_same_move">Так было в партии. Подумайте иначе.</string>
+    <string name="learn_wrong">Этого мало. Попробуйте другой ход.</string>
+    <string name="learn_not_checked">Движок не смог проверить этот ход. Попробуйте ещё раз.</string>
+    <string name="learn_from_white">Вы играете белыми. Из вашей партии: %1$s.</string>
+    <string name="learn_from_black">Вы играете чёрными. Из вашей партии: %1$s.</string>
+    <string name="learn_in_game">В партии был ход %1$s, и ваши шансы на победу упали на %2$d п. п.</string>
+    <string name="learn_engine_choice">Ваш ход хорош. Движок выбрал бы %1$s.</string>
+    <string name="learn_hint">Подсказка</string>
+    <string name="learn_hint_more">Ещё подсказка</string>
+    <string name="learn_show_answer">Показать ответ</string>
+    <string name="learn_hint_piece">Фигура, которой нужно ходить, отмечена на доске.</string>
+    <string name="learn_skip">Пропустить</string>
+    <string name="learn_next">Дальше</string>
+    <string name="learn_see_game">Партия</string>
+    <string name="learn_none_title">Закончите 1 партию, чтобы получить первые задачи</string>
+    <string name="learn_none_text">После разбора партии ваши ошибки станут здесь задачами. Чем больше вы играете, тем точнее они подобраны.</string>
+    <string name="learn_clean_title">Серьёзных ошибок для тренировки нет</string>
+    <string name="learn_clean_text">Задачи берутся из позиций, где ход стоил вам не менее 10 п. п. шансов на победу. Следующая такая позиция появится здесь.</string>
+    <string name="learn_done_title">Пока всё решено</string>
+    <string name="learn_done_text">Следующая задача: %1$s. Новые ошибки в партиях добавят новые.</string>
+    <string name="learn_practise_anyway">Всё равно тренироваться</string>
+    <string name="learn_you_title">Подобрано для вас</string>
+    <string name="learn_you_skills">Дороже всего вам обходятся: %1$s</string>
+    <string name="learn_you_phase">Самая слабая стадия: %1$s</string>
+    <string name="learn_you_piece">Фигура, которой вы теряете больше всего: %1$s</string>
+    <string name="learn_you_rush">В важные моменты вы часто ходите слишком быстро. Здесь не торопитесь.</string>
+    <string name="kind_king">король</string>
+    <string name="kind_queen">ферзь</string>
+    <string name="kind_rook">ладья</string>
+    <string name="kind_bishop">слон</string>
+    <string name="kind_knight">конь</string>
+    <string name="kind_pawn">пешка</string>
 </resources>

@@ -13,6 +13,7 @@ import com.improvechess.ui.ActionTile
 import com.improvechess.ui.TileTopBar
 import com.improvechess.ui.TileColumn
 import com.improvechess.ui.Tile
+import com.improvechess.chess.Material
 import com.improvechess.chess.Pos
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material.icons.filled.Close
@@ -74,6 +75,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -91,7 +93,7 @@ import com.improvechess.appContainer
 import com.improvechess.chess.Color
 import com.improvechess.chess.GameResult
 import com.improvechess.ui.board.ChessBoard
-import com.improvechess.ui.board.TrailMove
+import com.improvechess.ui.board.PastPosition
 import com.improvechess.ui.theme.BoardColors
 import com.improvechess.ui.board.pieceDrawable
 
@@ -132,41 +134,44 @@ fun GameScreen(
     ) { padding ->
         TileColumn(padding, edge = 8.dp) {
             val botColor = st.userColor.opposite
-            // Which recent move is being looked at (0 = the last one); any new move puts it away.
-            var back by remember(st.sanMoves.size) { mutableStateOf<Int?>(null) }
+            // How many moves back the board is showing (0 = the game as it is); any new move returns to it.
+            var back by remember(st.sanMoves.size) { mutableIntStateOf(0) }
             val lookBack = settings?.moveArrows == true
-            val viewed = if (lookBack) back?.let { st.trail.getOrNull(it) } else null
+            val viewed = if (lookBack) st.trail.getOrNull(back - 1) else null
+            val shownFen = viewed?.fen ?: st.fen
+            val material = remember(shownFen) { Material.of(shownFen) }
+            val pastCheck = remember(viewed) {
+                viewed?.let { Pos.fromFen(it.fen) }?.let { p -> p.kingSquare(p.sideToMove).takeIf { p.inCheck(p.sideToMove) } }
+            }
             Tile(padding = PaddingValues(0.dp)) {
                 PlayerStrip(
                     name = stringResource(R.string.bot),
                     color = botColor,
-                    captured = if (botColor == Color.WHITE) st.material.capturedByWhite else st.material.capturedByBlack,
-                    advantage = st.material.balance * botColor.sign,
+                    captured = if (botColor == Color.WHITE) material.capturedByWhite else material.capturedByBlack,
+                    advantage = material.balance * botColor.sign,
                     thinking = st.botThinking,
                 )
                 ChessBoard(
-                    fen = st.fen,
+                    fen = shownFen,
                     flipped = st.userColor == Color.BLACK,
                     modifier = Modifier.fillMaxWidth(),
-                    lastMove = viewed?.uci ?: st.lastMove,
-                    arrows = listOfNotNull(viewed?.let { it.uci to if (it.byUser) BoardColors.TrailUser else BoardColors.TrailBot }),
-                    captured = viewed?.let { m -> m.captured?.let { Pos.squareOf(m.uci.substring(2, 4)) to it } },
-                    arrowWidth = 0.75f,
+                    lastMove = if (viewed != null) viewed.lastMove else st.lastMove,
                     animate = !st.loading,
-                    selected = st.selected,
-                    legalTargets = st.legalTargets,
-                    checkSquare = st.checkSquare,
-                    interactive = !st.loading && !st.status.isOver,
-                    canDragFrom = vm::canDragFrom,
-                    onSquareTap = vm::onSquareTap,
+                    selected = st.selected.takeIf { viewed == null },
+                    legalTargets = if (viewed == null) st.legalTargets else emptySet(),
+                    checkSquare = if (viewed == null) st.checkSquare else pastCheck,
+                    interactive = viewed != null || (!st.loading && !st.status.isOver),
+                    // The past cannot be played on: a tap on the board returns to the game.
+                    canDragFrom = { viewed == null && vm.canDragFrom(it) },
+                    onSquareTap = { if (viewed != null) back = 0 else vm.onSquareTap(it) },
                     onDragStart = vm::select,
                     onDragMove = vm::attemptMove,
                 )
                 PlayerStrip(
                     name = stringResource(R.string.you),
                     color = st.userColor,
-                    captured = if (st.userColor == Color.WHITE) st.material.capturedByWhite else st.material.capturedByBlack,
-                    advantage = st.material.balance * st.userColor.sign,
+                    captured = if (st.userColor == Color.WHITE) material.capturedByWhite else material.capturedByBlack,
+                    advantage = material.balance * st.userColor.sign,
                     thinking = false,
                 )
             }
@@ -181,8 +186,8 @@ fun GameScreen(
                         LookBackBar(
                             viewed = viewed,
                             count = st.trail.size,
-                            onOlder = { back = ((back ?: -1) + 1).coerceAtMost(st.trail.size - 1) },
-                            onNewer = { back = back?.let { if (it > 0) it - 1 else null } },
+                            onOlder = { back = (back + 1).coerceAtMost(st.trail.size) },
+                            onNewer = { back = (back - 1).coerceAtLeast(0) },
                         )
                     }
                 }
@@ -301,24 +306,24 @@ private fun PlayerStrip(name: String, color: Color, captured: List<Char>, advant
 }
 
 /**
- * Looks back at the last moves one at a time: the left arrow shows the last move on the board,
- * then the one before it; the right arrow comes forward again and finally clears the board.
+ * Steps the board back through the last positions; the right button comes forward again, up to
+ * the game as it is now.
  */
 @Composable
-private fun LookBackBar(viewed: TrailMove?, count: Int, onOlder: () -> Unit, onNewer: () -> Unit) {
+private fun LookBackBar(viewed: PastPosition?, count: Int, onOlder: () -> Unit, onNewer: () -> Unit) {
     Row(
         Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val canGoBack = count > 0 && (viewed == null || viewed.age < count - 1)
+        val canGoBack = count > 0 && (viewed == null || viewed.back < count)
         FilledTonalIconButton(onClick = onOlder, enabled = canGoBack, modifier = Modifier.pressScale(canGoBack, pressed = 0.85f)) {
             Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.trail_older))
         }
         AnimatedContent(
             viewed,
             transitionSpec = {
-                val older = (targetState?.age ?: -1) > (initialState?.age ?: -1)
+                val older = (targetState?.back ?: 0) > (initialState?.back ?: 0)
                 val dir = if (older) -1 else 1
                 (slideInHorizontally(tween(220, easing = Motion.Arrive)) { dir * it / 5 } + fadeIn(tween(180)))
                     .togetherWith(slideOutHorizontally(tween(180)) { -dir * it / 5 } + fadeOut(tween(110)))
@@ -339,17 +344,21 @@ private fun LookBackBar(viewed: TrailMove?, count: Int, onOlder: () -> Unit, onN
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 } else {
-                    Text(
-                        stringResource(if (m.byUser) R.string.you else R.string.bot),
-                        style = MaterialTheme.typography.titleSmall,
-                    )
-                    Text("${m.uci.substring(0, 2)} → ${m.uci.substring(2, 4)}", style = MaterialTheme.typography.titleSmall)
+                    if (m.lastMove == null) {
+                        Text(stringResource(R.string.trail_start), style = MaterialTheme.typography.titleSmall)
+                    } else {
+                        Text(
+                            stringResource(if (m.byUser) R.string.you else R.string.bot),
+                            style = MaterialTheme.typography.titleSmall,
+                        )
+                        Text("${m.lastMove.substring(0, 2)} → ${m.lastMove.substring(2, 4)}", style = MaterialTheme.typography.titleSmall)
+                    }
                     m.captured?.let {
                         Text("×", style = MaterialTheme.typography.titleSmall)
                         Image(painterResource(pieceDrawable(it)), stringResource(R.string.trail_captured, pieceName(it)), Modifier.size(22.dp))
                     }
                     Text(
-                        "${m.age + 1}/$count",
+                        "−${m.back}",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -357,7 +366,7 @@ private fun LookBackBar(viewed: TrailMove?, count: Int, onOlder: () -> Unit, onN
             }
         }
         FilledTonalIconButton(onClick = onNewer, enabled = viewed != null, modifier = Modifier.pressScale(viewed != null, pressed = 0.85f)) {
-            if (viewed?.age == 0) Icon(Icons.Filled.Close, stringResource(R.string.trail_hide))
+            if (viewed?.back == 1) Icon(Icons.Filled.Close, stringResource(R.string.trail_hide))
             else Icon(Icons.AutoMirrored.Filled.ArrowForward, stringResource(R.string.trail_newer))
         }
     }
@@ -396,7 +405,7 @@ fun MoveList(sans: List<String>, modifier: Modifier = Modifier, current: Int? = 
 }
 
 @Composable
-private fun PromotionDialog(color: Color, onPick: (Char?) -> Unit) {
+internal fun PromotionDialog(color: Color, onPick: (Char?) -> Unit) {
     AlertDialog(
         onDismissRequest = { onPick(null) },
         title = { Text(stringResource(R.string.game_promote_to)) },

@@ -2,21 +2,30 @@ package com.improvechess.ui.board
 
 import com.improvechess.chess.Pos
 
-/** One of the recent moves. [age] 0 is the move just played; [captured] is the piece it took. */
-data class TrailMove(val uci: String, val byUser: Boolean, val age: Int, val captured: Char? = null)
+/**
+ * The game as it stood [back] moves ago, with the move that had just been played ([lastMove],
+ * null at the start of the game) and the piece it took.
+ */
+data class PastPosition(val back: Int, val fen: String, val lastMove: String?, val byUser: Boolean, val captured: Char? = null)
 
-/** The last few moves of a game, looked at one by one. Display only: it never touches the game. */
+/** Looking back at the last few positions of a game. Display only: it never touches the game. */
 object MoveTrail {
     const val MAX = 5
 
     /**
-     * The last [MAX] of [moves], newest first, so the index is how far back the move is.
-     * [fens] holds the position before each move (and the current one last); [userMovedFirst]
+     * The positions before the last [MAX] moves, newest first (one move ago, two moves ago, ...).
+     * [fens] holds the position before each move and the current one last; [userMovedFirst]
      * says whether the first move of the game was the user's.
      */
-    fun of(moves: List<String>, fens: List<String>, userMovedFirst: Boolean): List<TrailMove> =
-        moves.indices.reversed().take(MAX).mapIndexed { age, i ->
-            TrailMove(moves[i], (i % 2 == 0) == userMovedFirst, age, capturedBy(moves[i], Pos.fromFen(fens[i])))
+    fun of(moves: List<String>, fens: List<String>, userMovedFirst: Boolean): List<PastPosition> =
+        (1..minOf(MAX, moves.size)).map { back ->
+            val at = moves.size - back
+            val last = moves.getOrNull(at - 1)
+            PastPosition(
+                back, fens[at], last,
+                byUser = last != null && ((at - 1) % 2 == 0) == userMovedFirst,
+                captured = last?.let { capturedBy(it, Pos.fromFen(fens[at - 1])) },
+            )
         }
 
     private fun capturedBy(uci: String, before: Pos): Char? {

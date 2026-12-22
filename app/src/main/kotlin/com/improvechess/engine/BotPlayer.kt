@@ -36,6 +36,13 @@ class BotPlayer(private val engine: StockfishEngine, private val random: Random 
         return AdaptivePicker.pick(fen, result.lines, engineMove, target, random)
     }
 
+    /** Full-strength evaluation for the side to move, centipawns: judges the user's answer to a puzzle. */
+    suspend fun evaluate(fen: String): Int {
+        engine.configure(mapOf("Skill Level" to "20"))
+        return engine.search(fen, SearchLimits(depth = 16, moveTimeMs = 700)).score?.toCp()
+            ?: throw EngineException("Engine returned no score")
+    }
+
     /** Bot accepts a draw when it is clearly worse, or when a long game is dead equal. */
     suspend fun acceptsDraw(fen: String): Boolean {
         engine.configure(mapOf("Skill Level" to "20"))
