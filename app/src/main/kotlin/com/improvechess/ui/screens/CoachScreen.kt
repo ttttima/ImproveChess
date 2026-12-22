@@ -1,5 +1,6 @@
 package com.improvechess.ui.screens
 
+import com.improvechess.ui.theme.LocalLook
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.PathEffect
@@ -196,7 +197,7 @@ private fun WeaknessCard(rank: Int, w: WeaknessStat, onOpenExample: (Long, Int) 
 
 @Composable
 private fun PhaseBars(report: CoachReport) {
-    val ink = MaterialTheme.colorScheme.onSurface
+    val ink = LocalLook.current.quality?.good ?: MaterialTheme.colorScheme.onSurface
     val track = MaterialTheme.colorScheme.outlineVariant
     Phase.entries.forEach { p ->
         val acc = report.phaseAccuracy[p] ?: return@forEach
@@ -215,19 +216,22 @@ private fun PhaseBars(report: CoachReport) {
     }
 }
 
-/** Wins in ink, draws in grey, losses in the lightest grey, in the order of the numbers beside them. */
+/** Wins in ink (or green), draws in grey, losses in the lightest grey (or red), in the order of the numbers beside them. */
 @Composable
 private fun WdlRow(label: String, wdl: Wdl) {
     val c = MaterialTheme.colorScheme
+    val quality = LocalLook.current.quality
+    val win = quality?.best ?: c.onSurface
+    val loss = quality?.blunder ?: c.outlineVariant
     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(label, Modifier.width(80.dp), style = MaterialTheme.typography.bodyMedium)
         Row(Modifier.weight(1f).drawIn().height(14.dp).clip(RoundedCornerShape(7.dp)), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
             if (wdl.total == 0) {
                 Canvas(Modifier.fillMaxSize()) { drawRect(c.outlineVariant) }
             } else {
-                if (wdl.wins > 0) Canvas(Modifier.weight(wdl.wins.toFloat()).fillMaxHeight()) { drawRect(c.onSurface) }
+                if (wdl.wins > 0) Canvas(Modifier.weight(wdl.wins.toFloat()).fillMaxHeight()) { drawRect(win) }
                 if (wdl.draws > 0) Canvas(Modifier.weight(wdl.draws.toFloat()).fillMaxHeight()) { drawRect(c.outline) }
-                if (wdl.losses > 0) Canvas(Modifier.weight(wdl.losses.toFloat()).fillMaxHeight()) { drawRect(c.outlineVariant) }
+                if (wdl.losses > 0) Canvas(Modifier.weight(wdl.losses.toFloat()).fillMaxHeight()) { drawRect(loss) }
             }
         }
         Text(stringResource(R.string.wdl, wdl.wins, wdl.draws, wdl.losses), Modifier.padding(start = 8.dp), style = MaterialTheme.typography.bodySmall)
@@ -238,6 +242,7 @@ private fun WdlRow(label: String, wdl: Wdl) {
 private fun TrendChart(values: List<Double>) {
     val line = MaterialTheme.colorScheme.onSurface
     val avg = MaterialTheme.colorScheme.outline
+    val accent = Accent
     val grid = MaterialTheme.colorScheme.outlineVariant
     Canvas(Modifier.fillMaxWidth().drawIn(900).padding(end = 8.dp).height(120.dp)) {
         val w = size.width
@@ -258,8 +263,8 @@ private fun TrendChart(values: List<Double>) {
         drawPath(p, line, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
         // The latest game.
         val last = Offset(x(values.lastIndex), y(values.last()))
-        drawCircle(Accent, 11.dp.toPx(), last, alpha = 0.22f)
-        drawCircle(Accent, 5.dp.toPx(), last)
+        drawCircle(accent, 11.dp.toPx(), last, alpha = 0.22f)
+        drawCircle(accent, 5.dp.toPx(), last)
     }
 }
 

@@ -1,5 +1,7 @@
 package com.improvechess.ui
 
+import androidx.compose.ui.graphics.luminance
+import com.improvechess.ui.theme.LocalLook
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -145,9 +147,9 @@ fun RoundButton(icon: ImageVector, description: String, onClick: () -> Unit, mod
 
 /** The accent arrow: where to tap to go on. At most one on a screen. */
 @Composable
-fun GoArrow(size: Dp = 56.dp, enabled: Boolean = true) {
-    val back by animateColorAsState(if (enabled) Accent else MaterialTheme.colorScheme.surfaceVariant, tween(250), label = "go")
-    val on by animateColorAsState(if (enabled) OnAccent else MaterialTheme.colorScheme.onSurfaceVariant, tween(250), label = "goIcon")
+fun GoArrow(size: Dp = 56.dp, enabled: Boolean = true, color: Color = Accent, onColor: Color = OnAccent) {
+    val back by animateColorAsState(if (enabled) color else MaterialTheme.colorScheme.surfaceVariant, tween(250), label = "go")
+    val on by animateColorAsState(if (enabled) onColor else MaterialTheme.colorScheme.onSurfaceVariant, tween(250), label = "goIcon")
     Box(Modifier.size(size).background(back, CircleShape), contentAlignment = Alignment.Center) {
         Icon(Icons.AutoMirrored.Filled.ArrowForward, null, Modifier.size(size * 0.46f), tint = on)
     }
@@ -166,7 +168,8 @@ fun MainButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier,
     ) {
         Row(Modifier.heightIn(min = 64.dp).padding(start = 26.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(text, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-            Inverted { GoArrow(48.dp, enabled) }
+            val look = LocalLook.current
+            Inverted { GoArrow(48.dp, enabled, look.buttonArrow, look.onButtonArrow) }
         }
     }
 }
@@ -253,25 +256,39 @@ fun LiveBar(progress: Float?, modifier: Modifier = Modifier) {
 
 /**
  * How good a move was, in chess notation. The heavier the mark, the worse the move: a ring for
- * a good one, solid ink for a blunder.
+ * a good one, solid ink for a blunder. The classic style colours them green to red.
  */
 @Composable
 fun MoveMark(cls: MoveClass?, modifier: Modifier = Modifier, size: Dp = 26.dp) {
     val c = MaterialTheme.colorScheme
-    val (back, on) = when (cls) {
+    val quality = LocalLook.current.quality
+    val tint = quality?.let {
+        when (cls) {
+            MoveClass.BEST -> it.best
+            MoveClass.GOOD -> it.good
+            MoveClass.INACCURACY -> it.inaccuracy
+            MoveClass.MISTAKE -> it.mistake
+            MoveClass.BLUNDER -> it.blunder
+            null -> null
+        }
+    }
+    val (back, on) = if (tint != null) {
+        if (cls == MoveClass.BEST || cls == MoveClass.GOOD) Color.Transparent to tint
+        else tint to if (tint.luminance() > 0.25f) Color.Black else Color.White
+    } else when (cls) {
         MoveClass.BLUNDER -> c.primary to c.onPrimary
         MoveClass.MISTAKE -> c.onSurfaceVariant to c.surfaceContainer
         MoveClass.INACCURACY -> c.outlineVariant to c.onSurface
         else -> Color.Transparent to c.onSurface
     }
-    val ring = if (cls == MoveClass.BEST) c.onSurface else if (cls == MoveClass.GOOD) c.outline else Color.Transparent
+    val ring = if (cls == MoveClass.BEST) tint ?: c.onSurface else if (cls == MoveClass.GOOD) tint ?: c.outline else Color.Transparent
     Box(
         modifier.size(size).background(back, CircleShape).border(1.5.dp, ring, CircleShape).clearAndSetSemantics {},
         contentAlignment = Alignment.Center,
     ) {
         when (cls) {
             MoveClass.BEST -> Icon(Icons.Filled.Check, null, Modifier.size(size * 0.62f), tint = on)
-            MoveClass.GOOD -> Box(Modifier.size(size * 0.22f).background(c.outline, CircleShape))
+            MoveClass.GOOD -> Box(Modifier.size(size * 0.22f).background(tint ?: c.outline, CircleShape))
             MoveClass.INACCURACY, MoveClass.MISTAKE, MoveClass.BLUNDER -> Text(
                 when (cls) { MoveClass.INACCURACY -> "?!"; MoveClass.MISTAKE -> "?"; else -> "??" },
                 color = on, fontSize = 13.sp, lineHeight = 13.sp, fontWeight = FontWeight.Bold,

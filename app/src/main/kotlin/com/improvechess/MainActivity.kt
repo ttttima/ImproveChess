@@ -1,5 +1,6 @@
 package com.improvechess
 
+import com.improvechess.data.ThemeStyle
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -56,7 +57,7 @@ class MainActivity : ComponentActivity() {
                 val style = SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT) { dark }
                 enableEdgeToEdge(style, style)
             }
-            ImproveChessTheme(mode, loaded = settings != null) { AppNavigation() }
+            ImproveChessTheme(mode, settings?.themeStyle ?: ThemeStyle.MODERN, loaded = settings != null) { AppNavigation() }
         }
     }
 }

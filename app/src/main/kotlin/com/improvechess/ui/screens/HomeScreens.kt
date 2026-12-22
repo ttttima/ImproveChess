@@ -1,5 +1,7 @@
 package com.improvechess.ui.screens
 
+import com.improvechess.ui.theme.LocalLook
+import com.improvechess.data.ThemeStyle
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
@@ -264,7 +266,10 @@ private fun PlayTile(home: HomeGame.Loaded, enabled: Boolean, height: Dp, onClic
                 }
             }
             if (game != null && home.fen != null) {
-                Box(Modifier.size(picture).clip(RoundedCornerShape(14.dp)).clearAndSetSemantics {}) {
+                Box(
+                    Modifier.size(picture).clip(RoundedCornerShape(14.dp))
+                        .border(1.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(14.dp)).padding(1.dp).clearAndSetSemantics {},
+                ) {
                     ChessBoard(home.fen, flipped = game.color == Color.BLACK, coordinates = false)
                 }
             } else {
@@ -305,15 +310,17 @@ private fun HomeTile(
 /** The last results, newest last: solid for a win, grey for a draw, a ring for a loss. */
 @Composable
 private fun OutcomeDots(outcomes: List<Outcome>) {
-    val ink = MaterialTheme.colorScheme.onSurface
+    val quality = LocalLook.current.quality
+    val win = quality?.best ?: MaterialTheme.colorScheme.onSurface
+    val loss = quality?.blunder ?: MaterialTheme.colorScheme.onSurface
     val soft = MaterialTheme.colorScheme.outline
     Row(Modifier.height(26.dp), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
         outcomes.forEach { o ->
             Box(
                 when (o) {
-                    Outcome.WIN -> Modifier.size(11.dp).background(ink, CircleShape)
+                    Outcome.WIN -> Modifier.size(11.dp).background(win, CircleShape)
                     Outcome.DRAW -> Modifier.size(11.dp).background(soft, CircleShape)
-                    Outcome.LOSS -> Modifier.size(11.dp).border(1.5.dp, ink, CircleShape)
+                    Outcome.LOSS -> Modifier.size(11.dp).border(1.5.dp, loss, CircleShape)
                 }
             )
         }
@@ -605,9 +612,12 @@ private fun GameRow(g: GameEntity, progress: Float?, onClick: () -> Unit) {
 @Composable
 private fun OutcomeChip(outcome: Outcome?) {
     val c = MaterialTheme.colorScheme
+    val quality = LocalLook.current.quality
+    val win = quality?.best ?: c.primary
+    val loss = quality?.blunder ?: c.onSurface
     val (look, on) = when (outcome) {
-        Outcome.WIN -> Modifier.background(c.primary, CircleShape) to c.onPrimary
-        Outcome.LOSS -> Modifier.border(1.5.dp, c.onSurface, CircleShape) to c.onSurface
+        Outcome.WIN -> Modifier.background(win, CircleShape) to if (quality == null) c.onPrimary else c.surfaceContainer
+        Outcome.LOSS -> Modifier.border(1.5.dp, loss, CircleShape) to loss
         else -> Modifier.background(c.outlineVariant, CircleShape) to c.onSurface
     }
     Text(
@@ -658,6 +668,10 @@ fun SettingsScreen(
             }
             GroupTitle(stringResource(R.string.settings_theme))
             Tile(padding = PaddingValues(12.dp)) {
+                PillPicker(ThemeStyle.entries, s.themeStyle, vm::setThemeStyle) {
+                    stringResource(if (it == ThemeStyle.MODERN) R.string.settings_style_modern else R.string.settings_style_classic)
+                }
+                Spacer(Modifier.height(10.dp))
                 PillPicker(ThemeMode.entries, s.themeMode, vm::setTheme) { mode ->
                     stringResource(
                         when (mode) {
@@ -693,10 +707,10 @@ fun SettingsScreen(
                 ActionRow(Icons.Filled.Download, stringResource(R.string.settings_import), stringResource(R.string.settings_import_sub)) {
                     importLauncher.launch(arrayOf("*/*"))
                 }
-                ActionRow(Icons.Filled.DeleteForever, stringResource(R.string.settings_reset), stringResource(R.string.settings_reset_sub)) { confirmReset = true }
+                ActionRow(Icons.Filled.DeleteForever, stringResource(R.string.settings_reset), stringResource(R.string.settings_reset_sub), MaterialTheme.colorScheme.error) { confirmReset = true }
             }
             RowsTile {
-                ActionRow(Icons.Filled.Info, stringResource(R.string.settings_about), stringResource(R.string.settings_version, BuildConfig.VERSION_NAME), onAbout)
+                ActionRow(Icons.Filled.Info, stringResource(R.string.settings_about), stringResource(R.string.settings_version, BuildConfig.VERSION_NAME), onClick = onAbout)
             }
         }
     }
@@ -740,11 +754,14 @@ private fun SwitchRow(title: String, subtitle: String, checked: Boolean, onChang
 }
 
 @Composable
-private fun ActionRow(icon: ImageVector, title: String, subtitle: String, onClick: () -> Unit) {
+private fun ActionRow(
+    icon: ImageVector, title: String, subtitle: String,
+    color: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.onSurface, onClick: () -> Unit,
+) {
     ListItem(
         modifier = Modifier.clickable(onClick = onClick),
-        leadingContent = { Icon(icon, null, tint = MaterialTheme.colorScheme.onSurface) },
-        headlineContent = { Text(title) },
+        leadingContent = { Icon(icon, null, tint = color) },
+        headlineContent = { Text(title, color = color) },
         supportingContent = { Text(subtitle) },
         colors = rowColors(),
     )

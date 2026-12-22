@@ -120,6 +120,8 @@
     <string name="settings_language">Language</string>
     <string name="settings_language_system">Follow phone</string>
     <string name="settings_theme">Theme</string>
+    <string name="settings_style_modern">Modern</string>
+    <string name="settings_style_classic">Classic</string>
     <string name="settings_theme_system">Follow system</string>
     <string name="settings_theme_light">Light</string>
     <string name="settings_theme_dark">Dark</string>
@@ -211,6 +213,7 @@
     <string name="review_better_was">You played %1$s · better was %2$s</string>
     <string name="review_skill">Skill: %1$s</string>
     <string name="review_arrows_legend">Black arrow: your move. Orange arrow: the engine\'s choice. Think %1$ds.</string>
+    <string name="review_arrows_legend_classic">Red arrow: your move. Green arrow: the engine\'s choice. Think %1$ds.</string>
 
     <!-- Coach screen -->
     <string name="coach_title">Coach</string>

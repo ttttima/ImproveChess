@@ -13,6 +13,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
+/** The colours: black and white with one accent, or the original wooden browns. Each has a light and a dark version. */
+enum class ThemeStyle { MODERN, CLASSIC }
 enum class ColorChoice { WHITE, BLACK, RANDOM }
 
 data class AppSettings(
@@ -22,6 +24,7 @@ data class AppSettings(
     val soundEnabled: Boolean = true,
     val hapticsEnabled: Boolean = true,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val themeStyle: ThemeStyle = ThemeStyle.MODERN,
     val lastColor: ColorChoice = ColorChoice.WHITE,
     val lastLevel: Int = 3,
     /** Look for a new version on GitHub when the app starts (at most once a day). */
@@ -37,6 +40,7 @@ class SettingsRepository(private val context: Context) {
         val sound = booleanPreferencesKey("sound")
         val haptics = booleanPreferencesKey("haptics")
         val theme = stringPreferencesKey("theme")
+        val themeStyle = stringPreferencesKey("theme_style")
         val lastColor = stringPreferencesKey("last_color")
         val lastLevel = intPreferencesKey("last_level")
         val analysisVersion = intPreferencesKey("analysis_version")
@@ -60,6 +64,7 @@ class SettingsRepository(private val context: Context) {
         soundEnabled = this[Keys.sound] ?: true,
         hapticsEnabled = this[Keys.haptics] ?: true,
         themeMode = this[Keys.theme]?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() } ?: ThemeMode.SYSTEM,
+        themeStyle = this[Keys.themeStyle]?.let { runCatching { ThemeStyle.valueOf(it) }.getOrNull() } ?: ThemeStyle.MODERN,
         lastColor = this[Keys.lastColor]?.let { runCatching { ColorChoice.valueOf(it) }.getOrNull() } ?: ColorChoice.WHITE,
         lastLevel = this[Keys.lastLevel] ?: 3,
         autoUpdateCheck = this[Keys.autoUpdateCheck] ?: true,
@@ -70,6 +75,7 @@ class SettingsRepository(private val context: Context) {
     suspend fun setSound(v: Boolean) = context.dataStore.edit { it[Keys.sound] = v }
     suspend fun setHaptics(v: Boolean) = context.dataStore.edit { it[Keys.haptics] = v }
     suspend fun setTheme(v: ThemeMode) = context.dataStore.edit { it[Keys.theme] = v.name }
+    suspend fun setThemeStyle(v: ThemeStyle) = context.dataStore.edit { it[Keys.themeStyle] = v.name }
     suspend fun setNewGameDefaults(color: ColorChoice, level: Int) = context.dataStore.edit {
         it[Keys.lastColor] = color.name
         it[Keys.lastLevel] = level

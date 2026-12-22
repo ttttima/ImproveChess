@@ -126,6 +126,7 @@ fun ChessBoard(
     onDragStart: (Int) -> Unit = {},
     onDragMove: (from: Int, to: Int) -> Unit = { _, _ -> },
 ) {
+    val board = BoardColors
     val pos = remember(fen) { Pos.fromFen(fen) }
     val textMeasurer = rememberTextMeasurer()
     val boardDescription = stringResource(R.string.board_description)
@@ -242,7 +243,7 @@ fun ChessBoard(
             for (s in 0 until 64) {
                 val light = (Pos.file(s) + Pos.rank(s)) % 2 == 1
                 val tl = topLeft(s)
-                drawRect(if (light) BoardColors.Light else BoardColors.Dark, tl, Size(sq, sq))
+                drawRect(if (light) board.Light else board.Dark, tl, Size(sq, sq))
             }
             lastMove?.let { m ->
                 listOf(m.substring(0, 2), m.substring(2, 4)).forEach {
@@ -251,7 +252,7 @@ fun ChessBoard(
             }
             fun ring(s: Int) {
                 val w = sq * 0.07f
-                drawRect(BoardColors.Selected, topLeft(s) + Offset(w / 2, w / 2), Size(sq - w, sq - w), style = Stroke(w))
+                drawRect(board.Selected, topLeft(s) + Offset(w / 2, w / 2), Size(sq - w, sq - w), style = Stroke(w))
             }
             selected?.let { ring(it) }
             // So does the legal square under a dragged piece.
@@ -262,7 +263,7 @@ fun ChessBoard(
                 val c = topLeft(s) + Offset(sq / 2, sq / 2)
                 drawCircle(
                     Brush.radialGradient(
-                        listOf(BoardColors.Check, BoardColors.Check.copy(alpha = 0.6f), Color.Transparent),
+                        listOf(board.Check, board.Check.copy(alpha = 0.6f), Color.Transparent),
                         center = c, radius = sq * 0.6f,
                     ),
                     radius = sq * 0.6f * (0.7f + 0.3f * checkGlow.value), center = c, alpha = checkGlow.value,
@@ -275,13 +276,13 @@ fun ChessBoard(
                 val bottomSq = if (!flipped) i else 63 - i
                 val fileLight = (Pos.file(bottomSq) + Pos.rank(bottomSq)) % 2 == 1
                 val fileLabel = "${'a' + Pos.file(bottomSq)}"
-                val ft = textMeasurer.measure(fileLabel, style.copy(color = if (fileLight) BoardColors.Dark else BoardColors.Light))
+                val ft = textMeasurer.measure(fileLabel, style.copy(color = if (fileLight) board.Dark else board.Light))
                 val tl = topLeft(bottomSq)
                 drawText(ft, topLeft = Offset(tl.x + sq - ft.size.width - sq * 0.06f, tl.y + sq - ft.size.height))
 
                 val leftSq = if (!flipped) i * 8 else (7 - i) * 8 + 7
                 val rankLight = (Pos.file(leftSq) + Pos.rank(leftSq)) % 2 == 1
-                val rt = textMeasurer.measure("${'1' + Pos.rank(leftSq)}", style.copy(color = if (rankLight) BoardColors.Dark else BoardColors.Light))
+                val rt = textMeasurer.measure("${'1' + Pos.rank(leftSq)}", style.copy(color = if (rankLight) board.Dark else board.Light))
                 val ltl = topLeft(leftSq)
                 drawText(rt, topLeft = Offset(ltl.x + sq * 0.06f, ltl.y + sq * 0.02f))
             }
@@ -289,8 +290,8 @@ fun ChessBoard(
             if (grow > 0f) for ((t, capture) in dots) {
                 val c = topLeft(t) + Offset(sq / 2, sq / 2)
                 val a = grow.coerceIn(0f, 1f)
-                if (!capture) drawCircle(BoardColors.MoveDot, radius = sq * 0.16f * grow, center = c, alpha = a)
-                else drawCircle(BoardColors.MoveDot, radius = sq * 0.44f * (0.8f + 0.2f * grow), center = c, style = Stroke(width = sq * 0.09f), alpha = a)
+                if (!capture) drawCircle(board.MoveDot, radius = sq * 0.16f * grow, center = c, alpha = a)
+                else drawCircle(board.MoveDot, radius = sq * 0.44f * (0.8f + 0.2f * grow), center = c, style = Stroke(width = sq * 0.09f), alpha = a)
             }
         }
 
@@ -380,8 +381,8 @@ fun ChessBoard(
                         }
                         .popIn()
                         .size(with(density) { badge.toDp() })
-                        .background(BoardColors.Badge, CircleShape)
-                        .border(1.5.dp, BoardColors.BadgeEdge, CircleShape)
+                        .background(board.Badge, CircleShape)
+                        .border(1.5.dp, board.BadgeEdge, CircleShape)
                         .padding(2.dp),
                 )
             }

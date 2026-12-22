@@ -120,6 +120,8 @@
     <string name="settings_language">Язык</string>
     <string name="settings_language_system">Как в телефоне</string>
     <string name="settings_theme">Тема</string>
+    <string name="settings_style_modern">Современная</string>
+    <string name="settings_style_classic">Классическая</string>
     <string name="settings_theme_system">Как в системе</string>
     <string name="settings_theme_light">Светлая</string>
     <string name="settings_theme_dark">Тёмная</string>
@@ -214,6 +216,7 @@
     <string name="review_better_was">Ваш ход: %1$s · лучше было %2$s</string>
     <string name="review_skill">Навык: %1$s</string>
     <string name="review_arrows_legend">Чёрная стрелка: ваш ход. Оранжевая стрелка: выбор движка. Время на ход: %1$d с.</string>
+    <string name="review_arrows_legend_classic">Красная стрелка: ваш ход. Зелёная стрелка: выбор движка. Время на ход: %1$d с.</string>
 
     <!-- Coach screen -->
     <string name="coach_title">Тренер</string>

@@ -1,5 +1,6 @@
 package com.improvechess.ui.screens
 
+import com.improvechess.ui.theme.LocalLook
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.animation.shrinkVertically
@@ -348,7 +349,7 @@ private fun KeyMomentCard(r: MoveAnalysisEntity, expanded: Boolean, onClick: () 
             }
             Spacer(Modifier.height(10.dp))
             Text(
-                stringResource(R.string.review_arrows_legend, (r.thinkMs / 1000).toInt()),
+                stringResource(if (LocalLook.current.quality == null) R.string.review_arrows_legend else R.string.review_arrows_legend_classic, (r.thinkMs / 1000).toInt()),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -360,6 +361,7 @@ private fun KeyMomentCard(r: MoveAnalysisEntity, expanded: Boolean, onClick: () 
 @Composable
 fun EvalGraph(evals: List<Int>, current: Int, userColor: Side, onSelect: (Int) -> Unit) {
     val line = MaterialTheme.colorScheme.onSurface
+    val accent = Accent
     val fill = line.copy(alpha = 0.10f)
     val axis = MaterialTheme.colorScheme.outlineVariant
     // The cursor glides along the curve to the chosen move.
@@ -401,7 +403,7 @@ fun EvalGraph(evals: List<Int>, current: Int, userColor: Side, onSelect: (Int) -
         val cx = x(k) + (x(next) - x(k)) * (pos - k)
         val cy = y(evals[k]) + (y(evals[next]) - y(evals[k])) * (pos - k)
         drawLine(axis, Offset(cx, 0f), Offset(cx, h), strokeWidth = 1.5.dp.toPx())
-        drawCircle(Accent, 11.dp.toPx(), Offset(cx, cy), alpha = 0.22f)
-        drawCircle(Accent, 5.dp.toPx(), Offset(cx, cy))
+        drawCircle(accent, 11.dp.toPx(), Offset(cx, cy), alpha = 0.22f)
+        drawCircle(accent, 5.dp.toPx(), Offset(cx, cy))
     }
 }

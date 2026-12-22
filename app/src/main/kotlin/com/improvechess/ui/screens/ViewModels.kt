@@ -1,5 +1,6 @@
 package com.improvechess.ui.screens
 
+import com.improvechess.data.ThemeStyle
 import com.improvechess.data.Outcome
 import com.improvechess.data.AnalysisState
 import com.improvechess.text.Msg
@@ -173,6 +174,7 @@ class SettingsViewModel(private val c: AppContainer) : ViewModel() {
     fun setSound(v: Boolean) = viewModelScope.launch { c.settings.setSound(v) }
     fun setHaptics(v: Boolean) = viewModelScope.launch { c.settings.setHaptics(v) }
     fun setTheme(v: ThemeMode) = viewModelScope.launch { c.settings.setTheme(v) }
+    fun setThemeStyle(v: ThemeStyle) = viewModelScope.launch { c.settings.setThemeStyle(v) }
     fun setAutoUpdateCheck(v: Boolean) = viewModelScope.launch { c.settings.setAutoUpdateCheck(v) }
 
     val update = c.updater.state

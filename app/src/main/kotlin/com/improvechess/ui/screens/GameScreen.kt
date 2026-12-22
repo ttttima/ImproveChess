@@ -149,7 +149,7 @@ fun GameScreen(
                     flipped = st.userColor == Color.BLACK,
                     modifier = Modifier.fillMaxWidth(),
                     lastMove = viewed?.uci ?: st.lastMove,
-                    arrows = listOfNotNull(viewed?.let { it.uci to BoardColors.Trail }),
+                    arrows = listOfNotNull(viewed?.let { it.uci to if (it.byUser) BoardColors.TrailUser else BoardColors.TrailBot }),
                     captured = viewed?.let { m -> m.captured?.let { Pos.squareOf(m.uci.substring(2, 4)) to it } },
                     arrowWidth = 0.75f,
                     animate = !st.loading,

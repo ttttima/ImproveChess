@@ -120,6 +120,8 @@
     <string name="settings_language">Język</string>
     <string name="settings_language_system">Jak w telefonie</string>
     <string name="settings_theme">Motyw</string>
+    <string name="settings_style_modern">Nowoczesny</string>
+    <string name="settings_style_classic">Klasyczny</string>
     <string name="settings_theme_system">Jak w systemie</string>
     <string name="settings_theme_light">Jasny</string>
     <string name="settings_theme_dark">Ciemny</string>
@@ -214,6 +216,7 @@
     <string name="review_better_was">Twój ruch: %1$s · lepszy był %2$s</string>
     <string name="review_skill">Umiejętność: %1$s</string>
     <string name="review_arrows_legend">Czarna strzałka: Twój ruch. Pomarańczowa strzałka: wybór silnika. Czas namysłu %1$d s.</string>
+    <string name="review_arrows_legend_classic">Czerwona strzałka: Twój ruch. Zielona strzałka: wybór silnika. Czas namysłu %1$d s.</string>
 
     <!-- Coach screen -->
     <string name="coach_title">Trener</string>
